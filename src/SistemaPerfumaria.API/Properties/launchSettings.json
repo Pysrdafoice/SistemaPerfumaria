@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "SistemaPerfumaria.API": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:62673;http://localhost:62674"
+    }
+  }
+}
