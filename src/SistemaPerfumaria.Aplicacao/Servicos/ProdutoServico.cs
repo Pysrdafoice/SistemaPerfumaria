@@ -1,8 +1,6 @@
 using SistemaPerfumaria.Aplicacao.DTOs;
 using SistemaPerfumaria.Aplicacao.Interfaces;
-using SistemaPerfumaria.Aplicacao.Mapeamentos;
 using SistemaPerfumaria.Dominio.Entidades;
-using SistemaPerfumaria.Dominio.Excecoes;
 
 namespace SistemaPerfumaria.Aplicacao.Servicos;
 
@@ -20,16 +18,16 @@ public class ProdutoServico : IProdutoServico
     public async Task<IReadOnlyList<ProdutoDto>> ListarAsync()
     {
         var produtos = await _produtos.ListarAsync();
-        return produtos.Select(p => p.ParaDto()).ToList();
+        return produtos.Select(p => p.ProdutoDto()).ToList();
     }
 
     public async Task<ProdutoDto> ObterPorIdAsync(int id)
     {
         var produto = await ObterOuFalharAsync(id);
-        return produto.ParaDto();
+        return produto.ProdutoDto();
     }
 
-    public async Task<ProdutoDto> CriarAsync(ProdutoSalvarDto dto)
+    public async Task<ProdutoDto> CriarAsync(ProdutoDto dto)
     {
         var marca = await ObterMarcaOuFalharAsync(dto.MarcaId);
         var codigo = NormalizarCodigo(dto.CodigoInterno);
@@ -40,10 +38,10 @@ public class ProdutoServico : IProdutoServico
 
         await _produtos.AdicionarAsync(produto);
 
-        return produto.ParaDto();
+        return produto.ProdutoDto();
     }
 
-    public async Task<ProdutoDto> AtualizarAsync(int id, ProdutoSalvarDto dto)
+    public async Task<ProdutoDto> AtualizarAsync(int id, ProdutoDto dto)
     {
         var produto = await ObterOuFalharAsync(id);
         var marca = await ObterMarcaOuFalharAsync(dto.MarcaId);
@@ -54,7 +52,7 @@ public class ProdutoServico : IProdutoServico
 
         await _produtos.AtualizarAsync(produto);
 
-        return produto.ParaDto();
+        return produto.ProdutoDto();
     }
 
     public async Task ExcluirAsync(int id)
@@ -63,7 +61,7 @@ public class ProdutoServico : IProdutoServico
         await _produtos.RemoverAsync(produto);
     }
 
-    private static void Preencher(Produto produto, ProdutoSalvarDto dto, Marca marca, string? codigo)
+    private static void Preencher(Produto produto, ProdutoDto dto, Marca marca, string? codigo)
     {
         produto.Nome = dto.Nome.Trim();
         produto.Descricao = string.IsNullOrWhiteSpace(dto.Descricao) ? null : dto.Descricao.Trim();

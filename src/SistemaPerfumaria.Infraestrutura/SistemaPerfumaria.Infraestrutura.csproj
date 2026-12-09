@@ -11,9 +11,4 @@
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SistemaPerfumaria.Aplicacao\SistemaPerfumaria.Aplicacao.csproj" />
-    <ProjectReference Include="..\SistemaPerfumaria.Dominio\SistemaPerfumaria.Dominio.csproj" />
-  </ItemGroup>
-
 </Project>

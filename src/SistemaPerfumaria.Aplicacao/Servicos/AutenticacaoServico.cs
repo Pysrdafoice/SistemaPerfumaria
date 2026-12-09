@@ -1,6 +1,5 @@
 using SistemaPerfumaria.Aplicacao.DTOs;
 using SistemaPerfumaria.Aplicacao.Interfaces;
-using SistemaPerfumaria.Dominio.Excecoes;
 
 namespace SistemaPerfumaria.Aplicacao.Servicos;
 
@@ -35,13 +34,13 @@ public class AutenticacaoServico : IAutenticacaoServico
         var usuario = await _usuarios.ObterPorEmailAsync(email);
 
         if (usuario is null || !usuario.Ativo || usuario.EstaBloqueado(agora))
-            throw new ExcecaoNaoAutorizada(MensagemFalha);
+            throw new Exception(MensagemFalha);
 
         if (!_hash.Verificar(usuario.SenhaHash, dto.Senha))
         {
             usuario.RegistrarFalhaDeLogin(agora, MaximoTentativas, DuracaoBloqueio);
             await _usuarios.AtualizarAsync(usuario);
-            throw new ExcecaoNaoAutorizada(MensagemFalha);
+            throw new Exception(MensagemFalha);
         }
 
         usuario.RegistrarLoginComSucesso();

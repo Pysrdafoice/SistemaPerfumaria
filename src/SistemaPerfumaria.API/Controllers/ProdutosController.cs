@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SistemaPerfumaria.Aplicacao.DTOs;
-using SistemaPerfumaria.Aplicacao.Interfaces;
+using SistemaPerfumaria.API.DTOs;
+using SistemaPerfumaria.API.Interfaces;
 
 namespace SistemaPerfumaria.API.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class ProdutosController : ControllerBase
@@ -16,8 +18,11 @@ public class ProdutosController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ProdutoDto>>> Listar() =>
-        Ok(await _servico.ListarAsync());
+    public async Task<ActionResult<IReadOnlyList<ProdutoDto>>> Listar(
+        [FromQuery] int? categoriaId,
+        [FromQuery] int? marcaId,
+        [FromQuery] string? busca) =>
+        Ok(await _servico.ListarAsync(categoriaId, marcaId, busca));
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProdutoDto>> ObterPorId(int id) =>

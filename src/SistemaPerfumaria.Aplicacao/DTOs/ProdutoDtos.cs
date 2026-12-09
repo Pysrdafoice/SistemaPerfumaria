@@ -2,20 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SistemaPerfumaria.Aplicacao.DTOs;
 
-public record ProdutoDto(
-    int Id,
-    string Nome,
-    string? Descricao,
-    string? CodigoInterno,
-    int MarcaId,
-    string MarcaNome,
-    decimal PrecoCusto,
-    decimal PrecoVenda,
-    int QuantidadeEstoque,
-    int EstoqueMinimo,
-    bool Ativo);
-
-public class ProdutoSalvarDto
+public class ProdutoDto
 {
     [Required(ErrorMessage = "O nome do produto é obrigatório.")]
     [MaxLength(150, ErrorMessage = "O nome pode ter no máximo 150 caracteres.")]

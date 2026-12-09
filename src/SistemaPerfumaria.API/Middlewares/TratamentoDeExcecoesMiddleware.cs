@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using SistemaPerfumaria.Dominio.Excecoes;
 
 namespace SistemaPerfumaria.API.Middlewares;
 
@@ -26,10 +25,10 @@ public class TratamentoDeExcecoesMiddleware
         {
             var (status, titulo, detalhe) = ex switch
             {
-                ExcecaoNaoAutorizada => (StatusCodes.Status401Unauthorized, "Não autorizado", ex.Message),
-                ExcecaoNaoEncontrada => (StatusCodes.Status404NotFound, "Não encontrado", ex.Message),
-                ExcecaoConflito => (StatusCodes.Status409Conflict, "Conflito", ex.Message),
-                ExcecaoRegraDeNegocio => (StatusCodes.Status400BadRequest, "Regra de negócio", ex.Message),
+                UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autorizado", ex.Message),
+                //NotFoundException => (StatusCodes.Status404NotFound, "Não encontrado", ex.Message),
+                //ConflictException => (StatusCodes.Status409Conflict, "Conflito", ex.Message),
+                InvalidOperationException => (StatusCodes.Status400BadRequest, "Regra de negócio", ex.Message),
                 _ => (StatusCodes.Status500InternalServerError, "Erro interno",
                       "Ocorreu um erro inesperado. Tente novamente mais tarde.")
             };

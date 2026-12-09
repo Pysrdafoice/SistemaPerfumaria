@@ -1,5 +1,5 @@
-using SistemaPerfumaria.Aplicacao.Interfaces;
-using SistemaPerfumaria.Dominio.Entidades;
+using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Entidades;
 
 namespace SistemaPerfumaria.API.Configuracoes;
 
@@ -29,6 +29,7 @@ public static class UsuariosIniciaisSemeador
 
         var usuarios = provedor.GetRequiredService<IUsuarioRepositorio>();
         var hash = provedor.GetRequiredService<IHashSenhaServico>();
+        var unidadeDeTrabalho = provedor.GetRequiredService<IUnidadeDeTrabalho>();
 
         foreach (var item in iniciais)
         {
@@ -47,12 +48,14 @@ public static class UsuariosIniciaisSemeador
             if (await usuarios.ObterPorEmailAsync(email) is not null)
                 continue;
 
-            await usuarios.AdicionarAsync(new Usuario
+            usuarios.Adicionar(new Usuario
             {
                 Nome = item.Nome.Trim(),
                 Email = email,
                 SenhaHash = hash.GerarHash(item.Senha)
             });
+
+            await unidadeDeTrabalho.SalvarAsync();
         }
     }
 }

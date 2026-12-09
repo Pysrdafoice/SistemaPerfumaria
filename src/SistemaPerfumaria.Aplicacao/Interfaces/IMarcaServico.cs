@@ -4,9 +4,9 @@ namespace SistemaPerfumaria.Aplicacao.Interfaces;
 
 public interface IMarcaServico
 {
-    Task<IReadOnlyList<MarcaDto>> ListarAsync();
+    Task<List<MarcaDto>> ListarAsync();
     Task<MarcaDto> ObterPorIdAsync(int id);
-    Task<MarcaDto> CriarAsync(MarcaSalvarDto dto);
-    Task<MarcaDto> AtualizarAsync(int id, MarcaSalvarDto dto);
+    Task<MarcaDto> CriarAsync(MarcaDto dto);
+    Task<MarcaDto> AtualizarAsync(int id, MarcaDto dto);
     Task ExcluirAsync(int id);
 }

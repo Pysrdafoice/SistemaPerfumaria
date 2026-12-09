@@ -9,13 +9,8 @@ public class AppDbContext : DbContext
     {
     }
 
-    public DbSet<Marca> Marcas => Set<Marca>();
-    public DbSet<Produto> Produtos => Set<Produto>();
-    public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<Marca> Marcas;
+    public DbSet<Produto> Produtos;
+    public DbSet<Usuario> Usuarios;
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-        base.OnModelCreating(modelBuilder);
-    }
 }

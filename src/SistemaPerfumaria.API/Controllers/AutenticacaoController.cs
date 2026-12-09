@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SistemaPerfumaria.Aplicacao.DTOs;
-using SistemaPerfumaria.Aplicacao.Interfaces;
+using SistemaPerfumaria.API.DTOs;
+using SistemaPerfumaria.API.Interfaces;
 
 namespace SistemaPerfumaria.API.Controllers;
 

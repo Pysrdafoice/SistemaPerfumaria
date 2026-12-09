@@ -1,10 +1,10 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using SistemaPerfumaria.Aplicacao.Interfaces;
-using SistemaPerfumaria.Aplicacao.Servicos;
-using SistemaPerfumaria.Infraestrutura.Autenticacao;
-using SistemaPerfumaria.Infraestrutura.Persistencia;
+using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Servicos;
+using SistemaPerfumaria.API.Autenticacao;
+using SistemaPerfumaria.API.Repositorio;
 
 namespace SistemaPerfumaria.API.Extensions;
 

@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SistemaPerfumaria.Aplicacao.DTOs;
-using SistemaPerfumaria.Aplicacao.Interfaces;
+using SistemaPerfumaria.API.DTOs;
+using SistemaPerfumaria.API.Interfaces;
 
 namespace SistemaPerfumaria.API.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class MarcasController : ControllerBase
@@ -24,14 +26,14 @@ public class MarcasController : ControllerBase
         Ok(await _servico.ObterPorIdAsync(id));
 
     [HttpPost]
-    public async Task<ActionResult<MarcaDto>> Criar(MarcaSalvarDto dto)
+    public async Task<ActionResult<MarcaDto>> Criar(MarcaDto dto)
     {
         var marca = await _servico.CriarAsync(dto);
         return CreatedAtAction(nameof(ObterPorId), new { id = marca.Id }, marca);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<MarcaDto>> Atualizar(int id, MarcaSalvarDto dto) =>
+    public async Task<ActionResult<MarcaDto>> Atualizar(int id, MarcaDto dto) =>
         Ok(await _servico.AtualizarAsync(id, dto));
 
     [HttpDelete("{id:int}")]

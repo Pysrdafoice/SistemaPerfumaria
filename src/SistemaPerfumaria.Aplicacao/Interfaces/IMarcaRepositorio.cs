@@ -4,7 +4,7 @@ namespace SistemaPerfumaria.Aplicacao.Interfaces;
 
 public interface IMarcaRepositorio
 {
-    Task<IReadOnlyList<Marca>> ListarAsync();
+    Task<List<Marca>> ListarAsync();
     Task<Marca?> ObterPorIdAsync(int id);
     Task<bool> NomeExisteAsync(string nome, int? ignorarId = null);
     Task<bool> PossuiProdutosAsync(int id);

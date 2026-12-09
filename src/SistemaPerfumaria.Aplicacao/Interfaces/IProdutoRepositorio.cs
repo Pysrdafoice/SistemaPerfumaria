@@ -1,6 +1,6 @@
-using SistemaPerfumaria.Dominio.Entidades;
+using SistemaPerfumaria.API.Entidades;
 
-namespace SistemaPerfumaria.Aplicacao.Interfaces;
+namespace SistemaPerfumaria.API.Interfaces;
 
 public interface IProdutoRepositorio
 {

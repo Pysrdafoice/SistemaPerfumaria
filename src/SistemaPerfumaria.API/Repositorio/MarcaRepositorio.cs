@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using SistemaPerfumaria.Aplicacao.Interfaces;
-using SistemaPerfumaria.Dominio.Entidades;
-using SistemaPerfumaria.Infraestrutura.Dados;
+using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Entidades;
+using SistemaPerfumaria.API.Dados;
 
-namespace SistemaPerfumaria.Infraestrutura.Persistencia;
+namespace SistemaPerfumaria.API.Repositorio;
 
 public class MarcaRepositorio : IMarcaRepositorio
 {
@@ -30,21 +30,7 @@ public class MarcaRepositorio : IMarcaRepositorio
     public async Task<bool> PossuiProdutosAsync(int id) =>
         await _contexto.Produtos.AnyAsync(p => p.MarcaId == id);
 
-    public async Task AdicionarAsync(Marca marca)
-    {
-        _contexto.Marcas.Add(marca);
-        await _contexto.SaveChangesAsync();
-    }
+    public void Adicionar(Marca marca) => _contexto.Marcas.Add(marca);
 
-    public async Task AtualizarAsync(Marca marca)
-    {
-        _contexto.Marcas.Update(marca);
-        await _contexto.SaveChangesAsync();
-    }
-
-    public async Task RemoverAsync(Marca marca)
-    {
-        _contexto.Marcas.Remove(marca);
-        await _contexto.SaveChangesAsync();
-    }
+    public void Remover(Marca marca) => _contexto.Marcas.Remove(marca);
 }

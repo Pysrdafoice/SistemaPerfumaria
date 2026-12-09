@@ -1,71 +1,69 @@
 using SistemaPerfumaria.Aplicacao.DTOs;
 using SistemaPerfumaria.Aplicacao.Interfaces;
-using SistemaPerfumaria.Aplicacao.Mapeamentos;
 using SistemaPerfumaria.Dominio.Entidades;
-using SistemaPerfumaria.Dominio.Excecoes;
 
 namespace SistemaPerfumaria.Aplicacao.Servicos;
 
 public class MarcaServico : IMarcaServico
 {
-    private readonly IMarcaRepositorio _marcas;
+    private readonly IMarcaRepositorio _repositorio;
 
-    public MarcaServico(IMarcaRepositorio marcas)
+    public MarcaServico(IMarcaRepositorio repositorio)
     {
-        _marcas = marcas;
+        _repositorio = repositorio;
     }
 
-    public async Task<IReadOnlyList<MarcaDto>> ListarAsync()
+    public async Task<MarcaDto> ListarAsync()
     {
-        var marcas = await _marcas.ListarAsync();
-        return marcas.Select(m => m.ParaDto()).ToList();
+        var marcas = await _repositorio.ListarAsync();
+        return marcas.Select(m => m.MarcaDto).ToList();
     }
 
     public async Task<MarcaDto> ObterPorIdAsync(int id)
     {
         var marca = await ObterOuFalharAsync(id);
-        return marca.ParaDto();
+        return marca.MarcaDto();
     }
 
-    public async Task<MarcaDto> CriarAsync(MarcaSalvarDto dto)
+    public async Task<MarcaDto> CriarAsync(MarcaDto dto)
     {
         var nome = dto.Nome.Trim();
 
-        if (await _marcas.NomeExisteAsync(nome))
-            throw new ExcecaoConflito($"Já existe uma marca com o nome '{nome}'.");
+        if (await _repositorio.NomeExisteAsync(nome))
+            throw new Exception($"Já existe uma marca com o nome '{nome}'.");
 
         var marca = new Marca { Nome = nome, Ativa = dto.Ativa };
-        await _marcas.AdicionarAsync(marca);
+        await _repositorio.AdicionarAsync(marca);
 
-        return marca.ParaDto();
+        return marca.MarcaDto();
     }
 
-    public async Task<MarcaDto> AtualizarAsync(int id, MarcaSalvarDto dto)
+    public async Task<MarcaDto> AtualizarAsync(int id, MarcaDto dto)
     {
         var marca = await ObterOuFalharAsync(id);
         var nome = dto.Nome.Trim();
 
-        if (await _marcas.NomeExisteAsync(nome, ignorarId: id))
-            throw new ExcecaoConflito($"Já existe uma marca com o nome '{nome}'.");
+        if (await _repositorio.NomeExisteAsync(nome, ignorarId: id))
+            throw new Exception($"Já existe uma marca com o nome '{nome}'.");
 
         marca.Nome = nome;
         marca.Ativa = dto.Ativa;
-        await _marcas.AtualizarAsync(marca);
+        await _repositorio.AtualizarAsync(marca);
 
-        return marca.ParaDto();
+        return marca.MarcaDto();
     }
 
     public async Task ExcluirAsync(int id)
     {
         var marca = await ObterOuFalharAsync(id);
 
-        if (await _marcas.PossuiProdutosAsync(id))
-            throw new ExcecaoConflito("Não é possível excluir uma marca que possui produtos cadastrados.");
+        if (await _repositorio.PossuiProdutosAsync(id))
+            throw new Exception("Não é possível excluir uma marca que possui produtos cadastrados.");
 
-        await _marcas.RemoverAsync(marca);
+        await _repositorio.RemoverAsync(marca);
     }
 
     private async Task<Marca> ObterOuFalharAsync(int id) =>
-        await _marcas.ObterPorIdAsync(id)
-        ?? throw new ExcecaoNaoEncontrada($"Marca {id} não encontrada.");
+        await _repositorio.ObterPorIdAsync(id)
+        ?? throw new Exception($"Marca {id} não encontrada.");
 }
