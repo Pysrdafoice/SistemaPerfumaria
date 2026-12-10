@@ -6,7 +6,7 @@ namespace SistemaPerfumaria.API.Entidades;
 /// Registro de operações importantes: quem fez, o quê e quando. Só é gravado, nunca alterado.
 /// A descrição não deve conter senhas, tokens nem dados pessoais desnecessários.
 /// </summary>
-public class RegistroAuditoria
+public class RegistroAuditoria : EntidadeBase
 {
     public int? UsuarioId { get; set; }
     public Usuario? Usuario { get; set; }

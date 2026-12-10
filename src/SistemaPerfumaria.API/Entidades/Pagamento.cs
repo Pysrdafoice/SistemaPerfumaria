@@ -3,7 +3,7 @@ using SistemaPerfumaria.API.Enumeracoes;
 namespace SistemaPerfumaria.API.Entidades;
 
 /// <summary>Dinheiro recebido. Nunca é editado nem apagado: não existe estorno.</summary>
-public class Pagamento
+public class Pagamento : EntidadeBase
 {
     public int ParcelaId { get; set; }
     public Parcela Parcela { get; set; } = null!;

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaPerfumaria.API.Entidades;
 
-namespace SistemaPerfumaria.API.Dados;
+namespace SistemaPerfumaria.Infraestrutura.Dados;
 
 public class AppDbContext : DbContext
 {
@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<ItemVenda> ItensVenda => Set<ItemVenda>();
     public DbSet<Parcela> Parcelas => Set<Parcela>();
     public DbSet<Pagamento> Pagamentos => Set<Pagamento>();
+    public DbSet<Despesa> Despesas => Set<Despesa>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

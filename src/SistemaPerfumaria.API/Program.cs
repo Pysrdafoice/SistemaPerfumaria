@@ -1,10 +1,18 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Extensions;
 using SistemaPerfumaria.API.Middlewares;
+using SistemaPerfumaria.Infraestrutura.Dados;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration.GetConnectionString("ConexaoPadrao")
+
+    ?? throw new InvalidOperationException("A conexão 'ConexaoPadrao' não foi encontrada no secrets.json.");
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddControllers();
 builder.Services.AdicionarPersistencia(builder.Configuration);
 builder.Services.AdicionarServicosDaAplicacao();

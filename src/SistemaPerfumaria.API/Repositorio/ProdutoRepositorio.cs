@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Interfaces;
-using SistemaPerfumaria.API.Dados;
+using SistemaPerfumaria.Infraestrutura.Dados;
 
 namespace SistemaPerfumaria.API.Repositorio;
 

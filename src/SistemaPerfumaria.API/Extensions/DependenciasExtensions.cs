@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Interfaces;
-using SistemaPerfumaria.API.Servicos;
-using SistemaPerfumaria.API.Dados;
 using SistemaPerfumaria.API.Repositorio;
+using SistemaPerfumaria.API.Servicos;
+using SistemaPerfumaria.Aplicacao.Interfaces;
+using SistemaPerfumaria.Aplicacao.Servicos;
+using SistemaPerfumaria.Infraestrutura.Dados;
+using SistemaPerfumaria.Infraestrutura.Persistencia;
 
 namespace SistemaPerfumaria.API.Extensions;
 
@@ -30,6 +33,8 @@ public static class DependenciasExtensions
         servicos.AddScoped<IVendaRepositorio, VendaRepositorio>();
         servicos.AddScoped<IParcelaRepositorio, ParcelaRepositorio>();
         servicos.AddScoped<IPagamentoRepositorio, PagamentoRepositorio>();
+        servicos.AddScoped<IDespesaRepositorio, DespesaRepositorio>();
+        servicos.AddScoped<IFinanceiroRepositorio, FinanceiroRepositorio>();
 
         return servicos;
     }
@@ -47,6 +52,8 @@ public static class DependenciasExtensions
         servicos.AddScoped<IEstoqueServico, EstoqueServico>();
         servicos.AddScoped<IVendaServico, VendaServico>();
         servicos.AddScoped<IParcelaServico, ParcelaServico>();
+        servicos.AddScoped<IDespesaServico, DespesaServico>();
+        servicos.AddScoped<IFinanceiroServico, FinanceiroServico>();
 
         return servicos;
     }

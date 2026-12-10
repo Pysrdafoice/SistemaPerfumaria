@@ -19,7 +19,7 @@ public class AuditoriaController : ControllerBase
 
     // Somente leitura: os registros de auditoria nunca são alterados nem apagados pela API.
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<RegistroAuditoriaDto>>> Listar(
+    public async Task<ActionResult<List<RegistroAuditoriaDto>>> Listar(
         [FromQuery] string? entidade,
         [FromQuery] int? entidadeId,
         [FromQuery] int? limite) =>

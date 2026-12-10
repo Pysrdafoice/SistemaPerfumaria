@@ -1,5 +1,6 @@
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Mapeamentos;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Regras;
@@ -43,7 +44,7 @@ public class VendaServico : IVendaServico
         var vendas = await _vendas.ListarAsync(
             clienteId, tipo, situacao, de?.Date, ate?.Date.AddDays(1), Math.Clamp(limite ?? 100, 1, 500));
 
-        return vendas.Select(v => v.ParaDto()).ToList();
+        return vendas.Select(v => v.ParaResumoDto()).ToList();
     }
 
     public async Task<VendaDto> ObterPorIdAsync(int id)

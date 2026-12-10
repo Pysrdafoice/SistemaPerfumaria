@@ -4,7 +4,7 @@ using SistemaPerfumaria.API.Middlewares;
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Parcela 
+public class Parcela : EntidadeBase 
 {
     public int VendaId { get; set; }
     public Venda Venda { get; set; } = null!;

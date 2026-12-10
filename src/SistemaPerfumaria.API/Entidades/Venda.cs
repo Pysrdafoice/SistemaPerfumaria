@@ -2,7 +2,7 @@ using SistemaPerfumaria.API.Enumeracoes;
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Venda
+public class Venda : EntidadeBase
 {
     // GUID gerado pelo cliente (Angular) para cada venda. Evita registrar a mesma venda duas vezes.
     public Guid ChaveIdempotencia { get; set; }

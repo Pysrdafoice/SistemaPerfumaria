@@ -2,9 +2,8 @@ using SistemaPerfumaria.API.Enumeracoes;
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Produto
+public class Produto : EntidadeBase
 {
-    public int Id { get; set; }
     // Alerta de estoque: avisa quando resta esta quantidade ou menos.
     public const int LimiteEstoqueBaixo = 1;
 

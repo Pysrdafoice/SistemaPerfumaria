@@ -9,9 +9,9 @@ public interface IEstoqueServico
     Task<MovimentacaoEstoqueDto> RegistrarSaidaAsync(MovimentarEstoqueDto dto);
     Task<MovimentacaoEstoqueDto> RegistrarAjusteAsync(AjusteEstoqueDto dto);
 
-    Task<IReadOnlyList<MovimentacaoEstoqueDto>> ListarMovimentacoesAsync(
+    Task<List<MovimentacaoEstoqueDto>> ListarMovimentacoesAsync(
         int? produtoId, TipoMovimentacaoEstoque? tipo, DateTime? de, DateTime? ate, int? limite);
 
     Task<MovimentacaoEstoqueDto> ObterMovimentacaoAsync(int id);
-    Task<IReadOnlyList<AlertaEstoqueDto>> ListarAlertasAsync();
+    Task<List<AlertaEstoqueDto>> ListarAlertasAsync();
 }

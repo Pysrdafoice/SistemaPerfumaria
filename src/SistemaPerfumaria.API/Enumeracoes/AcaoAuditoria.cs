@@ -8,5 +8,7 @@ public enum AcaoAuditoria
     ExclusaoProduto = 4,
     ExclusaoCliente = 5,
     CancelamentoVenda = 6,
-    PagamentoParcela = 7
+    PagamentoParcela = 7,
+    AlteracaoDespesa = 8,
+    ExclusaoDespesa = 9
 }

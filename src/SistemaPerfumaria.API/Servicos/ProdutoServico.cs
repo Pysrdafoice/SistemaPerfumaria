@@ -2,6 +2,7 @@ using System.Globalization;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Mapeamentos;
 using SistemaPerfumaria.API.Enumeracoes;
 
 namespace SistemaPerfumaria.API.Servicos;
