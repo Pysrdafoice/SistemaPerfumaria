@@ -2,7 +2,8 @@ using SistemaPerfumaria.API.DTOs;
 
 namespace SistemaPerfumaria.API.Interfaces;
 
-public interface IAutenticacaoServico
+public interface IAuthService
 {
+    Task<LoginRespostaDto> CadastrarAsync(CadastroUsuarioDto dto);
     Task<LoginRespostaDto> LoginAsync(LoginDto dto);
 }
