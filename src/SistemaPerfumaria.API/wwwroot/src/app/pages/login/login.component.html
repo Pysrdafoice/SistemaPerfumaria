@@ -1,0 +1,43 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="titulo-login">
+    <div class="brand-mark" aria-hidden="true">MP</div>
+
+    <p class="eyebrow">MINHA PERFUMARIA</p>
+    <h1 id="titulo-login">Bem-vinda de volta</h1>
+    <p class="sub">Entre para gerenciar sua loja.</p>
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        placeholder="seu@email.com"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Informe um e-mail válido.</small>
+      }
+
+      <label for="senha">Senha</label>
+      <input
+        id="senha"
+        type="password"
+        formControlName="senha"
+        autocomplete="current-password"
+        placeholder="Sua senha"
+      />
+      @if (form.controls.senha.touched && form.controls.senha.invalid) {
+        <small>Informe sua senha.</small>
+      }
+
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      <button type="submit" [disabled]="carregando()">
+        {{ carregando() ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+  </section>
+</main>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SistemaPerfumaria.API.Autenticacao;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Repositorio;
@@ -23,6 +24,7 @@ public static class DependenciasExtensions
             opcoes.UseMySql(conexao, ServerVersion.AutoDetect(conexao)));
 
         servicos.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
+        servicos.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
 
         servicos.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
         servicos.AddScoped<IMarcaRepositorio, MarcaRepositorio>();
@@ -43,6 +45,8 @@ public static class DependenciasExtensions
     {
         servicos.AddHttpContextAccessor();
         servicos.AddScoped<IUsuarioAtual, UsuarioAtual>();
+        servicos.AddScoped<IHashSenhaServico, HashSenhaServico>();
+        servicos.AddScoped<IAuthService, AuthService>();
 
         servicos.AddScoped<IAuditoriaServico, AuditoriaServico>();
         servicos.AddScoped<ICategoriaServico, CategoriaServico>();

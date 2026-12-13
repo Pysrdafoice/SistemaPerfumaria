@@ -1,22 +1,66 @@
-using Microsoft.EntityFrameworkCore;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Extensions;
 using SistemaPerfumaria.API.Middlewares;
-using SistemaPerfumaria.Infraestrutura.Dados;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("ConexaoPadrao")
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtConfiguracao>()
+    ?? throw new InvalidOperationException("A seção Jwt não foi configurada.");
+jwt.Validar();
+builder.Services.AddSingleton(jwt);
 
-    ?? throw new InvalidOperationException("A conexão 'ConexaoPadrao' não foi encontrada no secrets.json.");
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddControllers();
 builder.Services.AdicionarPersistencia(builder.Configuration);
 builder.Services.AdicionarServicosDaAplicacao();
-builder.Services.AdicionarAutenticacao(builder.Configuration);
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(opcoes =>
+    {
+        opcoes.MapInboundClaims = false;
+        opcoes.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateLifetime = true,
+            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
+            NameClaimType = "name"
+        };
+        opcoes.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = contexto =>
+            {
+                var logger = contexto.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("JwtBearer");
+                logger.LogWarning(
+                    "Falha na validação JWT. Tipo da exceção: {TipoExcecao}",
+                    contexto.Exception.GetType().Name);
+                return Task.CompletedTask;
+            }
+        };
+    });
+builder.Services.AddAuthorization();
+
+var origensAngular = builder.Configuration
+    .GetSection("Cors:AngularOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(opcoes =>
+{
+    opcoes.AddPolicy("Angular", politica =>
+        politica
+            .WithOrigins(origensAngular)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(opcoes =>
@@ -63,6 +107,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Angular");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

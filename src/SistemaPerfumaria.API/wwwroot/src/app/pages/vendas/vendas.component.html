@@ -1,0 +1,70 @@
+<section class="page-heading">
+  <div><span class="eyebrow">COMERCIAL</span><h1>Vendas</h1><p>Registre vendas, acompanhe pagamentos e consulte o histórico.</p></div>
+  <button class="primary-button" type="button" (click)="abrirNovaVenda()">＋ Nova venda</button>
+</section>
+
+@if (mensagem()) { <div class="notice success">{{ mensagem() }}</div> }
+@if (erro() && !mostrarFormulario()) { <div class="notice error">{{ erro() }}</div> }
+
+<section class="filters panel">
+  <label>Tipo<select [value]="filtroTipo() ?? ''" (change)="filtroTipo.set($any($event.target).value ? +$any($event.target).value : null); carregar()"><option value="">Todos</option><option value="1">À vista</option><option value="2">Fiado</option></select></label>
+  <label>Situação<select [value]="filtroSituacao() ?? ''" (change)="filtroSituacao.set($any($event.target).value ? +$any($event.target).value : null); carregar()"><option value="">Todas</option><option value="1">Em aberto</option><option value="2">Paga</option><option value="3">Cancelada</option></select></label>
+  <label>De<input type="date" [value]="filtroDe()" (change)="filtroDe.set($any($event.target).value); carregar()"></label>
+  <label>Até<input type="date" [value]="filtroAte()" (change)="filtroAte.set($any($event.target).value); carregar()"></label>
+  <button class="secondary-button" type="button" (click)="filtroTipo.set(null); filtroSituacao.set(null); filtroDe.set(''); filtroAte.set(''); carregar()">Limpar</button>
+</section>
+
+<section class="panel table-panel">
+  <div class="panel-title"><div><h2>Histórico de vendas</h2><p>{{ vendas().length }} registro(s) encontrado(s)</p></div><button class="icon-button" type="button" (click)="carregar()" aria-label="Atualizar">↻</button></div>
+  @if (carregando()) { <p class="empty">Carregando vendas...</p> }
+  @else if (!vendas().length) { <p class="empty">Nenhuma venda encontrada para os filtros selecionados.</p> }
+  @else {
+    <div class="table-scroll"><table><thead><tr><th>Venda</th><th>Data</th><th>Cliente</th><th>Tipo</th><th>Total</th><th>Recebido</th><th>Em aberto</th><th>Situação</th><th></th></tr></thead>
+      <tbody>@for (v of vendas(); track v.id) { <tr><td class="strong">#{{ v.id }}</td><td>{{ formatarData(v.criadoEm) }}</td><td>{{ v.clienteNome || 'Venda sem cliente' }}</td><td>{{ nomeTipo(v.tipo) }}</td><td>{{ v.valorTotal | currency:'BRL' }}</td><td>{{ v.valorRecebido | currency:'BRL' }}</td><td>{{ v.valorEmAberto | currency:'BRL' }}</td><td><span class="status" [class.paid]="v.situacao === 2" [class.cancelled]="v.situacao === 3">{{ nomeSituacao(v.situacao) }}</span></td><td><button class="text-button" type="button" (click)="abrirDetalhes(v)">Detalhes</button></td></tr> }</tbody>
+    </table></div>
+  }
+</section>
+
+@if (mostrarFormulario()) {
+  <div class="overlay" (click)="fecharFormulario()"><section class="modal wide" role="dialog" aria-modal="true" aria-labelledby="sale-title" (click)="$event.stopPropagation()">
+    <header class="modal-header"><div><span class="eyebrow">NOVA OPERAÇÃO</span><h2 id="sale-title">Registrar venda</h2></div><button class="icon-button" type="button" (click)="fecharFormulario()">✕</button></header>
+    @if (erro()) { <div class="notice error">{{ erro() }}</div> }
+    <div class="form-grid">
+      <label>Tipo de venda<select [value]="tipo()" (change)="alterarTipo($any($event.target).value)"><option value="1">À vista</option><option value="2">Fiado</option></select></label>
+      <label class="span-two">Cliente <span class="optional">(opcional à vista)</span><select [value]="clienteId() ?? ''" (change)="alterarCliente($any($event.target).value)"><option value="">Venda sem cliente</option>@for (c of clientes(); track c.id) { <option [value]="c.id">{{ c.nome }} — nível {{ c.nivel }}</option> }</select></label>
+    </div>
+    @if (tipo() === 1) {
+      <label class="field-block">Forma de pagamento<select [value]="formaPagamento()" (change)="alterarFormaPagamento($any($event.target).value)">@for (f of formasPagamento; track f.id) { <option [value]="f.id">{{ f.nome }}</option> }</select></label>
+    } @else {
+      <div class="form-grid credit-fields">
+        <label>Quantidade de parcelas<select [value]="quantidadeParcelas()" (change)="quantidadeParcelas.set(+$any($event.target).value)">@for (n of [1,2,3,4,5,6,7,8,9,10,11,12]; track n) { <option [value]="n">{{ n }}x</option> }</select></label>
+        <label>Primeiro vencimento<input type="date" [min]="hoje" [value]="primeiroVencimento()" (change)="primeiroVencimento.set($any($event.target).value)"></label>
+      </div>
+      @if (possuiAtraso()) {
+        <div class="credit-warning"><strong>O cliente possui parcelas vencidas em aberto.</strong><p>O backend exige uma decisão registrada para permitir uma nova venda fiado.</p>
+          <label>Decisão<select [value]="decisaoCredito() ?? ''" (change)="alterarDecisaoCredito($any($event.target).value)"><option value="">Selecione</option><option value="1">Negar venda fiado</option><option value="2">Autorizar excepcionalmente</option></select></label>
+          @if (decisaoCredito() === 2) { <label>Justificativa<textarea rows="2" maxlength="500" [value]="justificativaCredito()" (input)="justificativaCredito.set($any($event.target).value)" placeholder="Explique o motivo da autorização"></textarea></label> }
+        </div>
+      }
+    }
+    <div class="section-divider"><h3>Produtos da venda</h3><p>O preço aplicado será o preço de venda cadastrado no produto.</p></div>
+    <div class="add-product"><label>Produto<select [value]="produtoId() ?? ''" (change)="produtoId.set($any($event.target).value ? +$any($event.target).value : null)"><option value="">Selecione um produto</option>@for (p of produtos(); track p.id) { <option [value]="p.id" [disabled]="p.quantidadeEstoque < 1">{{ p.nome }} — {{ p.precoVenda | currency:'BRL' }} (estoque: {{ p.quantidadeEstoque }})</option> }</select></label><label class="quantity">Qtd.<input type="number" min="1" step="1" [value]="quantidade()" (input)="quantidade.set(+$any($event.target).value)"></label><button class="secondary-button add-button" type="button" (click)="adicionarItem()">Adicionar</button></div>
+    <div class="cart-list">
+      @if (!carrinho().length) { <p class="empty compact">Nenhum produto adicionado.</p> }
+      @for (item of carrinho(); track item.produto.id) { <div class="cart-row"><div><strong>{{ item.produto.nome }}</strong><small>{{ item.quantidade }} × {{ item.produto.precoVenda | currency:'BRL' }}</small></div><strong>{{ item.quantidade * item.produto.precoVenda | currency:'BRL' }}</strong><button class="remove-button" type="button" (click)="removerItem(item.produto.id)">Remover</button></div> }
+    </div>
+    <div class="total-row"><span>Total da venda</span><strong>{{ total() | currency:'BRL' }}</strong></div>
+    <footer class="modal-actions"><button class="secondary-button" type="button" (click)="fecharFormulario()">Voltar</button><button class="primary-button" type="button" [disabled]="salvando() || !carrinho().length" (click)="salvarVenda()">{{ salvando() ? 'Registrando...' : 'Confirmar venda' }}</button></footer>
+  </section></div>
+}
+
+@if (vendaSelecionada(); as venda) {
+  <div class="overlay" (click)="fecharDetalhes()"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" (click)="$event.stopPropagation()">
+    <header class="modal-header"><div><span class="eyebrow">DETALHES</span><h2 id="detail-title">Venda #{{ venda.id }}</h2></div><button class="icon-button" type="button" (click)="fecharDetalhes()">✕</button></header>
+    <div class="detail-grid"><div><small>Data</small><strong>{{ formatarData(venda.criadoEm) }}</strong></div><div><small>Cliente</small><strong>{{ venda.clienteNome || 'Sem cliente' }}</strong></div><div><small>Tipo</small><strong>{{ nomeTipo(venda.tipo) }}</strong></div><div><small>Situação</small><strong>{{ nomeSituacao(venda.situacao) }}</strong></div><div><small>Total</small><strong>{{ venda.valorTotal | currency:'BRL' }}</strong></div><div><small>Em aberto</small><strong>{{ venda.valorEmAberto | currency:'BRL' }}</strong></div></div>
+    <h3>Itens</h3><div class="detail-lines">@for (item of venda.itens; track item.produtoId) { <div><span>{{ item.quantidade }} × {{ item.produtoNome }}</span><strong>{{ item.subtotal | currency:'BRL' }}</strong></div> }</div>
+    <h3>Parcelas e pagamentos</h3><div class="detail-lines">@for (p of venda.parcelas; track p.id) { <div class="installment"><span>Parcela {{ p.numero }} · vence {{ formatarData(p.dataVencimento) }}<small>Pago: {{ p.valorPago | currency:'BRL' }} · saldo: {{ p.saldo | currency:'BRL' }}</small></span><strong>{{ p.valor | currency:'BRL' }}</strong></div> }</div>
+    @if (venda.situacao !== 3 && venda.valorRecebido === 0) { <div class="cancel-box"><label>Motivo do cancelamento<textarea rows="2" maxlength="300" [value]="motivoCancelamento()" (input)="motivoCancelamento.set($any($event.target).value)" placeholder="Informe o motivo"></textarea></label><button class="danger-button" type="button" (click)="cancelarVenda(venda)">Cancelar venda</button></div> }
+    @if (venda.situacao === 3) { <p class="muted">Cancelada: {{ venda.motivoCancelamento }}</p> }
+  </section></div>
+}

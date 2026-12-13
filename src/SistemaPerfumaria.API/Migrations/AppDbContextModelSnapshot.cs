@@ -190,7 +190,7 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Marcas", (string)null);
+                    b.ToTable("Marcas");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.MovimentacaoEstoque", b =>
@@ -454,28 +454,31 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<bool>("Ativo")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<DateTime?>("BloqueadoAte")
-                        .HasColumnType("datetime(6)");
-
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
 
                     b.Property<string>("Nome")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<string>("SenhaHash")
                         .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<int>("TentativasDeLoginFalhas")
-                        .HasColumnType("int");
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Nome")
+                        .IsUnique();
 
                     b.ToTable("Usuarios", (string)null);
                 });

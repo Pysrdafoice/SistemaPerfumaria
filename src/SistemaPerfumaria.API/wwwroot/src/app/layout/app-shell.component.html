@@ -1,0 +1,49 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark">MP</span>
+      <span>
+        <strong>Minha Perfumaria</strong>
+        <small>Gestão da loja</small>
+      </span>
+    </a>
+
+    <p class="menu-label">MENU PRINCIPAL</p>
+    <nav class="navigation" aria-label="Navegação principal">
+      <a routerLink="/painel" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="nav-icon">⌂</span> Visão geral
+      </a>
+      <a routerLink="/clientes" routerLinkActive="active"><span class="nav-icon">♙</span> Clientes</a>
+      <a routerLink="/produtos" routerLinkActive="active"><span class="nav-icon">◇</span> Produtos</a>
+      <a routerLink="/estoque" routerLinkActive="active"><span class="nav-icon">▤</span> Estoque</a>
+      <a routerLink="/vendas" routerLinkActive="active"><span class="nav-icon">▣</span> Vendas</a>
+      <a routerLink="/recebimentos" routerLinkActive="active"><span class="nav-icon">◷</span> Contas a receber</a>
+      <a routerLink="/despesas" routerLinkActive="active"><span class="nav-icon">↗</span> Despesas</a>
+      <a routerLink="/notas" routerLinkActive="active"><span class="nav-icon">▧</span> Notas</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a routerLink="/configuracoes" routerLinkActive="active"><span class="nav-icon">⚙</span> Configurações</a>
+      <button type="button" class="logout-button" (click)="sair()">
+        <span class="nav-icon">⇥</span> Sair da conta
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div>
+        <span class="topbar-caption">ÁREA DE GESTÃO</span>
+        <strong>Painel da loja</strong>
+      </div>
+      <div class="user-info">
+        <span class="user-avatar">{{ (autenticacao.nomeUsuario() || 'U').charAt(0).toUpperCase() }}</span>
+        <span>{{ autenticacao.nomeUsuario() }}</span>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet />
+    </section>
+  </main>
+</div>

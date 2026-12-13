@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">PREFERÊNCIAS DA LOJA</p>
+    <h1>Configurações</h1>
+    <p class="subtitle">Mantenha os dados comerciais da sua perfumaria atualizados.</p>
+  </div>
+</div>
+
+@if (mensagem()) { <div class="notice success" role="status">{{ mensagem() }}</div> }
+@if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+
+<section class="content-card settings-card">
+  <div class="section-heading">
+    <div><h2>Dados do estabelecimento</h2><p>Essas informações ficam vinculadas à sua conta.</p></div>
+  </div>
+
+  @if (carregando()) {
+    <div class="empty-state">Carregando configurações...</div>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+      <div class="form-grid">
+        <label class="full-width">Nome do estabelecimento *
+          <input type="text" formControlName="nomeEstabelecimento" maxlength="150" placeholder="Ex.: Minha Perfumaria">
+          @if (formulario.controls.nomeEstabelecimento.touched && formulario.controls.nomeEstabelecimento.invalid) {
+            <small class="field-error">Informe o nome da loja (até 150 caracteres).</small>
+          }
+        </label>
+        <label>Nome do responsável
+          <input type="text" formControlName="nomeResponsavel" maxlength="150" placeholder="Nome do responsável">
+        </label>
+        <label>Telefone
+          <input type="tel" formControlName="telefone" maxlength="20" placeholder="(00) 00000-0000">
+        </label>
+        <label class="full-width">E-mail
+          <input type="email" formControlName="email" maxlength="150" placeholder="contato@exemplo.com">
+          @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+            <small class="field-error">Informe um endereço de e-mail válido.</small>
+          }
+        </label>
+        <label class="full-width">Endereço
+          <textarea formControlName="endereco" maxlength="250" rows="3" placeholder="Rua, número, bairro, cidade..."></textarea>
+          <small>Até 250 caracteres.</small>
+        </label>
+      </div>
+      <div class="form-footer">
+        <p>Os campos sem asterisco são opcionais. As alterações são salvas no banco de dados.</p>
+        <button class="primary-button" type="submit" [disabled]="salvando() || formulario.invalid">
+          {{ salvando() ? 'Salvando...' : 'Salvar configurações' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

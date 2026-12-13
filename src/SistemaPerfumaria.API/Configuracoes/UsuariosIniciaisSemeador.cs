@@ -11,8 +11,7 @@ public class UsuarioInicialConfiguracao
 }
 
 /// <summary>
-/// Cria as contas listadas em "UsuariosIniciais" (user-secrets ou variáveis de ambiente)
-/// que ainda não existem. Não há cadastro público: este é o único caminho para criar contas.
+/// Cria as contas administrativas listadas em "UsuariosIniciais" que ainda não existem.
 /// </summary>
 public static class UsuariosIniciaisSemeador
 {
@@ -43,14 +42,19 @@ public static class UsuariosIniciaisSemeador
                 throw new InvalidOperationException(
                     $"A senha de {item.Email} deve ter pelo menos {TamanhoMinimoSenha} caracteres.");
 
+            var nome = item.Nome.Trim();
             var email = item.Email.Trim().ToLowerInvariant();
 
             if (await usuarios.ObterPorEmailAsync(email) is not null)
                 continue;
 
+            if (await usuarios.NomeExisteAsync(nome))
+                throw new InvalidOperationException(
+                    $"Já existe um usuário cadastrado com o nome '{nome}'.");
+
             usuarios.Adicionar(new Usuario
             {
-                Nome = item.Nome.Trim(),
+                Nome = nome,
                 Email = email,
                 SenhaHash = hash.GerarHash(item.Senha)
             });
