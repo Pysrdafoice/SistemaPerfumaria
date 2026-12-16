@@ -33,7 +33,7 @@ public class MarcaServico : IMarcaServico
         var nome = dto.Nome.Trim();
 
         if (await _marcas.NomeExisteAsync(nome))
-            throw new Exception($"Já existe uma marca com o nome '{nome}'.");
+            throw new InvalidOperationException($"Já existe uma marca com o nome '{nome}'.");
 
         var marca = new Marca { Nome = nome, Ativa = dto.Ativa };
         _marcas.Adicionar(marca);

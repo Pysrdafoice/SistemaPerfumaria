@@ -2,16 +2,35 @@
   <div>
     <p class="eyebrow">CONTROLE DE PRODUTOS</p>
     <h1>Estoque</h1>
-    <p class="subtitle">Registre entradas, saídas e ajustes e acompanhe o histórico de movimentações.</p>
+    <p class="subtitle">
+      Registre entradas, saídas e ajustes e acompanhe o histórico de
+      movimentações.
+    </p>
   </div>
   <div class="header-actions">
-    <button class="secondary-button" type="button" (click)="abrirFormulario('saida')">− Registrar saída</button>
-    <button class="primary-button" type="button" (click)="abrirFormulario('entrada')">+ Registrar entrada</button>
+    <button
+      class="secondary-button"
+      type="button"
+      (click)="abrirFormulario('saida')"
+    >
+      − Registrar saída
+    </button>
+    <button
+      class="primary-button"
+      type="button"
+      (click)="abrirFormulario('entrada')"
+    >
+      + Registrar entrada
+    </button>
   </div>
 </section>
 
-@if (mensagem()) { <div class="notice success" role="status">{{ mensagem() }}</div> }
-@if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+@if (mensagem()) {
+  <div class="notice success" role="status">{{ mensagem() }}</div>
+}
+@if (erro()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
 
 <section class="summary-grid" aria-label="Resumo do estoque">
   <article class="summary-card">
@@ -42,19 +61,52 @@
   @if (carregando()) {
     <div class="empty-state">Carregando alertas...</div>
   } @else if (alertas().length === 0) {
-    <div class="compact-empty">Nenhum produto precisa de reposição neste momento.</div>
+    <div class="compact-empty">
+      Nenhum produto precisa de reposição neste momento.
+    </div>
   } @else {
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>Produto</th><th>Marca / Categoria</th><th>Saldo atual</th><th>Reposição sugerida</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Marca / Categoria</th>
+            <th>Saldo atual</th>
+            <th>Reposição sugerida</th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody>
           @for (alerta of alertas(); track alerta.produtoId) {
             <tr>
-              <td><strong>{{ alerta.produtoNome }}</strong></td>
-              <td>{{ alerta.marcaNome || '—' }}<small>{{ alerta.categoriaNome || 'Sem categoria' }}</small></td>
-              <td><span class="stock-value low">{{ alerta.quantidadeEstoque }}</span></td>
-              <td><strong>{{ alerta.quantidadeSugeridaReposicao }}</strong><small>Para chegar a {{ alerta.quantidadeDesejadaEstoque }}</small></td>
-              <td class="actions"><button class="text-button" type="button" (click)="abrirFormulario('entrada', buscarProduto(alerta.produtoId))">Registrar entrada</button></td>
+              <td>
+                <strong>{{ alerta.produtoNome }}</strong>
+              </td>
+              <td>
+                {{ alerta.marcaNome || '—'
+                }}<small>{{ alerta.categoriaNome || 'Sem categoria' }}</small>
+              </td>
+              <td>
+                <span class="stock-value low">{{
+                  alerta.quantidadeEstoque
+                }}</span>
+              </td>
+              <td>
+                <strong>{{ alerta.quantidadeSugeridaReposicao }}</strong><small
+                  >Para chegar a {{ alerta.quantidadeDesejadaEstoque }}</small
+                >
+              </td>
+              <td class="actions">
+                <button
+                  class="text-button"
+                  type="button"
+                  (click)="
+                    abrirFormulario('entrada', buscarProduto(alerta.produtoId))
+                  "
+                >
+                  Registrar entrada
+                </button>
+              </td>
             </tr>
           }
         </tbody>
@@ -67,48 +119,119 @@
   <div class="section-heading history-heading">
     <div>
       <h2>Histórico de movimentações</h2>
-      <p>{{ movimentacoes().length }} registro(s) exibido(s), do mais recente para o mais antigo.</p>
+      <p>
+        {{ movimentacoes().length }} registro(s) exibido(s), do mais recente
+        para o mais antigo.
+      </p>
     </div>
   </div>
   <div class="filters">
-    <label>Produto
-      <select [value]="filtroProduto() ?? ''" (change)="filtroProduto.set($any($event.target).value ? +$any($event.target).value : null)">
+    <label
+      >Produto
+      <select
+        [value]="filtroProduto() ?? ''"
+        (change)="
+          filtroProduto.set(
+            $any($event.target).value ? +$any($event.target).value : null
+          )
+        "
+      >
         <option value="">Todos os produtos</option>
-        @for (produto of produtos(); track produto.id) { <option [value]="produto.id">{{ produto.nome }}</option> }
+        @for (produto of produtos(); track produto.id) {
+          <option [value]="produto.id">{{ produto.nome }}</option>
+        }
       </select>
     </label>
-    <label>Tipo
-      <select [value]="filtroTipo() ?? ''" (change)="filtroTipo.set($any($event.target).value ? +$any($event.target).value : null)">
+    <label
+      >Tipo
+      <select
+        [value]="filtroTipo() ?? ''"
+        (change)="
+          filtroTipo.set(
+            $any($event.target).value ? +$any($event.target).value : null
+          )
+        "
+      >
         <option value="">Todos</option>
-        <option [value]="1">Entrada</option><option [value]="2">Saída</option><option [value]="3">Ajuste</option>
+        <option [value]="1">Entrada</option>
+        <option [value]="2">Saída</option>
+        <option [value]="3">Ajuste</option>
       </select>
     </label>
-    <label>De <input type="date" [value]="filtroDe()" (change)="filtroDe.set($any($event.target).value)" /></label>
-    <label>Até <input type="date" [value]="filtroAte()" (change)="filtroAte.set($any($event.target).value)" /></label>
+    <label
+      >De
+      <input
+        type="date"
+        [value]="filtroDe()"
+        (change)="filtroDe.set($any($event.target).value)"
+    /></label>
+    <label
+      >Até
+      <input
+        type="date"
+        [value]="filtroAte()"
+        (change)="filtroAte.set($any($event.target).value)"
+    /></label>
     <div class="filter-actions">
-      <button class="primary-button" type="button" (click)="aplicarFiltros()">Filtrar</button>
-      <button class="secondary-button" type="button" (click)="limparFiltros()">Limpar</button>
+      <button class="primary-button" type="button" (click)="aplicarFiltros()">
+        Filtrar
+      </button>
+      <button class="secondary-button" type="button" (click)="limparFiltros()">
+        Limpar
+      </button>
     </div>
   </div>
 
   @if (carregando()) {
     <div class="empty-state">Carregando movimentações...</div>
   } @else if (movimentacoes().length === 0) {
-    <div class="empty-state"><strong>Nenhuma movimentação encontrada</strong><span>Quando houver entradas, saídas ou ajustes, eles aparecerão aqui.</span></div>
+    <div class="empty-state">
+      <strong>Nenhuma movimentação encontrada</strong
+      ><span
+        >Quando houver entradas, saídas ou ajustes, eles aparecerão aqui.</span
+      >
+    </div>
   } @else {
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Saldo anterior</th><th>Saldo posterior</th><th>Responsável / Observação</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Produto</th>
+            <th>Tipo</th>
+            <th>Quantidade</th>
+            <th>Saldo anterior</th>
+            <th>Saldo posterior</th>
+            <th>Responsável / Observação</th>
+          </tr>
+        </thead>
         <tbody>
           @for (movimento of movimentacoes(); track movimento.id) {
             <tr>
-              <td>{{ movimento.criadoEm | date:'dd/MM/yyyy HH:mm' }}</td>
-              <td><strong>{{ movimento.produtoNome }}</strong><small>#{{ movimento.produtoId }}</small></td>
-              <td><span class="movement-tag" [class]="classeTipo(movimento.tipo)">{{ nomeTipo(movimento.tipo) }}</span></td>
-              <td><strong>{{ movimento.quantidade }}</strong></td>
+              <td>{{ movimento.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <strong>{{ movimento.produtoNome }}</strong><small
+                  >#{{ movimento.produtoId }}</small
+                >
+              </td>
+              <td>
+                <span
+                  class="movement-tag"
+                  [class]="classeTipo(movimento.tipo)"
+                  >{{ nomeTipo(movimento.tipo) }}</span
+                >
+              </td>
+              <td>
+                <strong>{{ movimento.quantidade }}</strong>
+              </td>
               <td>{{ movimento.quantidadeAnterior }}</td>
-              <td><strong>{{ movimento.quantidadePosterior }}</strong></td>
-              <td>{{ movimento.usuarioNome }}<small>{{ movimento.observacao || 'Sem observação' }}</small></td>
+              <td>
+                <strong>{{ movimento.quantidadePosterior }}</strong>
+              </td>
+              <td>
+                {{ movimento.usuarioNome
+                }}<small>{{ movimento.observacao || 'Sem observação' }}</small>
+              </td>
             </tr>
           }
         </tbody>
@@ -119,42 +242,103 @@
 
 @if (mostrarFormulario()) {
   <div class="modal-backdrop" (click)="fecharFormulario()">
-    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="stock-form-title" (click)="$event.stopPropagation()">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="stock-form-title"
+      (click)="$event.stopPropagation()"
+    >
       <header class="modal-header">
         <div>
           <p class="eyebrow">MOVIMENTAÇÃO DE ESTOQUE</p>
-          <h2 id="stock-form-title">{{ tipoFormulario() === 'entrada' ? 'Registrar entrada' : tipoFormulario() === 'saida' ? 'Registrar saída' : 'Ajustar estoque' }}</h2>
+          <h2 id="stock-form-title">
+            {{
+              tipoFormulario() === 'entrada'
+                ? 'Registrar entrada'
+                : tipoFormulario() === 'saida'
+                  ? 'Registrar saída'
+                  : 'Ajustar estoque'
+            }}
+          </h2>
         </div>
-        <button class="close-button" type="button" aria-label="Fechar" (click)="fecharFormulario()">×</button>
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Fechar"
+          (click)="fecharFormulario()"
+        >
+          ×
+        </button>
       </header>
       <form [formGroup]="formulario" (ngSubmit)="salvarMovimentacao()">
         <div class="form-grid">
-          <label class="form-field full-width">Produto *
+          <label class="form-field full-width"
+            >Produto *
             <select formControlName="produtoId">
               <option [ngValue]="0">Selecione um produto</option>
               @for (produto of produtos(); track produto.id) {
-                @if (produto.ativo) { <option [ngValue]="produto.id">{{ produto.nome }} — saldo: {{ produto.quantidadeEstoque }}</option> }
+                @if (produto.ativo) {
+                  <option [ngValue]="produto.id">
+                    {{ produto.nome }} — saldo: {{ produto.quantidadeEstoque }}
+                  </option>
+                }
               }
             </select>
           </label>
           @if (tipoFormulario() === 'ajuste') {
-            <label class="form-field full-width">Quantidade contada fisicamente *
-              <input type="number" min="0" step="1" formControlName="quantidadeContada" />
+            <label class="form-field full-width"
+              >Quantidade contada fisicamente *
+              <input
+                type="number"
+                min="0"
+                step="1"
+                formControlName="quantidadeContada"
+              />
             </label>
-            <p class="field-hint full-width">Informe o saldo real encontrado na conferência. O sistema registra a diferença como ajuste.</p>
+            <p class="field-hint full-width">
+              Informe o saldo real encontrado na conferência. O sistema registra
+              a diferença como ajuste.
+            </p>
           } @else {
-            <label class="form-field full-width">Quantidade *
-              <input type="number" min="1" step="1" formControlName="quantidade" />
+            <label class="form-field full-width"
+              >Quantidade *
+              <input
+                type="number"
+                min="1"
+                step="1"
+                formControlName="quantidade"
+              />
             </label>
           }
-          <label class="form-field full-width">Observação {{ tipoFormulario() === 'ajuste' ? '*' : '(opcional)' }}
-            <textarea rows="3" maxlength="300" formControlName="observacao" [placeholder]="tipoFormulario() === 'ajuste' ? 'Explique o motivo da divergência' : 'Ex.: reposição de catálogo, avaria, conferência...' "></textarea>
+          <label class="form-field full-width"
+            >Observação {{ tipoFormulario() === 'ajuste' ? '*' : '(opcional)' }}
+            <textarea
+              rows="3"
+              maxlength="300"
+              formControlName="observacao"
+              [placeholder]="
+                tipoFormulario() === 'ajuste'
+                  ? 'Explique o motivo da divergência'
+                  : 'Ex.: reposição de catálogo, avaria, conferência...'
+              "
+            ></textarea>
           </label>
         </div>
-        @if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+        @if (erro()) {
+          <div class="notice error" role="alert">{{ erro() }}</div>
+        }
         <footer class="form-actions">
-          <button class="secondary-button" type="button" (click)="fecharFormulario()">Cancelar</button>
-          <button class="primary-button" type="submit" [disabled]="salvando()">{{ salvando() ? 'Registrando...' : 'Confirmar movimentação' }}</button>
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="fecharFormulario()"
+          >
+            Cancelar
+          </button>
+          <button class="primary-button" type="submit" [disabled]="salvando()">
+            {{ salvando() ? 'Registrando...' : 'Confirmar movimentação' }}
+          </button>
         </footer>
       </form>
     </section>

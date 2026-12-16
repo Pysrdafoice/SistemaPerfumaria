@@ -27,16 +27,16 @@ public class Parcela : EntidadeBase
     public void RegistrarPagamento(decimal valor)
     {
         if (Situacao == SituacaoParcela.Cancelada)
-            throw new Exception("Parcela cancelada não aceita pagamento.");
+            throw new InvalidOperationException("Parcela cancelada não aceita pagamento.");
 
         if (Situacao == SituacaoParcela.Paga)
-            throw new Exception("Esta parcela já está paga.");
+            throw new InvalidOperationException("Esta parcela já está paga.");
 
         if (valor <= 0)
-            throw new Exception("O valor do pagamento deve ser maior que zero.");
+            throw new InvalidOperationException("O valor do pagamento deve ser maior que zero.");
 
         if (valor > Saldo)
-            throw new Exception(
+            throw new InvalidOperationException(
                 "Pagamento acima do saldo da parcela. Saldo: " +
                 Saldo.ToString("0.00", CultureInfo.InvariantCulture) + ".");
 

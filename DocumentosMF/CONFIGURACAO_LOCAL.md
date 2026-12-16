@@ -41,9 +41,9 @@ dotnet user-secrets set "UsuariosIniciais:0:Email" "email@exemplo.com"
 dotnet user-secrets set "UsuariosIniciais:0:Senha" "UMA_SENHA_COM_PELO_MENOS_10_CARACTERES"
 ```
 
-Para uma segunda conta, repita com o índice `1`. Nome e e-mail não podem se repetir. Em produção, use as variáveis `UsuariosIniciais__0__Nome`, `UsuariosIniciais__0__Email` e `UsuariosIniciais__0__Senha`, e remova a senha da configuração depois da primeira inicialização.
+Para uma segunda conta, repita com o índice `1`. Nome e e-mail não podem se repetir. O semeador valida nome (até 100 caracteres), e-mail válido (até 150 caracteres) e senha (10 a 200 caracteres). Em produção, use as variáveis `UsuariosIniciais__0__Nome`, `UsuariosIniciais__0__Email` e `UsuariosIniciais__0__Senha`, e remova a senha da configuração depois da primeira inicialização.
 
-**Ordem importante:** aplique as migrations (`dotnet ef database update`) antes de iniciar a API pela primeira vez, porque o semeador de usuários consulta o banco ao iniciar.
+**Ordem importante:** aplique as migrations (`dotnet ef database update`) antes de iniciar a API pela primeira vez. O semeador confirma que o banco está acessível e sem migrations pendentes antes de criar qualquer usuário.
 
 ## Observações
 

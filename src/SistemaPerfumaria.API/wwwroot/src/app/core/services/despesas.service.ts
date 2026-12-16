@@ -9,11 +9,19 @@ export class DespesasService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/Despesas`;
 
-  listar(filtros: { de?: string; ate?: string; busca?: string; limite?: number } = {}): Observable<Despesa[]> {
+  listar(
+    filtros: {
+      de?: string;
+      ate?: string;
+      busca?: string;
+      limite?: number;
+    } = {},
+  ): Observable<Despesa[]> {
     let params = new HttpParams().set('limite', filtros.limite ?? 500);
     if (filtros.de) params = params.set('de', filtros.de);
     if (filtros.ate) params = params.set('ate', filtros.ate);
-    if (filtros.busca?.trim()) params = params.set('busca', filtros.busca.trim());
+    if (filtros.busca?.trim())
+      params = params.set('busca', filtros.busca.trim());
     return this.http.get<Despesa[]>(this.apiUrl, { params });
   }
 

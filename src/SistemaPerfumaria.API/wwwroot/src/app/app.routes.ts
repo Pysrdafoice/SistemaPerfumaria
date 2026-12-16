@@ -7,7 +7,10 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [visitanteGuard],
-    loadComponent: () => import('./pages/login/login.component').then((module) => module.LoginComponent),
+    loadComponent: () =>
+      import('./pages/login/login.component').then(
+        (module) => module.LoginComponent,
+      ),
   },
   {
     path: '',
@@ -17,39 +20,66 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       {
         path: 'painel',
-        loadComponent: () => import('./pages/dashboard/dashboard.component').then((module) => module.DashboardComponent),
+        loadComponent: () =>
+          import('./pages/dashboard/dashboard.component').then(
+            (module) => module.DashboardComponent,
+          ),
       },
       {
         path: 'clientes',
-        loadComponent: () => import('./pages/clientes/clientes.component').then((module) => module.ClientesComponent),
+        loadComponent: () =>
+          import('./pages/clientes/clientes.component').then(
+            (module) => module.ClientesComponent,
+          ),
       },
       {
         path: 'produtos',
-        loadComponent: () => import('./pages/produtos/produtos.component').then((module) => module.ProdutosComponent),
+        loadComponent: () =>
+          import('./pages/produtos/produtos.component').then(
+            (module) => module.ProdutosComponent,
+          ),
       },
       {
         path: 'estoque',
-        loadComponent: () => import('./pages/estoque/estoque.component').then((module) => module.EstoqueComponent),
+        loadComponent: () =>
+          import('./pages/estoque/estoque.component').then(
+            (module) => module.EstoqueComponent,
+          ),
       },
       {
         path: 'vendas',
-        loadComponent: () => import('./pages/vendas/vendas.component').then((module) => module.VendasComponent),
+        loadComponent: () =>
+          import('./pages/vendas/vendas.component').then(
+            (module) => module.VendasComponent,
+          ),
       },
       {
         path: 'recebimentos',
-        loadComponent: () => import('./pages/recebimentos/recebimentos.component').then((module) => module.RecebimentosComponent),
+        loadComponent: () =>
+          import('./pages/recebimentos/recebimentos.component').then(
+            (module) => module.RecebimentosComponent,
+          ),
       },
       {
         path: 'despesas',
-        loadComponent: () => import('./pages/despesas/despesas.component').then((module) => module.DespesasComponent),
+        loadComponent: () =>
+          import('./pages/despesas/despesas.component').then(
+            (module) => module.DespesasComponent,
+          ),
       },
       {
         path: 'notas',
-        loadComponent: () => import('./pages/notas/notas.component').then((module) => module.NotasComponent),
+        loadComponent: () =>
+          import('./pages/notas/notas.component').then(
+            (module) => module.NotasComponent,
+          ),
       },
       {
         path: 'configuracoes',
-        loadComponent: () => import('./pages/configuracoes/configuracoes.component').then((module) => module.ConfiguracoesComponent),
+        loadComponent: () =>
+          import('./pages/configuracoes/configuracoes.component').then(
+            (module) => module.ConfiguracoesComponent,
+          ),
       },
     ],
   },

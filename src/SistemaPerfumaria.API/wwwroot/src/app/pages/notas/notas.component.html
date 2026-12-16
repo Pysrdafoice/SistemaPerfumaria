@@ -4,7 +4,9 @@
     <h1>Notas e anotações</h1>
     <p>Guarde lembretes e informações importantes da sua rotina.</p>
   </div>
-  <button class="button-primary" type="button" (click)="novoRegistro()">＋ Nova anotação</button>
+  <button class="button-primary" type="button" (click)="novoRegistro()">
+    ＋ Nova anotação
+  </button>
 </section>
 
 @if (mensagem()) {
@@ -17,11 +19,18 @@
 <section class="filters" aria-label="Filtros de anotações">
   <label class="search-field">
     <span>Pesquisar</span>
-    <input type="search" placeholder="Buscar por tópico, texto ou cliente" (input)="atualizarBusca($any($event.target).value)" />
+    <input
+      type="search"
+      placeholder="Buscar por tópico, texto ou cliente"
+      (input)="atualizarBusca($any($event.target).value)"
+    />
   </label>
   <label>
     <span>Cliente relacionado</span>
-    <select [value]="clienteFiltro() ?? ''" (change)="filtrarCliente($any($event.target).value)">
+    <select
+      [value]="clienteFiltro() ?? ''"
+      (change)="filtrarCliente($any($event.target).value)"
+    >
       <option value="">Todos os clientes</option>
       @for (cliente of clientes(); track cliente.id) {
         <option [value]="cliente.id">{{ cliente.nome }}</option>
@@ -36,24 +45,51 @@
   <div class="empty-state">
     <span class="empty-icon">▧</span>
     <h2>Nenhuma anotação encontrada</h2>
-    <p>Crie uma anotação para registrar lembretes, informações ou observações sobre seus clientes.</p>
-    <button class="button-secondary" type="button" (click)="novoRegistro()">Criar primeira anotação</button>
+    <p>
+      Crie uma anotação para registrar lembretes, informações ou observações
+      sobre seus clientes.
+    </p>
+    <button class="button-secondary" type="button" (click)="novoRegistro()">
+      Criar primeira anotação
+    </button>
   </div>
 } @else {
   <section class="notes-grid" aria-label="Lista de anotações">
     @for (nota of notasFiltradas(); track nota.id) {
       <article class="note-card">
         <div class="note-topline">
-          <span class="note-date">{{ nota.criadoEm | date:'dd/MM/yyyy · HH:mm' }}</span>
+          <span class="note-date">{{
+            nota.criadoEm | date: 'dd/MM/yyyy · HH:mm'
+          }}</span>
           <div class="note-actions">
-            <button class="icon-button" type="button" (click)="editar(nota)" [attr.aria-label]="'Editar anotação ' + (nota.topico || nota.id)">Editar</button>
-            <button class="icon-button danger-text" type="button" (click)="excluir(nota)" [attr.aria-label]="'Excluir anotação ' + (nota.topico || nota.id)">Excluir</button>
+            <button
+              class="icon-button"
+              type="button"
+              (click)="editar(nota)"
+              [attr.aria-label]="'Editar anotação ' + (nota.topico || nota.id)"
+            >
+              Editar
+            </button>
+            <button
+              class="icon-button danger-text"
+              type="button"
+              (click)="excluir(nota)"
+              [attr.aria-label]="'Excluir anotação ' + (nota.topico || nota.id)"
+            >
+              Excluir
+            </button>
           </div>
         </div>
-        @if (nota.topico) { <h2>{{ nota.topico }}</h2> }
-        @if (nota.texto) { <p class="note-content">{{ nota.texto }}</p> }
+        @if (nota.topico) {
+          <h2>{{ nota.topico }}</h2>
+        }
+        @if (nota.texto) {
+          <p class="note-content">{{ nota.texto }}</p>
+        }
         @if (nota.nomeCliente) {
-          <div class="note-client"><span>Cliente</span><strong>{{ nota.nomeCliente }}</strong></div>
+          <div class="note-client">
+            <span>Cliente</span><strong>{{ nota.nomeCliente }}</strong>
+          </div>
         }
       </article>
     }
@@ -62,20 +98,52 @@
 
 @if (mostrandoFormulario()) {
   <div class="modal-backdrop" (click)="fecharFormulario()">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" (click)="$event.stopPropagation()">
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()"
+    >
       <header class="modal-header">
-        <div><span class="eyebrow">{{ notaEmEdicao() ? 'ATUALIZAR INFORMAÇÃO' : 'NOVA INFORMAÇÃO' }}</span><h2 id="modal-title">{{ notaEmEdicao() ? 'Editar anotação' : 'Criar anotação' }}</h2></div>
-        <button class="icon-button" type="button" aria-label="Fechar" (click)="fecharFormulario()">✕</button>
+        <div>
+          <span class="eyebrow">{{
+            notaEmEdicao() ? 'ATUALIZAR INFORMAÇÃO' : 'NOVA INFORMAÇÃO'
+          }}</span>
+          <h2 id="modal-title">
+            {{ notaEmEdicao() ? 'Editar anotação' : 'Criar anotação' }}
+          </h2>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          aria-label="Fechar"
+          (click)="fecharFormulario()"
+        >
+          ✕
+        </button>
       </header>
-      @if (erro()) { <div class="feedback error" role="alert">{{ erro() }}</div> }
+      @if (erro()) {
+        <div class="feedback error" role="alert">{{ erro() }}</div>
+      }
       <form [formGroup]="formulario" (ngSubmit)="salvar()">
         <label>
           Tópico <small>Opcional · até 100 caracteres</small>
-          <input type="text" formControlName="topico" maxlength="100" placeholder="Ex.: Pedido para entregar" />
+          <input
+            type="text"
+            formControlName="topico"
+            maxlength="100"
+            placeholder="Ex.: Pedido para entregar"
+          />
         </label>
         <label>
           Anotação <small>Opcional · até 2.000 caracteres</small>
-          <textarea formControlName="texto" rows="6" maxlength="2000" placeholder="Escreva os detalhes importantes..."></textarea>
+          <textarea
+            formControlName="texto"
+            rows="6"
+            maxlength="2000"
+            placeholder="Escreva os detalhes importantes..."
+          ></textarea>
         </label>
         <label>
           Vincular a um cliente <small>Opcional</small>
@@ -86,10 +154,26 @@
             }
           </select>
         </label>
-        <p class="form-hint">Informe pelo menos um tópico ou o conteúdo da anotação.</p>
+        <p class="form-hint">
+          Informe pelo menos um tópico ou o conteúdo da anotação.
+        </p>
         <footer class="modal-actions">
-          <button class="button-secondary" type="button" (click)="fecharFormulario()">Cancelar</button>
-          <button class="button-primary" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando...' : (notaEmEdicao() ? 'Salvar alterações' : 'Salvar anotação') }}</button>
+          <button
+            class="button-secondary"
+            type="button"
+            (click)="fecharFormulario()"
+          >
+            Cancelar
+          </button>
+          <button class="button-primary" type="submit" [disabled]="salvando()">
+            {{
+              salvando()
+                ? 'Salvando...'
+                : notaEmEdicao()
+                  ? 'Salvar alterações'
+                  : 'Salvar anotação'
+            }}
+          </button>
         </footer>
       </form>
     </section>

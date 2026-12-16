@@ -49,17 +49,17 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-var origensAngular = builder.Configuration
-    .GetSection("Cors:AngularOrigins")
+var origensPermitidas = builder.Configuration
+    .GetSection("Cors:OrigensPermitidas")
     .Get<string[]>() ?? Array.Empty<string>();
 
 builder.Services.AddCors(opcoes =>
 {
-    opcoes.AddPolicy("Angular", politica =>
+    opcoes.AddPolicy("Frontend", politica =>
         politica
-            .WithOrigins(origensAngular)
-            .AllowAnyHeader()
-            .AllowAnyMethod());
+            .WithOrigins(origensPermitidas)
+            .WithMethods("GET", "POST", "PUT", "DELETE")
+            .WithHeaders("Accept", "Authorization", "Content-Type"));
 });
 
 builder.Services.AddEndpointsApiExplorer();
@@ -107,7 +107,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseCors("Angular");
+app.UseRouting();
+app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

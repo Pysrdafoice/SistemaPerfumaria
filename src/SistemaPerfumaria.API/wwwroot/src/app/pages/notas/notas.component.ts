@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { obterMensagemErroApi } from '../../core/http/api-error-message';
 import { Cliente } from '../../core/models/cliente.model';
 import { Nota, NotaCriar } from '../../core/models/nota.model';
 import { ClientesService } from '../../core/services/clientes.service';
@@ -53,8 +54,10 @@ export class NotasComponent implements OnInit {
 
   carregarClientes(): void {
     this.clientesService.listar().subscribe({
-      next: (clientes) => this.clientes.set(clientes.filter((cliente) => cliente.ativo)),
-      error: () => this.erro.set('Não foi possível carregar a lista de clientes.'),
+      next: (clientes) =>
+        this.clientes.set(clientes.filter((cliente) => cliente.ativo)),
+      error: () =>
+        this.erro.set('Não foi possível carregar a lista de clientes.'),
     });
   }
 
@@ -63,9 +66,12 @@ export class NotasComponent implements OnInit {
     this.erro.set('');
     this.notasService.listar(this.clienteFiltro()).subscribe({
       next: (notas) => {
-        this.notas.set([...notas].sort((a, b) =>
-          new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime(),
-        ));
+        this.notas.set(
+          [...notas].sort(
+            (a, b) =>
+              new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime(),
+          ),
+        );
         this.carregando.set(false);
       },
       error: (erro: HttpErrorResponse) => {
@@ -127,14 +133,19 @@ export class NotasComponent implements OnInit {
 
     requisicao.subscribe({
       next: (nota) => {
-        this.notas.update((atuais) => notaAtual
-          ? atuais.map((item) => item.id === nota.id ? nota : item)
-          : [nota, ...atuais],
+        this.notas.update((atuais) =>
+          notaAtual
+            ? atuais.map((item) => (item.id === nota.id ? nota : item))
+            : [nota, ...atuais],
         );
         this.salvando.set(false);
         this.mostrandoFormulario.set(false);
         this.notaEmEdicao.set(null);
-        this.mensagem.set(notaAtual ? 'Anotação atualizada com sucesso.' : 'Anotação salva com sucesso.');
+        this.mensagem.set(
+          notaAtual
+            ? 'Anotação atualizada com sucesso.'
+            : 'Anotação salva com sucesso.',
+        );
       },
       error: (erro: HttpErrorResponse) => {
         this.salvando.set(false);
@@ -149,11 +160,14 @@ export class NotasComponent implements OnInit {
 
     this.notasService.excluir(nota.id).subscribe({
       next: () => {
-        this.notas.update((atuais) => atuais.filter((item) => item.id !== nota.id));
+        this.notas.update((atuais) =>
+          atuais.filter((item) => item.id !== nota.id),
+        );
         this.mensagem.set('Anotação excluída.');
         this.erro.set('');
       },
-      error: (erro: HttpErrorResponse) => this.erro.set(this.mensagemErro(erro)),
+      error: (erro: HttpErrorResponse) =>
+        this.erro.set(this.mensagemErro(erro)),
     });
   }
 
@@ -167,9 +181,13 @@ export class NotasComponent implements OnInit {
   }
 
   private mensagemErro(erro: HttpErrorResponse): string {
-    if (erro.status === 400) return typeof erro.error?.detail === 'string' ? erro.error.detail : 'Confira os dados: informe um tópico ou texto e respeite os limites de caracteres.';
-    if (erro.status === 401 || erro.status === 403) return 'Sua sessão não está autorizada. Entre novamente no sistema.';
-    if (erro.status === 404) return 'A anotação ou o cliente relacionado não foi encontrado.';
-    return 'Não foi possível concluir a operação. Verifique a conexão com a API e tente novamente.';
+    const alternativa =
+      erro.status === 401 || erro.status === 403
+        ? 'Sua sessão não está autorizada. Entre novamente no sistema.'
+        : erro.status === 404
+          ? 'A anotação ou o cliente relacionado não foi encontrado.'
+          : 'Não foi possível concluir a operação. Verifique a conexão com a API e tente novamente.';
+
+    return obterMensagemErroApi(erro, alternativa);
   }
 }

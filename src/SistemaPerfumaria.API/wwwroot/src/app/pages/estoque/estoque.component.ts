@@ -53,9 +53,16 @@ export class EstoqueComponent implements OnInit {
     observacao: ['', [Validators.maxLength(300)]],
   });
 
-  readonly totalUnidades = () => this.produtos().reduce((total, produto) => total + produto.quantidadeEstoque, 0);
+  readonly totalUnidades = () =>
+    this.produtos().reduce(
+      (total, produto) => total + produto.quantidadeEstoque,
+      0,
+    );
   readonly produtosBaixos = () => this.alertas().length;
-  readonly produtosSemEstoque = () => this.produtos().filter((produto) => produto.ativo && produto.quantidadeEstoque === 0).length;
+  readonly produtosSemEstoque = () =>
+    this.produtos().filter(
+      (produto) => produto.ativo && produto.quantidadeEstoque === 0,
+    ).length;
 
   ngOnInit(): void {
     this.carregarDados();
@@ -76,13 +83,18 @@ export class EstoqueComponent implements OnInit {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar os dados do estoque. Verifique a conexão com a API.');
+        this.erro.set(
+          'Não foi possível carregar os dados do estoque. Verifique a conexão com a API.',
+        );
         this.carregando.set(false);
       },
     });
   }
 
-  abrirFormulario(tipo: 'entrada' | 'saida' | 'ajuste', produto?: Produto): void {
+  abrirFormulario(
+    tipo: 'entrada' | 'saida' | 'ajuste',
+    produto?: Produto,
+  ): void {
     this.tipoFormulario.set(tipo);
     this.formulario.reset({
       produtoId: produto?.id ?? 0,
@@ -107,7 +119,9 @@ export class EstoqueComponent implements OnInit {
 
     const valores = this.formulario.getRawValue();
     const tipo = this.tipoFormulario();
-    const produto = this.produtos().find((item) => item.id === valores.produtoId);
+    const produto = this.produtos().find(
+      (item) => item.id === valores.produtoId,
+    );
     if (!produto) {
       this.erro.set('Selecione um produto válido.');
       return;
@@ -120,17 +134,35 @@ export class EstoqueComponent implements OnInit {
 
     this.salvando.set(true);
     this.erro.set('');
-    const requisicao = tipo === 'entrada'
-      ? this.estoqueService.registrarEntrada({ produtoId: valores.produtoId, quantidade: valores.quantidade, observacao: valores.observacao.trim() || null })
-      : tipo === 'saida'
-        ? this.estoqueService.registrarSaida({ produtoId: valores.produtoId, quantidade: valores.quantidade, observacao: valores.observacao.trim() || null })
-        : this.estoqueService.registrarAjuste({ produtoId: valores.produtoId, quantidadeContada: valores.quantidadeContada, observacao: valores.observacao.trim() } as AjustarEstoque);
+    const requisicao =
+      tipo === 'entrada'
+        ? this.estoqueService.registrarEntrada({
+            produtoId: valores.produtoId,
+            quantidade: valores.quantidade,
+            observacao: valores.observacao.trim() || null,
+          })
+        : tipo === 'saida'
+          ? this.estoqueService.registrarSaida({
+              produtoId: valores.produtoId,
+              quantidade: valores.quantidade,
+              observacao: valores.observacao.trim() || null,
+            })
+          : this.estoqueService.registrarAjuste({
+              produtoId: valores.produtoId,
+              quantidadeContada: valores.quantidadeContada,
+              observacao: valores.observacao.trim(),
+            } as AjustarEstoque);
 
     requisicao.subscribe({
       next: () => {
         this.salvando.set(false);
         this.mostrarFormulario.set(false);
-        const rotulo = tipo === 'entrada' ? 'Entrada' : tipo === 'saida' ? 'Saída' : 'Ajuste';
+        const rotulo =
+          tipo === 'entrada'
+            ? 'Entrada'
+            : tipo === 'saida'
+              ? 'Saída'
+              : 'Ajuste';
         this.mensagem.set(`${rotulo} registrada com sucesso.`);
         this.carregarDados();
       },
@@ -143,22 +175,24 @@ export class EstoqueComponent implements OnInit {
 
   aplicarFiltros(): void {
     this.carregando.set(true);
-    this.estoqueService.listarMovimentacoes({
-      produtoId: this.filtroProduto(),
-      tipo: this.filtroTipo() as TipoMovimentacaoEstoque | null,
-      de: this.filtroDe() || null,
-      ate: this.filtroAte() || null,
-      limite: 200,
-    }).subscribe({
-      next: (dados) => {
-        this.movimentacoes.set(dados);
-        this.carregando.set(false);
-      },
-      error: () => {
-        this.erro.set('Não foi possível aplicar os filtros do histórico.');
-        this.carregando.set(false);
-      },
-    });
+    this.estoqueService
+      .listarMovimentacoes({
+        produtoId: this.filtroProduto(),
+        tipo: this.filtroTipo() as TipoMovimentacaoEstoque | null,
+        de: this.filtroDe() || null,
+        ate: this.filtroAte() || null,
+        limite: 200,
+      })
+      .subscribe({
+        next: (dados) => {
+          this.movimentacoes.set(dados);
+          this.carregando.set(false);
+        },
+        error: () => {
+          this.erro.set('Não foi possível aplicar os filtros do histórico.');
+          this.carregando.set(false);
+        },
+      });
   }
 
   limparFiltros(): void {
@@ -174,17 +208,29 @@ export class EstoqueComponent implements OnInit {
   }
 
   nomeTipo(tipo: TipoMovimentacaoEstoque): string {
-    return this.tipos.find((item) => item.valor === tipo)?.texto ?? 'Movimentação';
+    return (
+      this.tipos.find((item) => item.valor === tipo)?.texto ?? 'Movimentação'
+    );
   }
 
   classeTipo(tipo: TipoMovimentacaoEstoque): string {
-    return tipo === TipoMovimentacaoEstoque.Entrada ? 'entrada' : tipo === TipoMovimentacaoEstoque.Saida ? 'saida' : 'ajuste';
+    return tipo === TipoMovimentacaoEstoque.Entrada
+      ? 'entrada'
+      : tipo === TipoMovimentacaoEstoque.Saida
+        ? 'saida'
+        : 'ajuste';
   }
 
   private obterMensagemErro(erro: HttpErrorResponse): string {
-    if (erro.status === 400) return erro.error?.detail || erro.error?.title || 'Confira os dados informados.';
+    if (erro.status === 400)
+      return (
+        erro.error?.detail ||
+        erro.error?.title ||
+        'Confira os dados informados.'
+      );
     if (erro.status === 404) return 'O produto selecionado não foi encontrado.';
-    if (erro.status === 401 || erro.status === 403) return 'Sua sessão expirou ou você não tem permissão para esta ação.';
+    if (erro.status === 401 || erro.status === 403)
+      return 'Sua sessão expirou ou você não tem permissão para esta ação.';
     return 'Não foi possível registrar a movimentação. Tente novamente.';
   }
 }

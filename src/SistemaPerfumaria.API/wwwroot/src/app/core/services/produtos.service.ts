@@ -3,14 +3,23 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Categoria, Marca, Produto, ProdutoSalvar } from '../models/produto.model';
+import {
+  Categoria,
+  Marca,
+  Produto,
+  ProdutoSalvar,
+} from '../models/produto.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProdutosService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
-  listar(busca = '', categoriaId?: number | null, marcaId?: number | null): Observable<Produto[]> {
+  listar(
+    busca = '',
+    categoriaId?: number | null,
+    marcaId?: number | null,
+  ): Observable<Produto[]> {
     let params = new HttpParams();
     if (busca.trim()) params = params.set('busca', busca.trim());
     if (categoriaId) params = params.set('categoriaId', categoriaId);

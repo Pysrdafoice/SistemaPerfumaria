@@ -4,7 +4,14 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { Categoria, Marca, Produto, ProdutoSalvar, UnidadeMedida } from '../../core/models/produto.model';
+import {
+  Categoria,
+  Marca,
+  Produto,
+  ProdutoSalvar,
+  UnidadeMedida,
+} from '../../core/models/produto.model';
+import { obterMensagemErroApi } from '../../core/http/api-error-message';
 import { ProdutosService } from '../../core/services/produtos.service';
 
 @Component({
@@ -48,8 +55,14 @@ export class ProdutosComponent implements OnInit {
     marcaId: [0],
     medida: [0, [Validators.min(0.001), Validators.max(9999999.999)]],
     unidade: [0],
-    precoCusto: [0, [Validators.required, Validators.min(0), Validators.max(99999999.99)]],
-    precoVenda: [0, [Validators.required, Validators.min(0), Validators.max(99999999.99)]],
+    precoCusto: [
+      0,
+      [Validators.required, Validators.min(0), Validators.max(99999999.99)],
+    ],
+    precoVenda: [
+      0,
+      [Validators.required, Validators.min(0), Validators.max(99999999.99)],
+    ],
     estoqueMinimo: [0, [Validators.required, Validators.min(0)]],
     quantidadeDesejadaEstoque: [0, [Validators.required, Validators.min(0)]],
     ativo: [true],
@@ -75,7 +88,9 @@ export class ProdutosComponent implements OnInit {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar os produtos e suas categorias. Verifique a conexão com a API.');
+        this.erro.set(
+          'Não foi possível carregar os produtos e suas categorias. Verifique a conexão com a API.',
+        );
         this.carregando.set(false);
       },
     });
@@ -85,16 +100,20 @@ export class ProdutosComponent implements OnInit {
     this.carregando.set(true);
     this.erro.set('');
 
-    this.produtosService.listar(this.termoBusca(), this.filtroCategoria(), this.filtroMarca()).subscribe({
-      next: (produtos) => {
-        this.produtos.set(produtos);
-        this.carregando.set(false);
-      },
-      error: () => {
-        this.erro.set('Não foi possível carregar os produtos. Tente novamente.');
-        this.carregando.set(false);
-      },
-    });
+    this.produtosService
+      .listar(this.termoBusca(), this.filtroCategoria(), this.filtroMarca())
+      .subscribe({
+        next: (produtos) => {
+          this.produtos.set(produtos);
+          this.carregando.set(false);
+        },
+        error: () => {
+          this.erro.set(
+            'Não foi possível carregar os produtos. Tente novamente.',
+          );
+          this.carregando.set(false);
+        },
+      });
   }
 
   pesquisar(termo: string): void {
@@ -156,7 +175,9 @@ export class ProdutosComponent implements OnInit {
     const possuiUnidade = valores.unidade > 0;
 
     if (possuiMedida !== possuiUnidade) {
-      this.erro.set('Informe a medida e a unidade juntas, ou deixe os dois campos vazios.');
+      this.erro.set(
+        'Informe a medida e a unidade juntas, ou deixe os dois campos vazios.',
+      );
       return;
     }
 
@@ -168,7 +189,7 @@ export class ProdutosComponent implements OnInit {
       categoriaId: valores.categoriaId || null,
       marcaId: valores.marcaId || null,
       medida: valores.medida > 0 ? valores.medida : null,
-      unidade: valores.unidade ? valores.unidade as UnidadeMedida : null,
+      unidade: valores.unidade ? (valores.unidade as UnidadeMedida) : null,
       precoCusto: valores.precoCusto,
       precoVenda: valores.precoVenda,
       estoqueMinimo: valores.estoqueMinimo,
@@ -188,7 +209,11 @@ export class ProdutosComponent implements OnInit {
       next: () => {
         this.salvando.set(false);
         this.fecharFormulario();
-        this.mensagem.set(produtoAtual ? 'Produto atualizado com sucesso.' : 'Produto cadastrado com sucesso.');
+        this.mensagem.set(
+          produtoAtual
+            ? 'Produto atualizado com sucesso.'
+            : 'Produto cadastrado com sucesso.',
+        );
         this.carregarProdutos();
       },
       error: (erro: HttpErrorResponse) => {
@@ -199,14 +224,16 @@ export class ProdutosComponent implements OnInit {
   }
 
   excluirProduto(produto: Produto): void {
-    if (!window.confirm(`Deseja realmente excluir o produto ${produto.nome}?`)) return;
+    if (!window.confirm(`Deseja realmente excluir o produto ${produto.nome}?`))
+      return;
 
     this.produtosService.excluir(produto.id).subscribe({
       next: () => {
         this.mensagem.set('Produto excluído com sucesso.');
         this.carregarProdutos();
       },
-      error: (erro: HttpErrorResponse) => this.erro.set(this.obterMensagemErro(erro)),
+      error: (erro: HttpErrorResponse) =>
+        this.erro.set(this.obterMensagemErro(erro)),
     });
   }
 
@@ -216,9 +243,19 @@ export class ProdutosComponent implements OnInit {
 
   private valoresIniciais() {
     return {
-      nome: '', descricao: '', codigoInterno: '', codigoCatalogo: '', categoriaId: 0, marcaId: 0,
-      medida: 0, unidade: 0, precoCusto: 0, precoVenda: 0, estoqueMinimo: 0,
-      quantidadeDesejadaEstoque: 0, ativo: true,
+      nome: '',
+      descricao: '',
+      codigoInterno: '',
+      codigoCatalogo: '',
+      categoriaId: 0,
+      marcaId: 0,
+      medida: 0,
+      unidade: 0,
+      precoCusto: 0,
+      precoVenda: 0,
+      estoqueMinimo: 0,
+      quantidadeDesejadaEstoque: 0,
+      ativo: true,
     };
   }
 
@@ -228,9 +265,13 @@ export class ProdutosComponent implements OnInit {
   }
 
   private obterMensagemErro(erro: HttpErrorResponse): string {
-    if (erro.status === 400) return typeof erro.error?.detail === 'string' ? erro.error.detail : 'Confira os campos informados. A API recusou os dados enviados.';
-    if (erro.status === 404) return 'O produto não foi encontrado.';
-    if (erro.status === 409) return 'Não foi possível concluir: existe um conflito com este produto.';
-    return 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
+    const alternativa =
+      erro.status === 404
+        ? 'O produto não foi encontrado.'
+        : erro.status === 409
+          ? 'Não foi possível concluir: existe um conflito com este produto.'
+          : 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
+
+    return obterMensagemErroApi(erro, alternativa);
   }
 }

@@ -2,9 +2,13 @@
   <div>
     <p class="eyebrow">CADASTROS</p>
     <h1>Clientes</h1>
-    <p class="subtitle">Gerencie os clientes e acompanhe o relacionamento com sua loja.</p>
+    <p class="subtitle">
+      Gerencie os clientes e acompanhe o relacionamento com sua loja.
+    </p>
   </div>
-  <button class="primary-button" type="button" (click)="novoCliente()">+ Novo cliente</button>
+  <button class="primary-button" type="button" (click)="novoCliente()">
+    + Novo cliente
+  </button>
 </section>
 
 @if (mensagem()) {
@@ -22,8 +26,19 @@
     </div>
     <label class="search-field">
       <span class="visually-hidden">Pesquisar clientes</span>
-      <input #busca type="search" placeholder="Buscar por nome ou telefone" (keyup.enter)="pesquisar(busca.value)" />
-      <button type="button" aria-label="Pesquisar" (click)="pesquisar(busca.value)">Buscar</button>
+      <input
+        #busca
+        type="search"
+        placeholder="Buscar por nome ou telefone"
+        (keyup.enter)="pesquisar(busca.value)"
+      />
+      <button
+        type="button"
+        aria-label="Pesquisar"
+        (click)="pesquisar(busca.value)"
+      >
+        Buscar
+      </button>
     </label>
   </div>
 
@@ -50,14 +65,37 @@
         <tbody>
           @for (cliente of clientes(); track cliente.id) {
             <tr>
-              <td><strong>{{ cliente.nome }}</strong><small>Cadastro em {{ cliente.dataCadastro | date:'dd/MM/yyyy' }}</small></td>
+              <td>
+                <strong>{{ cliente.nome }}</strong><small
+                  >Cadastro em
+                  {{ cliente.dataCadastro | date: 'dd/MM/yyyy' }}</small
+                >
+              </td>
               <td>{{ cliente.telefone }}</td>
               <td>{{ cliente.email || '—' }}</td>
-              <td><span class="level-tag">Nível {{ cliente.nivel }}</span></td>
-              <td><span class="status-tag" [class.inactive]="!cliente.ativo">{{ cliente.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+              <td>
+                <span class="level-tag">Nível {{ cliente.nivel }}</span>
+              </td>
+              <td>
+                <span class="status-tag" [class.inactive]="!cliente.ativo">{{
+                  cliente.ativo ? 'Ativo' : 'Inativo'
+                }}</span>
+              </td>
               <td class="actions">
-                <button type="button" class="text-button" (click)="editarCliente(cliente)">Editar</button>
-                <button type="button" class="text-button danger-text" (click)="excluirCliente(cliente)">Excluir</button>
+                <button
+                  type="button"
+                  class="text-button"
+                  (click)="editarCliente(cliente)"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="text-button danger-text"
+                  (click)="excluirCliente(cliente)"
+                >
+                  Excluir
+                </button>
               </td>
             </tr>
           }
@@ -69,35 +107,78 @@
 
 @if (mostrarFormulario()) {
   <div class="modal-backdrop" (click)="fecharFormulario()">
-    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="form-title" (click)="$event.stopPropagation()">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="form-title"
+      (click)="$event.stopPropagation()"
+    >
       <header class="modal-header">
         <div>
           <p class="eyebrow">DADOS DO CLIENTE</p>
-          <h2 id="form-title">{{ clienteEmEdicao() ? 'Editar cliente' : 'Novo cliente' }}</h2>
+          <h2 id="form-title">
+            {{ clienteEmEdicao() ? 'Editar cliente' : 'Novo cliente' }}
+          </h2>
         </div>
-        <button class="close-button" type="button" aria-label="Fechar" (click)="fecharFormulario()">×</button>
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Fechar"
+          (click)="fecharFormulario()"
+        >
+          ×
+        </button>
       </header>
 
       <form [formGroup]="formulario" (ngSubmit)="salvar()">
         <div class="form-grid">
           <label class="form-field full-width">
             Nome completo *
-            <input type="text" formControlName="nome" maxlength="150" placeholder="Nome do cliente" />
-            @if (formulario.controls.nome.touched && formulario.controls.nome.invalid) {
-              <small class="field-error">Informe o nome (até 150 caracteres).</small>
+            <input
+              type="text"
+              formControlName="nome"
+              maxlength="150"
+              placeholder="Nome do cliente"
+            />
+            @if (
+              formulario.controls.nome.touched &&
+              formulario.controls.nome.invalid
+            ) {
+              <small class="field-error"
+                >Informe o nome (até 150 caracteres).</small
+              >
             }
           </label>
           <label class="form-field">
             Telefone *
-            <input type="tel" formControlName="telefone" maxlength="20" placeholder="(00) 00000-0000" />
-            @if (formulario.controls.telefone.touched && formulario.controls.telefone.invalid) {
-              <small class="field-error">Informe um telefone válido (até 20 caracteres).</small>
+            <input
+              type="tel"
+              formControlName="telefone"
+              maxlength="20"
+              placeholder="(00) 00000-0000"
+            />
+            @if (
+              formulario.controls.telefone.touched &&
+              formulario.controls.telefone.invalid
+            ) {
+              <small class="field-error"
+                >Informe um telefone válido (até 20 caracteres).</small
+              >
             }
           </label>
           <label class="form-field">
             E-mail
-            <input type="email" formControlName="email" maxlength="150" placeholder="cliente@email.com" />
-            @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+            <input
+              type="email"
+              formControlName="email"
+              maxlength="150"
+              placeholder="cliente@email.com"
+            />
+            @if (
+              formulario.controls.email.touched &&
+              formulario.controls.email.invalid
+            ) {
               <small class="field-error">Informe um e-mail válido.</small>
             }
           </label>
@@ -111,11 +192,19 @@
           </label>
           <label class="form-field status-field">
             Situação
-            <span><input type="checkbox" formControlName="ativo" /> Cliente ativo</span>
+            <span
+              ><input type="checkbox" formControlName="ativo" /> Cliente
+              ativo</span
+            >
           </label>
           <label class="form-field full-width">
             Observações
-            <textarea rows="3" formControlName="observacao" maxlength="500" placeholder="Informações adicionais (opcional)"></textarea>
+            <textarea
+              rows="3"
+              formControlName="observacao"
+              maxlength="500"
+              placeholder="Informações adicionais (opcional)"
+            ></textarea>
           </label>
         </div>
 
@@ -123,8 +212,16 @@
           <div class="notice error" role="alert">{{ erro() }}</div>
         }
         <footer class="form-actions">
-          <button class="secondary-button" type="button" (click)="fecharFormulario()">Cancelar</button>
-          <button class="primary-button" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando...' : 'Salvar cliente' }}</button>
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="fecharFormulario()"
+          >
+            Cancelar
+          </button>
+          <button class="primary-button" type="submit" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando...' : 'Salvar cliente' }}
+          </button>
         </footer>
       </form>
     </section>

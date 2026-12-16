@@ -1,7 +1,11 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 
-import { AlertaEstoque, DashboardService, ResumoFinanceiro } from '../../core/services/dashboard.service';
+import {
+  AlertaEstoque,
+  DashboardService,
+  ResumoFinanceiro,
+} from '../../core/services/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -38,7 +42,9 @@ export class DashboardComponent implements OnInit {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar os dados. Verifique se a API está disponível e tente novamente.');
+        this.erro.set(
+          'Não foi possível carregar os dados. Verifique se a API está disponível e tente novamente.',
+        );
         this.carregando.set(false);
       },
     });

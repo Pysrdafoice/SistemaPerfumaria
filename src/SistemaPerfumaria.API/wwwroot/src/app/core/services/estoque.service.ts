@@ -16,13 +16,18 @@ export class EstoqueService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/Estoque`;
 
-  listarMovimentacoes(filtros: FiltroMovimentacoes = {}): Observable<MovimentacaoEstoque[]> {
+  listarMovimentacoes(
+    filtros: FiltroMovimentacoes = {},
+  ): Observable<MovimentacaoEstoque[]> {
     let params = new HttpParams().set('limite', filtros.limite ?? 100);
     if (filtros.produtoId) params = params.set('produtoId', filtros.produtoId);
     if (filtros.tipo) params = params.set('tipo', filtros.tipo);
     if (filtros.de) params = params.set('de', filtros.de);
     if (filtros.ate) params = params.set('ate', filtros.ate);
-    return this.http.get<MovimentacaoEstoque[]>(`${this.apiUrl}/movimentacoes`, { params });
+    return this.http.get<MovimentacaoEstoque[]>(
+      `${this.apiUrl}/movimentacoes`,
+      { params },
+    );
   }
 
   listarAlertas(): Observable<AlertaEstoque[]> {

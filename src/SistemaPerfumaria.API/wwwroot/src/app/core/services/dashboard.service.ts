@@ -37,8 +37,12 @@ export class DashboardService {
 
   obterDados(): Observable<DashboardDados> {
     return forkJoin({
-      financeiro: this.http.get<ResumoFinanceiro>(`${this.apiUrl}/Financeiro/resumo`),
-      alertasEstoque: this.http.get<AlertaEstoque[]>(`${this.apiUrl}/Estoque/alertas`),
+      financeiro: this.http.get<ResumoFinanceiro>(
+        `${this.apiUrl}/Financeiro/resumo`,
+      ),
+      alertasEstoque: this.http.get<AlertaEstoque[]>(
+        `${this.apiUrl}/Estoque/alertas`,
+      ),
       clientes: this.http.get<unknown[]>(`${this.apiUrl}/Clientes`),
       produtos: this.http.get<unknown[]>(`${this.apiUrl}/Produtos`),
     }).pipe(

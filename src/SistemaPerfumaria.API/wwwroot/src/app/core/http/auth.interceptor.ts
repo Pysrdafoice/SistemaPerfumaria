@@ -11,23 +11,31 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
   const router = inject(Router);
   const token = autenticacao.obterToken();
   const pertenceAApi = requisicao.url.startsWith(environment.apiUrl);
+  const ehLogin = requisicao.url === `${environment.apiUrl}/Auth/login`;
 
-  if (!token || !pertenceAApi) {
-    return proximo(requisicao);
-  }
-
-  const requisicaoAutenticada = requisicao.clone({
-    setHeaders: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const requisicaoAutenticada =
+    token && pertenceAApi
+      ? requisicao.clone({
+          setHeaders: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+      : requisicao;
 
   return proximo(requisicaoAutenticada).pipe(
     catchError((erro: unknown) => {
-      // Token expirado ou inválido: encerra a sessão e volta ao login, em vez de deixar as telas falhando.
-      if (erro instanceof HttpErrorResponse && erro.status === 401) {
+      if (
+        erro instanceof HttpErrorResponse &&
+        erro.status === 401 &&
+        token &&
+        pertenceAApi &&
+        !ehLogin &&
+        autenticacao.obterToken() === token
+      ) {
         autenticacao.sair();
-        void router.navigateByUrl('/login');
+        if (router.url !== '/login') {
+          void router.navigateByUrl('/login');
+        }
       }
 
       return throwError(() => erro);

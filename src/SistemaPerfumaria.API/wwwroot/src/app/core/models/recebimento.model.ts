@@ -1,5 +1,15 @@
-export enum SituacaoParcela { Pendente = 1, ParcialmentePaga = 2, Paga = 3, Cancelada = 4 }
-export enum FormaPagamentoRecebimento { Dinheiro = 1, Pix = 2, CartaoDebito = 3, CartaoCredito = 4 }
+export enum SituacaoParcela {
+  Pendente = 1,
+  ParcialmentePaga = 2,
+  Paga = 3,
+  Cancelada = 4,
+}
+export enum FormaPagamentoRecebimento {
+  Dinheiro = 1,
+  Pix = 2,
+  CartaoDebito = 3,
+  CartaoCredito = 4,
+}
 
 export interface ContaReceber {
   parcelaId: number;

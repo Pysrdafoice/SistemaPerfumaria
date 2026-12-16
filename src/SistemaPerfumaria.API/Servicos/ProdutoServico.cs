@@ -154,7 +154,7 @@ public class ProdutoServico : IProdutoServico
     private async Task ValidarCodigoAsync(string? codigo, int? ignorarId)
     {
         if (codigo is not null && await _produtos.CodigoInternoExisteAsync(codigo, ignorarId))
-            throw new Exception($"Já existe um produto com o código interno '{codigo}'.");
+            throw new InvalidOperationException($"Já existe um produto com o código interno '{codigo}'.");
     }
 
     private async Task<Produto> ObterOuFalharAsync(int id) =>

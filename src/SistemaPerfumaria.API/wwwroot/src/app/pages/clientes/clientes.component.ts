@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Cliente, ClienteSalvar } from '../../core/models/cliente.model';
+import { obterMensagemErroApi } from '../../core/http/api-error-message';
 import { ClientesService } from '../../core/services/clientes.service';
 
 @Component({
@@ -49,7 +50,9 @@ export class ClientesComponent implements OnInit {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar os clientes. Verifique a conexão com a API.');
+        this.erro.set(
+          'Não foi possível carregar os clientes. Verifique a conexão com a API.',
+        );
         this.carregando.set(false);
       },
     });
@@ -62,7 +65,14 @@ export class ClientesComponent implements OnInit {
 
   novoCliente(): void {
     this.clienteEmEdicao.set(null);
-    this.formulario.reset({ nome: '', telefone: '', email: '', nivel: 1, ativo: true, observacao: '' });
+    this.formulario.reset({
+      nome: '',
+      telefone: '',
+      email: '',
+      nivel: 1,
+      ativo: true,
+      observacao: '',
+    });
     this.mensagem.set('');
     this.erro.set('');
     this.mostrarFormulario.set(true);
@@ -116,7 +126,11 @@ export class ClientesComponent implements OnInit {
       next: () => {
         this.salvando.set(false);
         this.fecharFormulario();
-        this.mensagem.set(clienteAtual ? 'Cliente atualizado com sucesso.' : 'Cliente cadastrado com sucesso.');
+        this.mensagem.set(
+          clienteAtual
+            ? 'Cliente atualizado com sucesso.'
+            : 'Cliente cadastrado com sucesso.',
+        );
         this.carregarClientes();
       },
       error: (erro: HttpErrorResponse) => {
@@ -127,7 +141,9 @@ export class ClientesComponent implements OnInit {
   }
 
   excluirCliente(cliente: Cliente): void {
-    const confirmar = window.confirm(`Deseja realmente excluir o cadastro de ${cliente.nome}?`);
+    const confirmar = window.confirm(
+      `Deseja realmente excluir o cadastro de ${cliente.nome}?`,
+    );
 
     if (!confirmar) return;
 
@@ -136,14 +152,19 @@ export class ClientesComponent implements OnInit {
         this.mensagem.set('Cliente excluído com sucesso.');
         this.carregarClientes();
       },
-      error: (erro: HttpErrorResponse) => this.erro.set(this.obterMensagemErro(erro)),
+      error: (erro: HttpErrorResponse) =>
+        this.erro.set(this.obterMensagemErro(erro)),
     });
   }
 
   private obterMensagemErro(erro: HttpErrorResponse): string {
-    if (erro.status === 400) return typeof erro.error?.detail === 'string' ? erro.error.detail : 'Confira os dados informados e tente novamente.';
-    if (erro.status === 409) return 'Não foi possível concluir: existe um conflito com este cadastro.';
-    if (erro.status === 404) return 'O cliente não foi encontrado.';
-    return 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
+    const alternativa =
+      erro.status === 404
+        ? 'O cliente não foi encontrado.'
+        : erro.status === 409
+          ? 'Não foi possível concluir: existe um conflito com este cadastro.'
+          : 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
+
+    return obterMensagemErroApi(erro, alternativa);
   }
 }

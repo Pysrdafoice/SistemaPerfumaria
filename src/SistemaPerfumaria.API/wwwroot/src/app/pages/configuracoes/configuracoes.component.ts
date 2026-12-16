@@ -30,7 +30,9 @@ export class ConfiguracoesComponent implements OnInit {
     endereco: ['', [Validators.maxLength(250)]],
   });
 
-  ngOnInit(): void { this.carregar(); }
+  ngOnInit(): void {
+    this.carregar();
+  }
 
   carregar(): void {
     this.carregando.set(true);
@@ -69,7 +71,9 @@ export class ConfiguracoesComponent implements OnInit {
     };
 
     if (!dados.nomeEstabelecimento) {
-      this.formulario.controls.nomeEstabelecimento.setErrors({ required: true });
+      this.formulario.controls.nomeEstabelecimento.setErrors({
+        required: true,
+      });
       return;
     }
 
@@ -102,12 +106,16 @@ export class ConfiguracoesComponent implements OnInit {
   }
 
   private mensagemErro(erro: HttpErrorResponse): string {
-    const detalhe = erro.error?.detail ?? erro.error?.message ?? erro.error?.title;
+    const detalhe =
+      erro.error?.detail ?? erro.error?.message ?? erro.error?.title;
     if (typeof detalhe === 'string') return detalhe;
-    if (erro.status === 0) return 'Não foi possível conectar à API. Verifique se o backend está em execução.';
+    if (erro.status === 0)
+      return 'Não foi possível conectar à API. Verifique se o backend está em execução.';
     if (erro.status === 401) return 'Sua sessão expirou. Entre novamente.';
-    if (erro.status === 403) return 'Você não tem permissão para alterar estas configurações.';
-    if (erro.status === 400) return 'Confira os campos. O nome da loja é obrigatório e o e-mail deve ser válido.';
+    if (erro.status === 403)
+      return 'Você não tem permissão para alterar estas configurações.';
+    if (erro.status === 400)
+      return 'Confira os campos. O nome da loja é obrigatório e o e-mail deve ser válido.';
     return 'Não foi possível carregar ou salvar as configurações. Tente novamente.';
   }
 }

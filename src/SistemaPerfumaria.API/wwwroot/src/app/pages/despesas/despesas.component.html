@@ -1,50 +1,227 @@
 <div class="page-header">
-  <div><p class="eyebrow">CONTROLE FINANCEIRO</p><h1>Despesas</h1><p class="subtitle">Registre e acompanhe os gastos da sua perfumaria.</p></div>
-  <button class="primary-button" type="button" (click)="abrirNova()">+ Nova despesa</button>
+  <div>
+    <p class="eyebrow">CONTROLE FINANCEIRO</p>
+    <h1>Despesas</h1>
+    <p class="subtitle">Registre e acompanhe os gastos da sua perfumaria.</p>
+  </div>
+  <button class="primary-button" type="button" (click)="abrirNova()">
+    + Nova despesa
+  </button>
 </div>
 
-@if (mensagem()) { <div class="notice success" role="status">{{ mensagem() }}</div> }
-@if (erro() && !mostrandoFormulario()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+@if (mensagem()) {
+  <div class="notice success" role="status">{{ mensagem() }}</div>
+}
+@if (erro() && !mostrandoFormulario()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
 
 <section class="summary-grid" aria-label="Resumo das despesas">
-  <article class="summary-card"><span class="summary-label">Total no período</span><strong>{{ totalDespesas() | currency:'BRL' }}</strong><small>{{ despesas().length }} despesa(s) encontradas</small></article>
-  <article class="summary-card"><span class="summary-label">Média por despesa</span><strong>{{ mediaDespesas() | currency:'BRL' }}</strong><small>Considerando os registros filtrados</small></article>
+  <article class="summary-card">
+    <span class="summary-label">Total no período</span
+    ><strong>{{ totalDespesas() | currency: 'BRL' }}</strong
+    ><small>{{ despesas().length }} despesa(s) encontradas</small>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Média por despesa</span
+    ><strong>{{ mediaDespesas() | currency: 'BRL' }}</strong
+    ><small>Considerando os registros filtrados</small>
+  </article>
 </section>
 
 <section class="content-card">
-  <div class="section-heading"><div><h2>Filtros</h2><p>Pesquise pela descrição ou limite o período de lançamento.</p></div></div>
+  <div class="section-heading">
+    <div>
+      <h2>Filtros</h2>
+      <p>Pesquise pela descrição ou limite o período de lançamento.</p>
+    </div>
+  </div>
   <div class="filters">
-    <label>Descrição<input type="search" maxlength="200" placeholder="Ex.: embalagem, transporte..." [value]="busca()" (input)="busca.set($any($event.target).value)"></label>
-    <label>Data inicial<input type="date" [value]="dataDe()" (change)="dataDe.set($any($event.target).value)"></label>
-    <label>Data final<input type="date" [value]="dataAte()" (change)="dataAte.set($any($event.target).value)"></label>
-    <div class="filter-actions"><button class="primary-button" type="button" (click)="aplicarFiltros()">Filtrar</button><button class="secondary-button" type="button" (click)="limparFiltros()">Limpar</button></div>
+    <label
+      >Descrição<input
+        type="search"
+        maxlength="200"
+        placeholder="Ex.: embalagem, transporte..."
+        [value]="busca()"
+        (input)="busca.set($any($event.target).value)"
+    /></label>
+    <label
+      >Data inicial<input
+        type="date"
+        [value]="dataDe()"
+        (change)="dataDe.set($any($event.target).value)"
+    /></label>
+    <label
+      >Data final<input
+        type="date"
+        [value]="dataAte()"
+        (change)="dataAte.set($any($event.target).value)"
+    /></label>
+    <div class="filter-actions">
+      <button class="primary-button" type="button" (click)="aplicarFiltros()">
+        Filtrar</button
+      ><button class="secondary-button" type="button" (click)="limparFiltros()">
+        Limpar
+      </button>
+    </div>
   </div>
 </section>
 
 <section class="content-card table-card">
-  <div class="section-heading"><div><h2>Histórico de despesas</h2><p>Até 500 registros por consulta. As alterações e exclusões são auditadas pela API.</p></div></div>
-  @if (carregando()) { <div class="empty-state">Carregando despesas...</div> }
-  @else if (!despesas().length) { <div class="empty-state"><strong>Nenhuma despesa encontrada</strong><span>Cadastre uma despesa ou ajuste os filtros.</span></div> }
-  @else {
-    <div class="table-wrapper"><table><thead><tr><th>Data</th><th>Descrição</th><th>Observação</th><th>Valor</th><th>Ações</th></tr></thead><tbody>
-      @for (despesa of despesas(); track despesa.id) {
-        <tr><td>{{ formatarData(despesa.dataDespesa) }}</td><td><strong>{{ despesa.descricao }}</strong></td><td>{{ despesa.observacao || '—' }}</td><td><strong class="expense-value">{{ despesa.valor | currency:'BRL' }}</strong></td><td class="actions"><button class="text-button" type="button" (click)="abrirEdicao(despesa)">Editar</button><button class="text-button danger-action" type="button" (click)="excluir(despesa)">Excluir</button></td></tr>
-      }
-    </tbody></table></div>
+  <div class="section-heading">
+    <div>
+      <h2>Histórico de despesas</h2>
+      <p>
+        Até 500 registros por consulta. As alterações e exclusões são auditadas
+        pela API.
+      </p>
+    </div>
+  </div>
+  @if (carregando()) {
+    <div class="empty-state">Carregando despesas...</div>
+  } @else if (!despesas().length) {
+    <div class="empty-state">
+      <strong>Nenhuma despesa encontrada</strong
+      ><span>Cadastre uma despesa ou ajuste os filtros.</span>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Observação</th>
+            <th>Valor</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (despesa of despesas(); track despesa.id) {
+            <tr>
+              <td>{{ formatarData(despesa.dataDespesa) }}</td>
+              <td>
+                <strong>{{ despesa.descricao }}</strong>
+              </td>
+              <td>{{ despesa.observacao || '—' }}</td>
+              <td>
+                <strong class="expense-value">{{
+                  despesa.valor | currency: 'BRL'
+                }}</strong>
+              </td>
+              <td class="actions">
+                <button
+                  class="text-button"
+                  type="button"
+                  (click)="abrirEdicao(despesa)"
+                >
+                  Editar</button
+                ><button
+                  class="text-button danger-action"
+                  type="button"
+                  (click)="excluir(despesa)"
+                >
+                  Excluir
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>
 
 @if (mostrandoFormulario()) {
-  <div class="overlay" (click)="fecharFormulario()"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="expense-title" (click)="$event.stopPropagation()">
-    <header class="modal-header"><div><span class="eyebrow">LANÇAMENTO FINANCEIRO</span><h2 id="expense-title">{{ despesaEditando() ? 'Editar despesa' : 'Nova despesa' }}</h2></div><button class="icon-button" type="button" aria-label="Fechar" (click)="fecharFormulario()">✕</button></header>
-    @if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
-    <div class="form-grid">
-      <label class="full-width">Descrição *<input type="text" maxlength="200" placeholder="Ex.: compra de embalagens" [value]="descricao()" (input)="descricao.set($any($event.target).value)"></label>
-      <label>Valor (R$) *<input type="number" min="0.01" max="99999999.99" step="0.01" placeholder="0,00" [value]="valor() ?? ''" (input)="valor.set($any($event.target).value === '' ? null : +$any($event.target).value)"></label>
-      <label>Data da despesa *<input type="date" [max]="hojeISO" [value]="dataDespesa()" (change)="dataDespesa.set($any($event.target).value)"></label>
-      <label class="full-width">Observação<textarea maxlength="300" rows="3" placeholder="Informações adicionais (opcional)" [value]="observacao()" (input)="observacao.set($any($event.target).value)"></textarea></label>
-    </div>
-    <p class="helper-text">A API considera a data como o dia em que o gasto foi realizado. Não são lançadas despesas futuras nem estados de pagamento.</p>
-    <footer class="modal-actions"><button class="secondary-button" type="button" (click)="fecharFormulario()">Cancelar</button><button class="primary-button" type="button" [disabled]="salvando()" (click)="salvar()">{{ salvando() ? 'Salvando...' : 'Salvar despesa' }}</button></footer>
-  </section></div>
+  <div class="overlay" (click)="fecharFormulario()">
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="expense-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div>
+          <span class="eyebrow">LANÇAMENTO FINANCEIRO</span>
+          <h2 id="expense-title">
+            {{ despesaEditando() ? 'Editar despesa' : 'Nova despesa' }}
+          </h2>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          aria-label="Fechar"
+          (click)="fecharFormulario()"
+        >
+          ✕
+        </button>
+      </header>
+      @if (erro()) {
+        <div class="notice error" role="alert">{{ erro() }}</div>
+      }
+      <div class="form-grid">
+        <label class="full-width"
+          >Descrição *<input
+            type="text"
+            maxlength="200"
+            placeholder="Ex.: compra de embalagens"
+            [value]="descricao()"
+            (input)="descricao.set($any($event.target).value)"
+        /></label>
+        <label
+          >Valor (R$) *<input
+            type="number"
+            min="0.01"
+            max="99999999.99"
+            step="0.01"
+            placeholder="0,00"
+            [value]="valor() ?? ''"
+            (input)="
+              valor.set(
+                $any($event.target).value === ''
+                  ? null
+                  : +$any($event.target).value
+              )
+            "
+        /></label>
+        <label
+          >Data da despesa *<input
+            type="date"
+            [max]="hojeISO"
+            [value]="dataDespesa()"
+            (change)="dataDespesa.set($any($event.target).value)"
+        /></label>
+        <label class="full-width"
+          >Observação<textarea
+            maxlength="300"
+            rows="3"
+            placeholder="Informações adicionais (opcional)"
+            [value]="observacao()"
+            (input)="observacao.set($any($event.target).value)"
+          ></textarea>
+        </label>
+      </div>
+      <p class="helper-text">
+        A API considera a data como o dia em que o gasto foi realizado. Não são
+        lançadas despesas futuras nem estados de pagamento.
+      </p>
+      <footer class="modal-actions">
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="fecharFormulario()"
+        >
+          Cancelar</button
+        ><button
+          class="primary-button"
+          type="button"
+          [disabled]="salvando()"
+          (click)="salvar()"
+        >
+          {{ salvando() ? 'Salvando...' : 'Salvar despesa' }}
+        </button>
+      </footer>
+    </section>
+  </div>
 }

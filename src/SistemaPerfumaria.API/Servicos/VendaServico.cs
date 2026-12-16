@@ -11,6 +11,8 @@ public class VendaServico : IVendaServico
 {
     private const int MaximoParcelas = 12;
 
+    private sealed record ItemVendaPreparado(Produto Produto, int Quantidade);
+
     private readonly IVendaRepositorio _vendas;
     private readonly IProdutoRepositorio _produtos;
     private readonly IClienteRepositorio _clientes;
@@ -79,9 +81,8 @@ public class VendaServico : IVendaServico
             UsuarioId = usuarioId
         };
 
-        await AdicionarItensEBaixarEstoqueAsync(venda, dto, usuarioId);
-
-        venda.ValorTotal = venda.Itens.Sum(i => i.Subtotal);
+        var itensPreparados = await ValidarItensAsync(dto);
+        venda.ValorTotal = itensPreparados.Sum(i => i.Quantidade * i.Produto.PrecoVenda);
 
         if (venda.ValorTotal <= 0)
             throw new InvalidOperationException("O valor total da venda deve ser maior que zero.");
@@ -90,6 +91,8 @@ public class VendaServico : IVendaServico
             MontarVendaAVista(venda, dto, hoje, usuarioId);
         else
             MontarVendaFiado(venda, dto, hoje);
+
+        BaixarEstoqueEAdicionarItens(venda, itensPreparados, usuarioId);
 
         // Venda, itens, parcelas, pagamento, baixa do estoque e movimentações: tudo ou nada.
         _vendas.Adicionar(venda);
@@ -165,7 +168,7 @@ public class VendaServico : IVendaServico
         return cliente;
     }
 
-    private async Task AdicionarItensEBaixarEstoqueAsync(Venda venda, VendaCriarDto dto, int usuarioId)
+    private async Task<List<ItemVendaPreparado>> ValidarItensAsync(VendaCriarDto dto)
     {
         // O mesmo produto repetido na lista vira um único item, com as quantidades somadas.
         var itens = dto.Itens
@@ -174,6 +177,7 @@ public class VendaServico : IVendaServico
             .ToList();
 
         var produtos = await _produtos.ObterPorIdsAsync(itens.Select(i => i.ProdutoId).ToList());
+        var itensPreparados = new List<ItemVendaPreparado>(itens.Count);
 
         foreach (var item in itens)
         {
@@ -187,6 +191,18 @@ public class VendaServico : IVendaServico
                 throw new InvalidOperationException(
                     $"Estoque insuficiente para '{produto.Nome}'. Disponível: {produto.QuantidadeEstoque}.");
 
+            itensPreparados.Add(new ItemVendaPreparado(produto, item.Quantidade));
+        }
+
+        return itensPreparados;
+    }
+
+    private void BaixarEstoqueEAdicionarItens(
+        Venda venda, IReadOnlyList<ItemVendaPreparado> itens, int usuarioId)
+    {
+        foreach (var item in itens)
+        {
+            var produto = item.Produto;
             var anterior = produto.QuantidadeEstoque;
             produto.QuantidadeEstoque = anterior - item.Quantidade;
 

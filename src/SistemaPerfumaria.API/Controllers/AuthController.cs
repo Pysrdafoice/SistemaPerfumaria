@@ -17,11 +17,6 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
-    [HttpPost("cadastro")]
-    public async Task<ActionResult<LoginRespostaDto>> Cadastrar([FromBody] CadastroUsuarioDto dto) =>
-        StatusCode(StatusCodes.Status201Created, await _authService.CadastrarAsync(dto));
-
-    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<LoginRespostaDto>> Login([FromBody] LoginDto dto) =>
         Ok(await _authService.LoginAsync(dto));

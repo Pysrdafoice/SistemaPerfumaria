@@ -1,63 +1,311 @@
 <section class="page-header">
-  <div><p class="eyebrow">GESTÃO FINANCEIRA</p><h1>Contas a receber</h1><p class="subtitle">Acompanhe parcelas, identifique atrasos e registre pagamentos totais ou parciais.</p></div>
-  <button class="secondary-button" type="button" (click)="carregar()">↻ Atualizar</button>
+  <div>
+    <p class="eyebrow">GESTÃO FINANCEIRA</p>
+    <h1>Contas a receber</h1>
+    <p class="subtitle">
+      Acompanhe parcelas, identifique atrasos e registre pagamentos totais ou
+      parciais.
+    </p>
+  </div>
+  <button class="secondary-button" type="button" (click)="carregar()">
+    ↻ Atualizar
+  </button>
 </section>
 
-@if (mensagem()) { <div class="notice success" role="status">{{ mensagem() }}</div> }
-@if (erro() && !mostrarPagamento()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+@if (mensagem()) {
+  <div class="notice success" role="status">{{ mensagem() }}</div>
+}
+@if (erro() && !mostrarPagamento()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
 
 <section class="summary-grid" aria-label="Resumo de contas a receber">
-  <article class="summary-card"><span class="summary-label">Saldo em aberto</span><strong>{{ totalPendente() | currency:'BRL' }}</strong><small>Parcelas pendentes e parciais listadas</small></article>
-  <article class="summary-card"><span class="summary-label">Saldo em atraso</span><strong class="danger-text">{{ totalAtrasado() | currency:'BRL' }}</strong><small>{{ quantidadeAtrasadas() }} parcela(s) vencida(s)</small></article>
-  <article class="summary-card"><span class="summary-label">Total já recebido</span><strong>{{ totalRecebido() | currency:'BRL' }}</strong><small>Pagamentos das parcelas exibidas</small></article>
+  <article class="summary-card">
+    <span class="summary-label">Saldo em aberto</span
+    ><strong>{{ totalPendente() | currency: 'BRL' }}</strong
+    ><small>Parcelas pendentes e parciais listadas</small>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Saldo em atraso</span
+    ><strong class="danger-text">{{ totalAtrasado() | currency: 'BRL' }}</strong
+    ><small>{{ quantidadeAtrasadas() }} parcela(s) vencida(s)</small>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Total já recebido</span
+    ><strong>{{ totalRecebido() | currency: 'BRL' }}</strong
+    ><small>Pagamentos das parcelas exibidas</small>
+  </article>
 </section>
 
 <section class="content-card">
-  <div class="section-heading"><div><h2>Filtros</h2><p>Use os filtros para localizar parcelas por cliente, situação ou vencimento.</p></div></div>
+  <div class="section-heading">
+    <div>
+      <h2>Filtros</h2>
+      <p>
+        Use os filtros para localizar parcelas por cliente, situação ou
+        vencimento.
+      </p>
+    </div>
+  </div>
   <div class="filters">
-    <label>Cliente<select [value]="filtroCliente() ?? ''" (change)="filtroCliente.set($any($event.target).value ? +$any($event.target).value : null)"><option value="">Todos os clientes</option>@for (cliente of clientes(); track cliente.id) { <option [value]="cliente.id">{{ cliente.nome }}</option> }</select></label>
-    <label>Situação<select [value]="filtroSituacao() ?? ''" (change)="filtroSituacao.set($any($event.target).value ? +$any($event.target).value : null)"><option value="">Todas</option><option value="1">Pendente</option><option value="2">Parcialmente paga</option><option value="3">Paga</option><option value="4">Cancelada</option></select></label>
-    <label>Vencimento de<input type="date" [value]="vencimentoDe()" (change)="vencimentoDe.set($any($event.target).value)"></label>
-    <label>Vencimento até<input type="date" [value]="vencimentoAte()" (change)="vencimentoAte.set($any($event.target).value)"></label>
-    <label class="check-filter"><input type="checkbox" [checked]="somenteVencidas()" (change)="somenteVencidas.set($any($event.target).checked)"> Somente vencidas</label>
-    <div class="filter-actions"><button class="primary-button" type="button" (click)="aplicarFiltros()">Filtrar</button><button class="secondary-button" type="button" (click)="limparFiltros()">Limpar</button></div>
+    <label
+      >Cliente<select
+        [value]="filtroCliente() ?? ''"
+        (change)="
+          filtroCliente.set(
+            $any($event.target).value ? +$any($event.target).value : null
+          )
+        "
+      >
+        <option value="">Todos os clientes</option>
+        @for (cliente of clientes(); track cliente.id) {
+          <option [value]="cliente.id">{{ cliente.nome }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Situação<select
+        [value]="filtroSituacao() ?? ''"
+        (change)="
+          filtroSituacao.set(
+            $any($event.target).value ? +$any($event.target).value : null
+          )
+        "
+      >
+        <option value="">Todas</option>
+        <option value="1">Pendente</option>
+        <option value="2">Parcialmente paga</option>
+        <option value="3">Paga</option>
+        <option value="4">Cancelada</option>
+      </select></label
+    >
+    <label
+      >Vencimento de<input
+        type="date"
+        [value]="vencimentoDe()"
+        (change)="vencimentoDe.set($any($event.target).value)"
+    /></label>
+    <label
+      >Vencimento até<input
+        type="date"
+        [value]="vencimentoAte()"
+        (change)="vencimentoAte.set($any($event.target).value)"
+    /></label>
+    <label class="check-filter"
+      ><input
+        type="checkbox"
+        [checked]="somenteVencidas()"
+        (change)="somenteVencidas.set($any($event.target).checked)"
+      />
+      Somente vencidas</label
+    >
+    <div class="filter-actions">
+      <button class="primary-button" type="button" (click)="aplicarFiltros()">
+        Filtrar</button
+      ><button class="secondary-button" type="button" (click)="limparFiltros()">
+        Limpar
+      </button>
+    </div>
   </div>
 </section>
 
 <section class="content-card table-card">
-  <div class="section-heading"><div><h2>Parcelas</h2><p>{{ contas().length }} registro(s) encontrado(s), limite de até 500.</p></div></div>
-  @if (carregando()) { <div class="empty-state">Carregando contas a receber...</div> }
-  @else if (!contas().length) { <div class="empty-state"><strong>Nenhuma parcela encontrada</strong><span>Altere os filtros ou registre uma venda fiado para gerar parcelas.</span></div> }
-  @else {
-    <div class="table-wrapper"><table><thead><tr><th>Vencimento</th><th>Cliente</th><th>Venda / Parcela</th><th>Valor</th><th>Pago</th><th>Saldo</th><th>Situação</th><th></th></tr></thead>
-      <tbody>@for (conta of contas(); track conta.parcelaId) {
-        <tr>
-          <td>{{ formatarData(conta.dataVencimento) }}@if (conta.emAtraso) { <small class="danger-text">{{ conta.diasEmAtraso }} dia(s) em atraso</small> }</td>
-          <td><strong>{{ conta.clienteNome || 'Cliente não informado' }}</strong></td>
-          <td>#{{ conta.vendaId }} <small>Parcela {{ conta.numero }}</small></td>
-          <td>{{ conta.valor | currency:'BRL' }}</td><td>{{ conta.valorPago | currency:'BRL' }}</td><td><strong>{{ conta.saldo | currency:'BRL' }}</strong></td>
-          <td><span class="status" [ngClass]="['status', classeSituacao(conta)]">{{ conta.emAtraso ? 'Em atraso' : nomeSituacao(conta.situacao) }}</span></td>
-          <td>@if (conta.saldo > 0 && conta.situacao !== 4) { <button class="text-button" type="button" (click)="abrirPagamento(conta)">Registrar pagamento</button> } @else { <span class="muted">—</span> }</td>
-        </tr>
-      }</tbody>
-    </table></div>
+  <div class="section-heading">
+    <div>
+      <h2>Parcelas</h2>
+      <p>{{ contas().length }} registro(s) encontrado(s), limite de até 500.</p>
+    </div>
+  </div>
+  @if (carregando()) {
+    <div class="empty-state">Carregando contas a receber...</div>
+  } @else if (!contas().length) {
+    <div class="empty-state">
+      <strong>Nenhuma parcela encontrada</strong
+      ><span
+        >Altere os filtros ou registre uma venda fiado para gerar
+        parcelas.</span
+      >
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vencimento</th>
+            <th>Cliente</th>
+            <th>Venda / Parcela</th>
+            <th>Valor</th>
+            <th>Pago</th>
+            <th>Saldo</th>
+            <th>Situação</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (conta of contas(); track conta.parcelaId) {
+            <tr>
+              <td>
+                {{ formatarData(conta.dataVencimento) }}
+                @if (conta.emAtraso) {
+                  <small class="danger-text"
+                    >{{ conta.diasEmAtraso }} dia(s) em atraso</small
+                  >
+                }
+              </td>
+              <td>
+                <strong>{{
+                  conta.clienteNome || 'Cliente não informado'
+                }}</strong>
+              </td>
+              <td>
+                #{{ conta.vendaId }} <small>Parcela {{ conta.numero }}</small>
+              </td>
+              <td>{{ conta.valor | currency: 'BRL' }}</td>
+              <td>{{ conta.valorPago | currency: 'BRL' }}</td>
+              <td>
+                <strong>{{ conta.saldo | currency: 'BRL' }}</strong>
+              </td>
+              <td>
+                <span
+                  class="status"
+                  [ngClass]="['status', classeSituacao(conta)]"
+                  >{{
+                    conta.emAtraso ? 'Em atraso' : nomeSituacao(conta.situacao)
+                  }}</span
+                >
+              </td>
+              <td>
+                @if (conta.saldo > 0 && conta.situacao !== 4) {
+                  <button
+                    class="text-button"
+                    type="button"
+                    (click)="abrirPagamento(conta)"
+                  >
+                    Registrar pagamento
+                  </button>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>
 
 @if (mostrarPagamento() && parcelaSelecionada(); as parcela) {
-  <div class="overlay" (click)="fecharPagamento()"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="payment-title" (click)="$event.stopPropagation()">
-    <header class="modal-header"><div><span class="eyebrow">RECEBIMENTO</span><h2 id="payment-title">Registrar pagamento</h2></div><button class="icon-button" type="button" (click)="fecharPagamento()">✕</button></header>
-    <div class="payment-context"><div><small>Cliente</small><strong>{{ clienteNomeSelecionado() || 'Não informado' }}</strong></div><div><small>Venda / Parcela</small><strong>#{{ parcela.vendaId }} · {{ parcela.numero }}</strong></div><div><small>Valor original</small><strong>{{ parcela.valor | currency:'BRL' }}</strong></div><div><small>Já recebido</small><strong>{{ parcela.valorPago | currency:'BRL' }}</strong></div><div class="balance"><small>Saldo disponível</small><strong>{{ parcela.saldo | currency:'BRL' }}</strong></div></div>
-    @if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
-    <div class="form-grid">
-      <label>Valor recebido (R$)<input type="number" min="0.01" [max]="parcela.saldo" step="0.01" [value]="valorPagamento() ?? ''" (input)="valorPagamento.set($any($event.target).value === '' ? null : +$any($event.target).value)"></label>
-      <label>Forma de pagamento<select [value]="formaPagamento()" (change)="formaPagamento.set(+$any($event.target).value)">@for (forma of formas; track forma.id) { <option [value]="forma.id">{{ forma.nome }}</option> }</select></label>
-      <label>Data do pagamento<input type="date" [max]="hojeISO" [value]="dataPagamento()" (change)="dataPagamento.set($any($event.target).value)"></label>
-    </div>
-    <p class="helper-text">É permitido receber parcialmente. O valor informado não pode ultrapassar o saldo da parcela. Pagamentos registrados não podem ser editados ou apagados.</p>
-    @if (parcela.pagamentos.length) {
-      <div class="payment-history"><h3>Pagamentos já registrados</h3>@for (pagamento of parcela.pagamentos; track pagamento.id) { <div><span>{{ formatarData(pagamento.dataPagamento) }} · {{ nomeForma(pagamento.formaPagamento) }}</span><strong>{{ pagamento.valor | currency:'BRL' }}</strong></div> }</div>
-    }
-    <footer class="modal-actions"><button class="secondary-button" type="button" (click)="fecharPagamento()">Voltar</button><button class="primary-button" type="button" [disabled]="salvando()" (click)="registrarPagamento()">{{ salvando() ? 'Registrando...' : 'Confirmar recebimento' }}</button></footer>
-  </section></div>
+  <div class="overlay" (click)="fecharPagamento()">
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div>
+          <span class="eyebrow">RECEBIMENTO</span>
+          <h2 id="payment-title">Registrar pagamento</h2>
+        </div>
+        <button class="icon-button" type="button" (click)="fecharPagamento()">
+          ✕
+        </button>
+      </header>
+      <div class="payment-context">
+        <div>
+          <small>Cliente</small
+          ><strong>{{ clienteNomeSelecionado() || 'Não informado' }}</strong>
+        </div>
+        <div>
+          <small>Venda / Parcela</small
+          ><strong>#{{ parcela.vendaId }} · {{ parcela.numero }}</strong>
+        </div>
+        <div>
+          <small>Valor original</small
+          ><strong>{{ parcela.valor | currency: 'BRL' }}</strong>
+        </div>
+        <div>
+          <small>Já recebido</small
+          ><strong>{{ parcela.valorPago | currency: 'BRL' }}</strong>
+        </div>
+        <div class="balance">
+          <small>Saldo disponível</small
+          ><strong>{{ parcela.saldo | currency: 'BRL' }}</strong>
+        </div>
+      </div>
+      @if (erro()) {
+        <div class="notice error" role="alert">{{ erro() }}</div>
+      }
+      <div class="form-grid">
+        <label
+          >Valor recebido (R$)<input
+            type="number"
+            min="0.01"
+            [max]="parcela.saldo"
+            step="0.01"
+            [value]="valorPagamento() ?? ''"
+            (input)="
+              valorPagamento.set(
+                $any($event.target).value === ''
+                  ? null
+                  : +$any($event.target).value
+              )
+            "
+        /></label>
+        <label
+          >Forma de pagamento<select
+            [value]="formaPagamento()"
+            (change)="formaPagamento.set(+$any($event.target).value)"
+          >
+            @for (forma of formas; track forma.id) {
+              <option [value]="forma.id">{{ forma.nome }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Data do pagamento<input
+            type="date"
+            [max]="hojeISO"
+            [value]="dataPagamento()"
+            (change)="dataPagamento.set($any($event.target).value)"
+        /></label>
+      </div>
+      <p class="helper-text">
+        É permitido receber parcialmente. O valor informado não pode ultrapassar
+        o saldo da parcela. Pagamentos registrados não podem ser editados ou
+        apagados.
+      </p>
+      @if (parcela.pagamentos.length) {
+        <div class="payment-history">
+          <h3>Pagamentos já registrados</h3>
+          @for (pagamento of parcela.pagamentos; track pagamento.id) {
+            <div>
+              <span
+                >{{ formatarData(pagamento.dataPagamento) }} ·
+                {{ nomeForma(pagamento.formaPagamento) }}</span
+              ><strong>{{ pagamento.valor | currency: 'BRL' }}</strong>
+            </div>
+          }
+        </div>
+      }
+      <footer class="modal-actions">
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="fecharPagamento()"
+        >
+          Voltar</button
+        ><button
+          class="primary-button"
+          type="button"
+          [disabled]="salvando()"
+          (click)="registrarPagamento()"
+        >
+          {{ salvando() ? 'Registrando...' : 'Confirmar recebimento' }}
+        </button>
+      </footer>
+    </section>
+  </div>
 }

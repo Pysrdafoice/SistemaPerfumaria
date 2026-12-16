@@ -4,7 +4,9 @@
     <h1>Visão geral</h1>
     <p class="subtitle">Acompanhe os principais números da sua perfumaria.</p>
   </div>
-  <span class="date-label">{{ hoje | date: 'EEEE, d MMMM y' : '' : 'pt-BR' }}</span>
+  <span class="date-label">{{
+    hoje | date: 'EEEE, d MMMM y' : '' : 'pt-BR'
+  }}</span>
 </div>
 
 @if (carregando()) {
@@ -15,64 +17,107 @@
     <button type="button" (click)="carregarDados()">Tentar novamente</button>
   </div>
 } @else {
-@if (resumo(); as dados) {
-  <section class="metrics-grid" aria-label="Indicadores financeiros">
-    <article class="metric-card featured">
-      <span class="metric-label">Saldo do período</span>
-      <strong>{{ dados.saldo | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
-      <small>Resultado entre faturamento e despesas</small>
-    </article>
-    <article class="metric-card">
-      <span class="metric-label">Faturamento recebido</span>
-      <strong>{{ dados.faturamento | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
-      <small>Valores efetivamente recebidos</small>
-    </article>
-    <article class="metric-card">
-      <span class="metric-label">Despesas</span>
-      <strong>{{ dados.despesas | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
-      <small>Despesas registradas no período</small>
-    </article>
-    <article class="metric-card">
-      <span class="metric-label">Total vendido</span>
-      <strong>{{ dados.totalVendido | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
-      <small>{{ dados.quantidadeVendas }} venda(s) registrada(s)</small>
-    </article>
-  </section>
+  @if (resumo(); as dados) {
+    <section class="metrics-grid" aria-label="Indicadores financeiros">
+      <article class="metric-card featured">
+        <span class="metric-label">Saldo do período</span>
+        <strong>{{
+          dados.saldo | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+        }}</strong>
+        <small>Resultado entre faturamento e despesas</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Faturamento recebido</span>
+        <strong>{{
+          dados.faturamento | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+        }}</strong>
+        <small>Valores efetivamente recebidos</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Despesas</span>
+        <strong>{{
+          dados.despesas | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+        }}</strong>
+        <small>Despesas registradas no período</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Total vendido</span>
+        <strong>{{
+          dados.totalVendido | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+        }}</strong>
+        <small>{{ dados.quantidadeVendas }} venda(s) registrada(s)</small>
+      </article>
+    </section>
 
-  <section class="secondary-grid">
-    <article class="panel receivables-panel">
-      <div class="panel-heading">
-        <div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Contas a receber</h2></div>
-        <span class="panel-symbol">◷</span>
+    <section class="secondary-grid">
+      <article class="panel receivables-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ACOMPANHAMENTO</p>
+            <h2>Contas a receber</h2>
+          </div>
+          <span class="panel-symbol">◷</span>
+        </div>
+        <div class="receivable-value">
+          {{
+            dados.contasAReceber
+              | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+          }}
+        </div>
+        <p class="muted">Valor total pendente de recebimento</p>
+        <div class="overdue-row">
+          <span>Em atraso</span
+          ><strong>{{
+            dados.contasEmAtraso
+              | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+          }}</strong>
+        </div>
+      </article>
+
+      <article class="panel stock-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ATENÇÃO</p>
+            <h2>Estoque baixo</h2>
+          </div>
+          <span class="panel-symbol">◇</span>
+        </div>
+        @if (alertasEstoque().length === 0) {
+          <p class="empty-state">Nenhum alerta de estoque no momento.</p>
+        } @else {
+          <ul class="stock-list">
+            @for (alerta of alertasEstoque(); track alerta.produtoId) {
+              <li>
+                <div>
+                  <strong>{{ alerta.produtoNome }}</strong><small>{{
+                    alerta.marcaNome || 'Sem marca informada'
+                  }}</small>
+                </div>
+                <span class="stock-quantity"
+                  >{{ alerta.quantidadeEstoque }} un.</span
+                >
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+
+    <section class="summary-strip" aria-label="Cadastros">
+      <div>
+        <span class="summary-icon">♙</span
+        ><span
+          ><small>Clientes cadastrados</small
+          ><strong>{{ quantidadeClientes() }}</strong></span
+        >
       </div>
-      <div class="receivable-value">{{ dados.contasAReceber | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</div>
-      <p class="muted">Valor total pendente de recebimento</p>
-      <div class="overdue-row"><span>Em atraso</span><strong>{{ dados.contasEmAtraso | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong></div>
-    </article>
-
-    <article class="panel stock-panel">
-      <div class="panel-heading">
-        <div><p class="eyebrow">ATENÇÃO</p><h2>Estoque baixo</h2></div>
-        <span class="panel-symbol">◇</span>
+      <div>
+        <span class="summary-icon">◇</span
+        ><span
+          ><small>Produtos cadastrados</small
+          ><strong>{{ quantidadeProdutos() }}</strong></span
+        >
       </div>
-      @if (alertasEstoque().length === 0) {
-        <p class="empty-state">Nenhum alerta de estoque no momento.</p>
-      } @else {
-        <ul class="stock-list">
-          @for (alerta of alertasEstoque(); track alerta.produtoId) {
-            <li>
-              <div><strong>{{ alerta.produtoNome }}</strong><small>{{ alerta.marcaNome || 'Sem marca informada' }}</small></div>
-              <span class="stock-quantity">{{ alerta.quantidadeEstoque }} un.</span>
-            </li>
-          }
-        </ul>
-      }
-    </article>
-  </section>
-
-  <section class="summary-strip" aria-label="Cadastros">
-    <div><span class="summary-icon">♙</span><span><small>Clientes cadastrados</small><strong>{{ quantidadeClientes() }}</strong></span></div>
-    <div><span class="summary-icon">◇</span><span><small>Produtos cadastrados</small><strong>{{ quantidadeProdutos() }}</strong></span></div>
-  </section>
-}
+    </section>
+  }
 }

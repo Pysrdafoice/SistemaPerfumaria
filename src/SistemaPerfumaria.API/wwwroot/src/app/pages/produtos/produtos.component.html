@@ -2,13 +2,21 @@
   <div>
     <p class="eyebrow">CATÁLOGO</p>
     <h1>Produtos</h1>
-    <p class="subtitle">Cadastre os produtos, preços e informações do catálogo.</p>
+    <p class="subtitle">
+      Cadastre os produtos, preços e informações do catálogo.
+    </p>
   </div>
-  <button class="primary-button" type="button" (click)="novoProduto()">+ Novo produto</button>
+  <button class="primary-button" type="button" (click)="novoProduto()">
+    + Novo produto
+  </button>
 </section>
 
-@if (mensagem()) { <div class="notice success" role="status">{{ mensagem() }}</div> }
-@if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+@if (mensagem()) {
+  <div class="notice success" role="status">{{ mensagem() }}</div>
+}
+@if (erro()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
 
 <section class="content-card">
   <div class="toolbar">
@@ -19,19 +27,34 @@
     <div class="filters">
       <label class="search-field">
         <span class="visually-hidden">Pesquisar produtos</span>
-        <input #busca type="search" placeholder="Nome ou código do catálogo" (keyup.enter)="pesquisar(busca.value)" />
+        <input
+          #busca
+          type="search"
+          placeholder="Nome ou código do catálogo"
+          (keyup.enter)="pesquisar(busca.value)"
+        />
         <button type="button" (click)="pesquisar(busca.value)">Buscar</button>
       </label>
-      <select aria-label="Filtrar por categoria" (change)="filtrarCategoria($any($event.target).value)">
+      <select
+        aria-label="Filtrar por categoria"
+        (change)="filtrarCategoria($any($event.target).value)"
+      >
         <option value="">Todas as categorias</option>
         @for (categoria of categorias(); track categoria.id) {
-          @if (categoria.ativa) { <option [value]="categoria.id">{{ categoria.nome }}</option> }
+          @if (categoria.ativa) {
+            <option [value]="categoria.id">{{ categoria.nome }}</option>
+          }
         }
       </select>
-      <select aria-label="Filtrar por marca" (change)="filtrarMarca($any($event.target).value)">
+      <select
+        aria-label="Filtrar por marca"
+        (change)="filtrarMarca($any($event.target).value)"
+      >
         <option value="">Todas as marcas</option>
         @for (marca of marcas(); track marca.id) {
-          @if (marca.ativa) { <option [value]="marca.id">{{ marca.nome }}</option> }
+          @if (marca.ativa) {
+            <option [value]="marca.id">{{ marca.nome }}</option>
+          }
         }
       </select>
     </div>
@@ -47,23 +70,74 @@
   } @else {
     <div class="table-wrapper">
       <table>
-        <thead><tr>
-          <th>Produto</th><th>Código catálogo</th><th>Categoria / Marca</th><th>Preço de custo</th>
-          <th>Preço de venda</th><th>Estoque</th><th>Situação</th><th class="actions-heading">Ações</th>
-        </tr></thead>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Código catálogo</th>
+            <th>Categoria / Marca</th>
+            <th>Preço de custo</th>
+            <th>Preço de venda</th>
+            <th>Estoque</th>
+            <th>Situação</th>
+            <th class="actions-heading">Ações</th>
+          </tr>
+        </thead>
         <tbody>
           @for (produto of produtos(); track produto.id) {
             <tr>
-              <td><strong>{{ produto.nome }}</strong><small>{{ produto.medida ? (produto.medida + ' ' + formatarUnidade(produto.unidade)) : (produto.descricao || 'Sem descrição') }}</small></td>
+              <td>
+                <strong>{{ produto.nome }}</strong><small>{{
+                  produto.medida
+                    ? produto.medida + ' ' + formatarUnidade(produto.unidade)
+                    : produto.descricao || 'Sem descrição'
+                }}</small>
+              </td>
               <td>{{ produto.codigoCatalogo || '—' }}</td>
-              <td>{{ produto.categoriaNome || '—' }}<small>{{ produto.marcaNome || 'Sem marca' }}</small></td>
-              <td>{{ produto.precoCusto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
-              <td><strong>{{ produto.precoVenda | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></td>
-              <td><span class="stock-tag" [class.low-stock]="produto.quantidadeEstoque <= produto.estoqueMinimo">{{ produto.quantidadeEstoque }} un.</span></td>
-              <td><span class="status-tag" [class.inactive]="!produto.ativo">{{ produto.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+              <td>
+                {{ produto.categoriaNome || '—'
+                }}<small>{{ produto.marcaNome || 'Sem marca' }}</small>
+              </td>
+              <td>
+                {{
+                  produto.precoCusto
+                    | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+                }}
+              </td>
+              <td>
+                <strong>{{
+                  produto.precoVenda
+                    | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+                }}</strong>
+              </td>
+              <td>
+                <span
+                  class="stock-tag"
+                  [class.low-stock]="
+                    produto.quantidadeEstoque <= produto.estoqueMinimo
+                  "
+                  >{{ produto.quantidadeEstoque }} un.</span
+                >
+              </td>
+              <td>
+                <span class="status-tag" [class.inactive]="!produto.ativo">{{
+                  produto.ativo ? 'Ativo' : 'Inativo'
+                }}</span>
+              </td>
               <td class="actions">
-                <button type="button" class="text-button" (click)="editarProduto(produto)">Editar</button>
-                <button type="button" class="text-button danger-text" (click)="excluirProduto(produto)">Excluir</button>
+                <button
+                  type="button"
+                  class="text-button"
+                  (click)="editarProduto(produto)"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="text-button danger-text"
+                  (click)="excluirProduto(produto)"
+                >
+                  Excluir
+                </button>
               </td>
             </tr>
           }
@@ -75,65 +149,174 @@
 
 @if (mostrarFormulario()) {
   <div class="modal-backdrop" (click)="fecharFormulario()">
-    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="form-title" (click)="$event.stopPropagation()">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="form-title"
+      (click)="$event.stopPropagation()"
+    >
       <header class="modal-header">
-        <div><p class="eyebrow">INFORMAÇÕES DO CATÁLOGO</p><h2 id="form-title">{{ produtoEmEdicao() ? 'Editar produto' : 'Novo produto' }}</h2></div>
-        <button class="close-button" type="button" aria-label="Fechar" (click)="fecharFormulario()">×</button>
+        <div>
+          <p class="eyebrow">INFORMAÇÕES DO CATÁLOGO</p>
+          <h2 id="form-title">
+            {{ produtoEmEdicao() ? 'Editar produto' : 'Novo produto' }}
+          </h2>
+        </div>
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Fechar"
+          (click)="fecharFormulario()"
+        >
+          ×
+        </button>
       </header>
 
       <form [formGroup]="formulario" (ngSubmit)="salvar()">
         <div class="form-grid">
-          <label class="form-field full-width">Nome do produto *
-            <input formControlName="nome" maxlength="150" placeholder="Ex.: Perfume Far Away" />
-            @if (formulario.controls.nome.touched && formulario.controls.nome.invalid) { <small class="field-error">Informe o nome do produto.</small> }
+          <label class="form-field full-width"
+            >Nome do produto *
+            <input
+              formControlName="nome"
+              maxlength="150"
+              placeholder="Ex.: Perfume Far Away"
+            />
+            @if (
+              formulario.controls.nome.touched &&
+              formulario.controls.nome.invalid
+            ) {
+              <small class="field-error">Informe o nome do produto.</small>
+            }
           </label>
-          <label class="form-field">Código do catálogo Avon
-            <input formControlName="codigoCatalogo" maxlength="50" placeholder="Código do catálogo" />
+          <label class="form-field"
+            >Código do catálogo Avon
+            <input
+              formControlName="codigoCatalogo"
+              maxlength="50"
+              placeholder="Código do catálogo"
+            />
           </label>
-          <label class="form-field">Código interno
-            <input formControlName="codigoInterno" maxlength="50" placeholder="Código próprio (opcional)" />
+          <label class="form-field"
+            >Código interno
+            <input
+              formControlName="codigoInterno"
+              maxlength="50"
+              placeholder="Código próprio (opcional)"
+            />
           </label>
-          <label class="form-field">Categoria
-            <select formControlName="categoriaId"><option [ngValue]="0">Sem categoria</option>
-              @for (categoria of categorias(); track categoria.id) { @if (categoria.ativa) { <option [ngValue]="categoria.id">{{ categoria.nome }}</option> } }
+          <label class="form-field"
+            >Categoria
+            <select formControlName="categoriaId">
+              <option [ngValue]="0">Sem categoria</option>
+              @for (categoria of categorias(); track categoria.id) {
+                @if (categoria.ativa) {
+                  <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+                }
+              }
             </select>
           </label>
-          <label class="form-field">Marca
-            <select formControlName="marcaId"><option [ngValue]="0">Sem marca</option>
-              @for (marca of marcas(); track marca.id) { @if (marca.ativa) { <option [ngValue]="marca.id">{{ marca.nome }}</option> } }
+          <label class="form-field"
+            >Marca
+            <select formControlName="marcaId">
+              <option [ngValue]="0">Sem marca</option>
+              @for (marca of marcas(); track marca.id) {
+                @if (marca.ativa) {
+                  <option [ngValue]="marca.id">{{ marca.nome }}</option>
+                }
+              }
             </select>
           </label>
-          <label class="form-field">Medida / conteúdo
-            <input type="number" min="0" step="0.001" formControlName="medida" placeholder="Ex.: 100" />
+          <label class="form-field"
+            >Medida / conteúdo
+            <input
+              type="number"
+              min="0"
+              step="0.001"
+              formControlName="medida"
+              placeholder="Ex.: 100"
+            />
           </label>
-          <label class="form-field">Unidade de medida
-            <select formControlName="unidade"><option [ngValue]="0">Não informada</option>
-              @for (unidade of unidades; track unidade.valor) { <option [ngValue]="unidade.valor">{{ unidade.texto }}</option> }
+          <label class="form-field"
+            >Unidade de medida
+            <select formControlName="unidade">
+              <option [ngValue]="0">Não informada</option>
+              @for (unidade of unidades; track unidade.valor) {
+                <option [ngValue]="unidade.valor">{{ unidade.texto }}</option>
+              }
             </select>
           </label>
-          <label class="form-field">Preço de custo (R$) *
-            <input type="number" min="0" step="0.01" formControlName="precoCusto" />
+          <label class="form-field"
+            >Preço de custo (R$) *
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              formControlName="precoCusto"
+            />
           </label>
-          <label class="form-field">Preço de venda (R$) *
-            <input type="number" min="0" step="0.01" formControlName="precoVenda" />
+          <label class="form-field"
+            >Preço de venda (R$) *
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              formControlName="precoVenda"
+            />
           </label>
-          <label class="form-field">Estoque mínimo
-            <input type="number" min="0" step="1" formControlName="estoqueMinimo" />
+          <label class="form-field"
+            >Estoque mínimo
+            <input
+              type="number"
+              min="0"
+              step="1"
+              formControlName="estoqueMinimo"
+            />
           </label>
-          <label class="form-field">Quantidade desejada
-            <input type="number" min="0" step="1" formControlName="quantidadeDesejadaEstoque" />
+          <label class="form-field"
+            >Quantidade desejada
+            <input
+              type="number"
+              min="0"
+              step="1"
+              formControlName="quantidadeDesejadaEstoque"
+            />
           </label>
-          <label class="form-field full-width">Descrição
-            <textarea rows="3" maxlength="500" formControlName="descricao" placeholder="Detalhes do produto (opcional)"></textarea>
+          <label class="form-field full-width"
+            >Descrição
+            <textarea
+              rows="3"
+              maxlength="500"
+              formControlName="descricao"
+              placeholder="Detalhes do produto (opcional)"
+            ></textarea>
           </label>
-          <label class="form-field status-field"><span><input type="checkbox" formControlName="ativo" /> Produto ativo</span></label>
+          <label class="form-field status-field"
+            ><span
+              ><input type="checkbox" formControlName="ativo" /> Produto
+              ativo</span
+            ></label
+          >
         </div>
 
-        <p class="form-hint">A quantidade em estoque não é editada neste cadastro. As entradas e saídas serão registradas no módulo Estoque.</p>
-        @if (erro()) { <div class="notice error" role="alert">{{ erro() }}</div> }
+        <p class="form-hint">
+          A quantidade em estoque não é editada neste cadastro. As entradas e
+          saídas serão registradas no módulo Estoque.
+        </p>
+        @if (erro()) {
+          <div class="notice error" role="alert">{{ erro() }}</div>
+        }
         <footer class="form-actions">
-          <button class="secondary-button" type="button" (click)="fecharFormulario()">Cancelar</button>
-          <button class="primary-button" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando...' : 'Salvar produto' }}</button>
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="fecharFormulario()"
+          >
+            Cancelar
+          </button>
+          <button class="primary-button" type="submit" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando...' : 'Salvar produto' }}
+          </button>
         </footer>
       </form>
     </section>
