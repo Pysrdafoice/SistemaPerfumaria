@@ -2,7 +2,6 @@ export interface Produto {
   id: number;
   nome: string;
   descricao: string | null;
-  codigoInterno: string | null;
   codigoCatalogo: string | null;
   categoriaId: number | null;
   categoriaNome: string | null;
@@ -21,7 +20,6 @@ export interface Produto {
 export interface ProdutoSalvar {
   nome: string;
   descricao: string | null;
-  codigoInterno: string | null;
   codigoCatalogo: string | null;
   categoriaId: number | null;
   marcaId: number | null;
@@ -42,6 +40,16 @@ export interface Categoria {
 
 export interface Marca {
   id: number;
+  nome: string;
+  ativa: boolean;
+}
+
+export interface MarcaSalvar {
+  nome: string;
+  ativa: boolean;
+}
+
+export interface CategoriaSalvar {
   nome: string;
   ativa: boolean;
 }

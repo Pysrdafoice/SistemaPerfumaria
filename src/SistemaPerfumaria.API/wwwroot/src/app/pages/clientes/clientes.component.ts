@@ -6,6 +6,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Cliente, ClienteSalvar } from '../../core/models/cliente.model';
 import { obterMensagemErroApi } from '../../core/http/api-error-message';
 import { ClientesService } from '../../core/services/clientes.service';
+import {
+  mascararTelefone,
+  normalizarTelefone,
+  validarTelefoneBrasileiro,
+} from '../../core/forms/telefone';
 
 @Component({
   selector: 'app-clientes',
@@ -29,7 +34,7 @@ export class ClientesComponent implements OnInit {
 
   readonly formulario = this.formBuilder.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
-    telefone: ['', [Validators.required, Validators.maxLength(20)]],
+    telefone: ['', [Validators.required, validarTelefoneBrasileiro]],
     email: ['', [Validators.email, Validators.maxLength(150)]],
     nivel: [1, [Validators.required]],
     ativo: [true],
@@ -82,7 +87,7 @@ export class ClientesComponent implements OnInit {
     this.clienteEmEdicao.set(cliente);
     this.formulario.reset({
       nome: cliente.nome,
-      telefone: cliente.telefone,
+      telefone: this.telefoneParaTela(cliente.telefone),
       email: cliente.email ?? '',
       nivel: cliente.nivel,
       ativo: cliente.ativo,
@@ -98,6 +103,17 @@ export class ClientesComponent implements OnInit {
     this.clienteEmEdicao.set(null);
   }
 
+  aplicarMascaraTelefone(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const formatado = mascararTelefone(campo.value);
+    campo.value = formatado;
+    this.formulario.controls.telefone.setValue(formatado);
+  }
+
+  telefoneParaTela(valor: string): string {
+    return normalizarTelefone(valor).length === 11 ? mascararTelefone(valor) : valor;
+  }
+
   salvar(): void {
     if (this.formulario.invalid || this.salvando()) {
       this.formulario.markAllAsTouched();
@@ -107,7 +123,7 @@ export class ClientesComponent implements OnInit {
     const valores = this.formulario.getRawValue();
     const dados: ClienteSalvar = {
       nome: valores.nome.trim(),
-      telefone: valores.telefone.trim(),
+      telefone: normalizarTelefone(valores.telefone),
       email: valores.email.trim() || null,
       nivel: Number(valores.nivel),
       ativo: valores.ativo,

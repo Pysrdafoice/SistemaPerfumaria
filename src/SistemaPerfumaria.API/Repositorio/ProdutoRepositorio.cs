@@ -33,7 +33,6 @@ public class ProdutoRepositorio : IProdutoRepositorio
             var termo = busca.Trim();
             consulta = consulta.Where(p =>
                 p.Nome.Contains(termo) ||
-                (p.CodigoInterno != null && p.CodigoInterno.Contains(termo)) ||
                 (p.CodigoCatalogo != null && p.CodigoCatalogo.Contains(termo)));
         }
 
@@ -45,7 +44,7 @@ public class ProdutoRepositorio : IProdutoRepositorio
             .AsNoTracking()
             .Include(p => p.Marca)
             .Include(p => p.Categoria)
-            .Where(p => p.Ativo && p.QuantidadeEstoque <= Produto.LimiteEstoqueBaixo)
+            .Where(p => p.Ativo && p.QuantidadeEstoque <= p.EstoqueMinimo)
             .OrderBy(p => p.QuantidadeEstoque)
             .ThenBy(p => p.Nome)
             .ToListAsync();
@@ -60,10 +59,6 @@ public class ProdutoRepositorio : IProdutoRepositorio
             .Include(p => p.Marca)
             .Include(p => p.Categoria)
             .FirstOrDefaultAsync(p => p.Id == id);
-
-    public async Task<bool> CodigoInternoExisteAsync(string codigoInterno, int? ignorarId = null) =>
-        await _contexto.Produtos.AnyAsync(p =>
-            p.CodigoInterno == codigoInterno && (ignorarId == null || p.Id != ignorarId));
 
     public void Adicionar(Produto produto) => _contexto.Produtos.Add(produto);
 

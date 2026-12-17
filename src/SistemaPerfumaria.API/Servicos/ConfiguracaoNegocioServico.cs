@@ -1,6 +1,7 @@
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Regras;
 
 namespace SistemaPerfumaria.API.Servicos;
 
@@ -39,7 +40,7 @@ public class ConfiguracaoNegocioServico : IConfiguracaoNegocioServico
 
         configuracao.NomeEstabelecimento = dto.NomeEstabelecimento.Trim();
         configuracao.NomeResponsavel = Normalizar(dto.NomeResponsavel);
-        configuracao.Telefone = Normalizar(dto.Telefone);
+        configuracao.Telefone = TelefoneBrasil.Normalizar(dto.Telefone);
         configuracao.Email = Normalizar(dto.Email)?.ToLowerInvariant();
         configuracao.Endereco = Normalizar(dto.Endereco);
 

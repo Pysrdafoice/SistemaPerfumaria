@@ -1,0 +1,96 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">CADASTROS</p>
+    <h1>Marcas e categorias</h1>
+    <p class="subtitle">Organize os seletores utilizados no cadastro de produtos.</p>
+  </div>
+</section>
+
+@if (mensagem()) {
+  <div class="notice success" role="status">{{ mensagem() }}</div>
+}
+@if (erro()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
+
+@if (tipoEdicao(); as tipo) {
+  <section class="content-card editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">
+      {{ idEdicao() === null ? 'Nova' : 'Editar' }} {{ tipo === 'marca' ? 'marca' : 'categoria' }}
+    </h2>
+    <form [formGroup]="formulario" (ngSubmit)="salvar()">
+      <label class="form-field">
+        Nome *
+        <input formControlName="nome" maxlength="100" [class.invalid]="formulario.controls.nome.touched && formulario.controls.nome.invalid" />
+        @if (formulario.controls.nome.touched && formulario.controls.nome.hasError('required')) {
+          <small class="field-error">Informe o nome.</small>
+        } @else if (formulario.controls.nome.touched && formulario.controls.nome.hasError('maxlength')) {
+          <small class="field-error">O nome pode ter no máximo 100 caracteres.</small>
+        }
+      </label>
+      <label class="active-field">
+        <input type="checkbox" formControlName="ativa" /> Cadastro ativo
+      </label>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" (click)="cancelarEdicao()">Cancelar</button>
+        <button class="primary-button" type="submit" [disabled]="salvando() || formulario.invalid">
+          {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<div class="catalog-grid">
+  <section class="content-card">
+    <div class="section-heading">
+      <div><h2>Marcas</h2><p>{{ marcas().length }} cadastro(s)</p></div>
+      <button class="primary-button" type="button" (click)="novo('marca')">+ Nova marca</button>
+    </div>
+    @if (carregando()) {
+      <p class="empty-state">Carregando...</p>
+    } @else if (!marcas().length) {
+      <p class="empty-state">Nenhuma marca cadastrada.</p>
+    } @else {
+      <div class="table-wrapper"><table>
+        <thead><tr><th>Nome</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody>@for (marca of marcas(); track marca.id) {
+          <tr>
+            <td>{{ marca.nome }}</td>
+            <td>{{ marca.ativa ? 'Ativa' : 'Inativa' }}</td>
+            <td class="actions">
+              <button class="text-button" type="button" (click)="editarMarca(marca)">Editar</button>
+              <button class="text-button danger-text" type="button" (click)="excluirMarca(marca)">Excluir</button>
+            </td>
+          </tr>
+        }</tbody>
+      </table></div>
+    }
+  </section>
+
+  <section class="content-card">
+    <div class="section-heading">
+      <div><h2>Categorias</h2><p>{{ categorias().length }} cadastro(s)</p></div>
+      <button class="primary-button" type="button" (click)="novo('categoria')">+ Nova categoria</button>
+    </div>
+    @if (carregando()) {
+      <p class="empty-state">Carregando...</p>
+    } @else if (!categorias().length) {
+      <p class="empty-state">Nenhuma categoria cadastrada.</p>
+    } @else {
+      <div class="table-wrapper"><table>
+        <thead><tr><th>Nome</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody>@for (categoria of categorias(); track categoria.id) {
+          <tr>
+            <td>{{ categoria.nome }}</td>
+            <td>{{ categoria.ativa ? 'Ativa' : 'Inativa' }}</td>
+            <td class="actions">
+              <button class="text-button" type="button" (click)="editarCategoria(categoria)">Editar</button>
+              <button class="text-button danger-text" type="button" (click)="excluirCategoria(categoria)">Excluir</button>
+            </td>
+          </tr>
+        }</tbody>
+      </table></div>
+    }
+  </section>
+</div>

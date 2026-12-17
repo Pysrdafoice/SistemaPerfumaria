@@ -83,6 +83,9 @@ textarea:focus {
   border-color: #a7837c;
   box-shadow: 0 0 0 3px #a7837c20;
 }
+input.invalid {
+  border-color: #a4423d;
+}
 label small {
   color: #928683;
   font-size: 11px;

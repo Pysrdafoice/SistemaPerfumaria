@@ -19,6 +19,7 @@ export interface AlertaEstoque {
   produtoNome: string;
   marcaNome: string | null;
   quantidadeEstoque: number;
+  estoqueMinimo: number;
   quantidadeDesejadaEstoque: number;
   quantidadeSugeridaReposicao: number;
 }

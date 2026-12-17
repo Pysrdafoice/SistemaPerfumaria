@@ -2,9 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SistemaPerfumaria.API.DTOs;
 
-public class MarcaDto
+public record MarcaDto(int Id, string Nome, bool Ativa);
+
+public class MarcaSalvarDto
 {
-    public int Id { get; set; }
     [Required(ErrorMessage = "O nome da marca é obrigatório.")]
     [MaxLength(100, ErrorMessage = "O nome pode ter no máximo 100 caracteres.")]
     public string Nome { get; set; } = string.Empty;

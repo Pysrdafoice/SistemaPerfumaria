@@ -49,11 +49,9 @@ public class ProdutoServico : IProdutoServico
         ValidarMedida(dto);
         var marca = await ObterMarcaAsync(dto.MarcaId);
         var categoria = await ObterCategoriaAsync(dto.CategoriaId);
-        var codigo = NormalizarTexto(dto.CodigoInterno);
-        await ValidarCodigoAsync(codigo, ignorarId: null);
 
         var produto = new Produto();
-        Preencher(produto, dto, marca, categoria, codigo);
+        Preencher(produto, dto, marca, categoria);
 
         _produtos.Adicionar(produto);
         await _unidadeDeTrabalho.SalvarAsync();
@@ -68,13 +66,11 @@ public class ProdutoServico : IProdutoServico
         ValidarMedida(dto);
         var marca = await ObterMarcaAsync(dto.MarcaId);
         var categoria = await ObterCategoriaAsync(dto.CategoriaId);
-        var codigo = NormalizarTexto(dto.CodigoInterno);
-        await ValidarCodigoAsync(codigo, ignorarId: id);
 
         var custoAnterior = produto.PrecoCusto;
         var vendaAnterior = produto.PrecoVenda;
 
-        Preencher(produto, dto, marca, categoria, codigo);
+        Preencher(produto, dto, marca, categoria);
         RegistrarAlteracaoDePreco(produto, custoAnterior, vendaAnterior);
 
         await _unidadeDeTrabalho.SalvarAsync();
@@ -99,11 +95,10 @@ public class ProdutoServico : IProdutoServico
 
     // Não altera QuantidadeEstoque: o estoque só muda por movimentação.
     private static void Preencher(
-        Produto produto, ProdutoSalvarDto dto, Marca? marca, Categoria? categoria, string? codigoInterno)
+        Produto produto, ProdutoSalvarDto dto, Marca? marca, Categoria? categoria)
     {
         produto.Nome = dto.Nome.Trim();
         produto.Descricao = NormalizarTexto(dto.Descricao);
-        produto.CodigoInterno = codigoInterno;
         produto.CodigoCatalogo = NormalizarTexto(dto.CodigoCatalogo);
         produto.Medida = dto.Medida;
         produto.Unidade = dto.Unidade;
@@ -149,12 +144,6 @@ public class ProdutoServico : IProdutoServico
         if (dto.Medida.HasValue != dto.Unidade.HasValue)
             throw new InvalidOperationException(
                 "Informe a medida e a unidade juntas, ou deixe as duas em branco.");
-    }
-
-    private async Task ValidarCodigoAsync(string? codigo, int? ignorarId)
-    {
-        if (codigo is not null && await _produtos.CodigoInternoExisteAsync(codigo, ignorarId))
-            throw new InvalidOperationException($"Já existe um produto com o código interno '{codigo}'.");
     }
 
     private async Task<Produto> ObterOuFalharAsync(int id) =>

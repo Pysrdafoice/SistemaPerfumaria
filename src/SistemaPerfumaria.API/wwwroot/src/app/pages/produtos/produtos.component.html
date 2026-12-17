@@ -112,10 +112,8 @@
               <td>
                 <span
                   class="stock-tag"
-                  [class.low-stock]="
-                    produto.quantidadeEstoque <= produto.estoqueMinimo
-                  "
-                  >{{ produto.quantidadeEstoque }} un.</span
+                  [class.low-stock]="produto.quantidadeEstoque <= produto.estoqueMinimo"
+                  >{{ produto.quantidadeEstoque }} un.<small>mín. {{ produto.estoqueMinimo }} un.</small></span
                 >
               </td>
               <td>
@@ -173,37 +171,33 @@
         </button>
       </header>
 
-      <form [formGroup]="formulario" (ngSubmit)="salvar()">
+      <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
         <div class="form-grid">
           <label class="form-field full-width"
             >Nome do produto *
             <input
               formControlName="nome"
               maxlength="150"
+              [class.invalid]="formulario.controls.nome.touched && formulario.controls.nome.invalid"
               placeholder="Ex.: Perfume Far Away"
             />
-            @if (
-              formulario.controls.nome.touched &&
-              formulario.controls.nome.invalid
-            ) {
+            @if (formulario.controls.nome.touched && formulario.controls.nome.hasError('required')) {
               <small class="field-error">Informe o nome do produto.</small>
+            } @else if (formulario.controls.nome.touched && formulario.controls.nome.hasError('maxlength')) {
+              <small class="field-error">O nome pode ter no máximo 150 caracteres.</small>
             }
           </label>
           <label class="form-field"
             >Código do catálogo Avon
             <input
               formControlName="codigoCatalogo"
-              maxlength="50"
-              placeholder="Código do catálogo"
+              maxlength="5"
+              [class.invalid]="formulario.controls.codigoCatalogo.touched && formulario.controls.codigoCatalogo.invalid"
+              placeholder="Até 5 caracteres"
             />
-          </label>
-          <label class="form-field"
-            >Código interno
-            <input
-              formControlName="codigoInterno"
-              maxlength="50"
-              placeholder="Código próprio (opcional)"
-            />
+            @if (formulario.controls.codigoCatalogo.touched && formulario.controls.codigoCatalogo.hasError('maxlength')) {
+              <small class="field-error">O código pode ter no máximo 5 caracteres.</small>
+            }
           </label>
           <label class="form-field"
             >Categoria
@@ -234,8 +228,12 @@
               min="0"
               step="0.001"
               formControlName="medida"
+              [class.invalid]="formulario.controls.medida.touched && formulario.controls.medida.invalid"
               placeholder="Ex.: 100"
             />
+            @if (formulario.controls.medida.touched && formulario.controls.medida.hasError('max')) {
+              <small class="field-error">A medida ultrapassa o limite permitido.</small>
+            }
           </label>
           <label class="form-field"
             >Unidade de medida
@@ -251,36 +249,74 @@
             <input
               type="number"
               min="0"
+              max="99999999.99"
               step="0.01"
               formControlName="precoCusto"
+              [class.invalid]="formulario.controls.precoCusto.touched && formulario.controls.precoCusto.invalid"
             />
+            @if (formulario.controls.precoCusto.touched && formulario.controls.precoCusto.hasError('required')) {
+              <small class="field-error">Informe o preço de custo.</small>
+            } @else if (formulario.controls.precoCusto.touched && formulario.controls.precoCusto.hasError('min')) {
+              <small class="field-error">O preço de custo não pode ser negativo.</small>
+            } @else if (formulario.controls.precoCusto.touched && formulario.controls.precoCusto.hasError('max')) {
+              <small class="field-error">O preço de custo ultrapassa o limite permitido.</small>
+            } @else if (formulario.controls.precoCusto.touched && formulario.controls.precoCusto.hasError('casasDecimais')) {
+              <small class="field-error">Use no máximo duas casas decimais.</small>
+            }
           </label>
           <label class="form-field"
             >Preço de venda (R$) *
             <input
               type="number"
               min="0"
+              max="99999999.99"
               step="0.01"
               formControlName="precoVenda"
+              [class.invalid]="formulario.controls.precoVenda.touched && formulario.controls.precoVenda.invalid"
             />
+            @if (formulario.controls.precoVenda.touched && formulario.controls.precoVenda.hasError('required')) {
+              <small class="field-error">Informe o preço de venda.</small>
+            } @else if (formulario.controls.precoVenda.touched && formulario.controls.precoVenda.hasError('min')) {
+              <small class="field-error">O preço de venda não pode ser negativo.</small>
+            } @else if (formulario.controls.precoVenda.touched && formulario.controls.precoVenda.hasError('max')) {
+              <small class="field-error">O preço de venda ultrapassa o limite permitido.</small>
+            } @else if (formulario.controls.precoVenda.touched && formulario.controls.precoVenda.hasError('casasDecimais')) {
+              <small class="field-error">Use no máximo duas casas decimais.</small>
+            }
           </label>
           <label class="form-field"
-            >Estoque mínimo
+            >Estoque mínimo *
             <input
               type="number"
               min="0"
               step="1"
               formControlName="estoqueMinimo"
+              [class.invalid]="formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.invalid"
             />
+            @if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('required')) {
+              <small class="field-error">Informe o estoque mínimo.</small>
+            } @else if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('min')) {
+              <small class="field-error">O estoque mínimo não pode ser negativo.</small>
+            } @else if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('inteiro')) {
+              <small class="field-error">Informe uma quantidade inteira.</small>
+            }
           </label>
           <label class="form-field"
-            >Quantidade desejada
+            >Quantidade desejada *
             <input
               type="number"
               min="0"
               step="1"
               formControlName="quantidadeDesejadaEstoque"
+              [class.invalid]="formulario.controls.quantidadeDesejadaEstoque.touched && formulario.controls.quantidadeDesejadaEstoque.invalid"
             />
+            @if (formulario.controls.quantidadeDesejadaEstoque.touched && formulario.controls.quantidadeDesejadaEstoque.hasError('required')) {
+              <small class="field-error">Informe a quantidade desejada.</small>
+            } @else if (formulario.controls.quantidadeDesejadaEstoque.touched && formulario.controls.quantidadeDesejadaEstoque.hasError('min')) {
+              <small class="field-error">A quantidade desejada não pode ser negativa.</small>
+            } @else if (formulario.controls.quantidadeDesejadaEstoque.touched && formulario.controls.quantidadeDesejadaEstoque.hasError('inteiro')) {
+              <small class="field-error">Informe uma quantidade inteira.</small>
+            }
           </label>
           <label class="form-field full-width"
             >Descrição
@@ -288,8 +324,12 @@
               rows="3"
               maxlength="500"
               formControlName="descricao"
+              [class.invalid]="formulario.controls.descricao.touched && formulario.controls.descricao.invalid"
               placeholder="Detalhes do produto (opcional)"
             ></textarea>
+            @if (formulario.controls.descricao.touched && formulario.controls.descricao.hasError('maxlength')) {
+              <small class="field-error">A descrição pode ter no máximo 500 caracteres.</small>
+            }
           </label>
           <label class="form-field status-field"
             ><span

@@ -20,7 +20,7 @@ public class ClienteSalvarDto
     public string Nome { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O telefone é obrigatório.")]
-    [MaxLength(20, ErrorMessage = "O telefone pode ter no máximo 20 caracteres.")]
+    [RegularExpression(@"^(?:\d{11}|\(\d{2}\) \d{5}-\d{4})$", ErrorMessage = "Informe um telefone com DDD e 11 dígitos.")]
     public string Telefone { get; set; } = string.Empty;
 
     [EmailAddress(ErrorMessage = "Informe um e-mail válido ou deixe o campo em branco (null).")]

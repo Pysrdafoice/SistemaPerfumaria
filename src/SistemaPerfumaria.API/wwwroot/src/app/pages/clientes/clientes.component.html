@@ -71,7 +71,7 @@
                   {{ cliente.dataCadastro | date: 'dd/MM/yyyy' }}</small
                 >
               </td>
-              <td>{{ cliente.telefone }}</td>
+              <td>{{ telefoneParaTela(cliente.telefone) }}</td>
               <td>{{ cliente.email || '—' }}</td>
               <td>
                 <span class="level-tag">Nível {{ cliente.nivel }}</span>
@@ -155,16 +155,15 @@
             <input
               type="tel"
               formControlName="telefone"
-              maxlength="20"
-              placeholder="(00) 00000-0000"
+              maxlength="15"
+              [class.invalid]="formulario.controls.telefone.touched && formulario.controls.telefone.invalid"
+              (input)="aplicarMascaraTelefone($event)"
+              placeholder="(12) 34567-8910"
             />
-            @if (
-              formulario.controls.telefone.touched &&
-              formulario.controls.telefone.invalid
-            ) {
-              <small class="field-error"
-                >Informe um telefone válido (até 20 caracteres).</small
-              >
+            @if (formulario.controls.telefone.touched && formulario.controls.telefone.hasError('required')) {
+              <small class="field-error">Informe o telefone com DDD.</small>
+            } @else if (formulario.controls.telefone.touched && formulario.controls.telefone.hasError('telefone')) {
+              <small class="field-error">Informe um telefone válido com 11 dígitos.</small>
             }
           </label>
           <label class="form-field">

@@ -40,6 +40,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'catalogos',
+        loadComponent: () =>
+          import('./pages/catalogos/catalogos.component').then(
+            (module) => module.CatalogosComponent,
+          ),
+      },
+      {
         path: 'estoque',
         loadComponent: () =>
           import('./pages/estoque/estoque.component').then(

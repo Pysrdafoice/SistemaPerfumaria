@@ -19,12 +19,6 @@ public class ProdutoConfiguracao : IEntityTypeConfiguration<Produto>
         builder.Property(p => p.Descricao)
             .HasMaxLength(500);
 
-        builder.Property(p => p.CodigoInterno)
-            .HasMaxLength(50);
-
-        builder.HasIndex(p => p.CodigoInterno)
-            .IsUnique();
-
         builder.Property(p => p.CodigoCatalogo)
             .HasMaxLength(50);
 

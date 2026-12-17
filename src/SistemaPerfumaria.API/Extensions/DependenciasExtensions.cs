@@ -37,6 +37,8 @@ public static class DependenciasExtensions
         servicos.AddScoped<IPagamentoRepositorio, PagamentoRepositorio>();
         servicos.AddScoped<IDespesaRepositorio, DespesaRepositorio>();
         servicos.AddScoped<IFinanceiroRepositorio, FinanceiroRepositorio>();
+        servicos.AddScoped<INotaRepositorio, NotaRepositorio>();
+        servicos.AddScoped<IConfiguracaoNegocioRepositorio, ConfiguracaoNegocioRepositorio>();
 
         return servicos;
     }
@@ -58,6 +60,8 @@ public static class DependenciasExtensions
         servicos.AddScoped<IParcelaServico, ParcelaServico>();
         servicos.AddScoped<IDespesaServico, DespesaServico>();
         servicos.AddScoped<IFinanceiroServico, FinanceiroServico>();
+        servicos.AddScoped<INotaServico, NotaServico>();
+        servicos.AddScoped<IConfiguracaoNegocioServico, ConfiguracaoNegocioServico>();
 
         return servicos;
     }

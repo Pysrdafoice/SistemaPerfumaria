@@ -277,6 +277,10 @@ td small {
 .form-field textarea {
   resize: vertical;
 }
+.form-field input.invalid {
+  border-color: #a34c55;
+  box-shadow: 0 0 0 2px rgb(163 76 85 / 10%);
+}
 .status-field span {
   display: flex;
   align-items: center;

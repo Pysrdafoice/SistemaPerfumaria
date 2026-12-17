@@ -49,5 +49,6 @@ public record AlertaEstoqueDto(
     string? MarcaNome,
     string? CategoriaNome,
     int QuantidadeEstoque,
+    int EstoqueMinimo,
     int QuantidadeDesejadaEstoque,
     int QuantidadeSugeridaReposicao);

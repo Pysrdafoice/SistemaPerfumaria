@@ -59,9 +59,14 @@
           <input
             type="tel"
             formControlName="telefone"
-            maxlength="20"
-            placeholder="(00) 00000-0000"
+            maxlength="15"
+            [class.invalid]="formulario.controls.telefone.touched && formulario.controls.telefone.invalid"
+            (input)="aplicarMascaraTelefone($event)"
+            placeholder="(12) 34567-8910"
           />
+          @if (formulario.controls.telefone.touched && formulario.controls.telefone.hasError('telefone')) {
+            <small class="field-error">Informe um telefone com DDD e 11 dígitos.</small>
+          }
         </label>
         <label class="full-width"
           >E-mail

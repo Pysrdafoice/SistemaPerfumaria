@@ -3,6 +3,8 @@ using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Mapeamentos;
+using SistemaPerfumaria.API.Regras;
+
 namespace SistemaPerfumaria.API.Servicos;
 
 public class ClienteServico : IClienteServico
@@ -84,22 +86,11 @@ public class ClienteServico : IClienteServico
     private static void Preencher(Cliente cliente, ClienteSalvarDto dto)
     {
         cliente.Nome = dto.Nome.Trim();
-        cliente.Telefone = NormalizarTelefone(dto.Telefone);
+        cliente.Telefone = TelefoneBrasil.Normalizar(dto.Telefone)!;
         cliente.Email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim().ToLowerInvariant();
         cliente.Nivel = dto.Nivel;
         cliente.Ativo = dto.Ativo;
         cliente.Observacao = string.IsNullOrWhiteSpace(dto.Observacao) ? null : dto.Observacao.Trim();
-    }
-
-    // Guarda só os dígitos (DDD + número, com ou sem 55 do país).
-    private static string NormalizarTelefone(string telefone)
-    {
-        var digitos = new string(telefone.Where(char.IsDigit).ToArray());
-
-        if (digitos.Length is < 10 or > 13)
-            throw new InvalidOperationException("Telefone inválido. Informe o DDD e o número.");
-
-        return digitos;
     }
 
     private async Task<Cliente> ObterOuFalharAsync(int id) =>

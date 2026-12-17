@@ -9,7 +9,7 @@ public static class MapeamentoExtensoes
         new(categoria.Id, categoria.Nome, categoria.Ativa);
 
     public static ProdutoDto ParaDto(this Produto produto) =>
-        new(produto.Id, produto.Nome, produto.Descricao, produto.CodigoInterno, produto.CodigoCatalogo,
+        new(produto.Id, produto.Nome, produto.Descricao, produto.CodigoCatalogo,
             produto.CategoriaId, produto.Categoria?.Nome, produto.MarcaId, produto.Marca?.Nome,
             produto.Medida, produto.Unidade, produto.PrecoCusto, produto.PrecoVenda,
             produto.QuantidadeEstoque, produto.EstoqueMinimo, produto.QuantidadeDesejadaEstoque, produto.Ativo);
@@ -19,7 +19,7 @@ public static class MapeamentoExtensoes
             cliente.DataCadastro, cliente.Observacao);
 
     public static MarcaDto ParaDto(this Marca marca) =>
-        new MarcaDto { Id = marca.Id, Nome = marca.Nome, Ativa = marca.Ativa };
+        new(marca.Id, marca.Nome, marca.Ativa);
 
     public static MovimentacaoEstoqueDto ParaDto(this MovimentacaoEstoque movimentacao, string? nomeUsuario = null) =>
         new(movimentacao.Id, movimentacao.ProdutoId, movimentacao.Produto?.Nome ?? string.Empty,
@@ -29,7 +29,7 @@ public static class MapeamentoExtensoes
 
     public static AlertaEstoqueDto ParaAlertaDto(this Produto produto) =>
         new(produto.Id, produto.Nome, produto.Marca?.Nome, produto.Categoria?.Nome,
-            produto.QuantidadeEstoque, produto.QuantidadeDesejadaEstoque,
+            produto.QuantidadeEstoque, produto.EstoqueMinimo, produto.QuantidadeDesejadaEstoque,
             Math.Max(0, produto.QuantidadeDesejadaEstoque - produto.QuantidadeEstoque));
 
     public static PagamentoDto ParaDto(this Pagamento pagamento) =>

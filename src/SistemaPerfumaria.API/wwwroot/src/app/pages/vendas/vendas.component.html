@@ -300,9 +300,7 @@
                 {{ item.produto.precoVenda | currency: 'BRL' }}</small
               >
             </div>
-            <strong>{{
-              item.quantidade * item.produto.precoVenda | currency: 'BRL'
-            }}</strong><button
+            <strong>{{ totalItem(item) | currency: 'BRL' }}</strong><button
               class="remove-button"
               type="button"
               (click)="removerItem(item.produto.id)"

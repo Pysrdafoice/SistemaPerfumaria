@@ -199,11 +199,17 @@ export class VendasComponent implements OnInit {
       this.carrinho().filter((i) => i.produto.id !== produtoId),
     );
   }
+  totalItem(item: ItemCarrinho): number {
+    const precoCentavos = Math.round(item.produto.precoVenda * 100);
+    return (precoCentavos * item.quantidade) / 100;
+  }
+
   total(): number {
-    return this.carrinho().reduce(
-      (s, i) => s + i.produto.precoVenda * i.quantidade,
+    const totalCentavos = this.carrinho().reduce(
+      (soma, item) => soma + Math.round(item.produto.precoVenda * 100) * item.quantidade,
       0,
     );
+    return totalCentavos / 100;
   }
 
   salvarVenda(): void {
@@ -342,9 +348,8 @@ export class VendasComponent implements OnInit {
     return this.formasPagamento.find((x) => x.id === f)?.nome ?? '—';
   }
   formatarData(data: string): string {
-    const somenteData = /^\d{4}-\d{2}-\d{2}$/.test(data);
-    const valor = somenteData ? new Date(`${data}T12:00:00`) : new Date(data);
-    return valor.toLocaleDateString('pt-BR');
+    const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(data);
+    return iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : data;
   }
   private dataHoje(): string {
     const d = new Date();

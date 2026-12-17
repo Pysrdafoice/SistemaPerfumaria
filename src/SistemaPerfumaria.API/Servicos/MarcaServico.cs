@@ -28,7 +28,7 @@ public class MarcaServico : IMarcaServico
         return marca.ParaDto();
     }
 
-    public async Task<MarcaDto> CriarAsync(MarcaDto dto)
+    public async Task<MarcaDto> CriarAsync(MarcaSalvarDto dto)
     {
         var nome = dto.Nome.Trim();
 
@@ -42,7 +42,7 @@ public class MarcaServico : IMarcaServico
         return marca.ParaDto();
     }
 
-    public async Task<MarcaDto> AtualizarAsync(int id, MarcaDto dto)
+    public async Task<MarcaDto> AtualizarAsync(int id, MarcaSalvarDto dto)
     {
         var marca = await ObterOuFalharAsync(id);
         var nome = dto.Nome.Trim();

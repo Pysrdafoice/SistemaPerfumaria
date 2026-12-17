@@ -1,7 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
 import {
@@ -13,6 +19,23 @@ import {
 } from '../../core/models/produto.model';
 import { obterMensagemErroApi } from '../../core/http/api-error-message';
 import { ProdutosService } from '../../core/services/produtos.service';
+
+function validarDuasCasas(control: AbstractControl): ValidationErrors | null {
+  const valor = control.value;
+  if (valor === null || valor === '') return null;
+
+  const numero = Number(valor);
+  return Number.isFinite(numero) && Math.abs(numero * 100 - Math.round(numero * 100)) < 1e-7
+    ? null
+    : { casasDecimais: true };
+}
+
+function validarInteiro(control: AbstractControl): ValidationErrors | null {
+  const valor = control.value;
+  return valor === null || valor === '' || Number.isInteger(Number(valor))
+    ? null
+    : { inteiro: true };
+}
 
 @Component({
   selector: 'app-produtos',
@@ -49,22 +72,31 @@ export class ProdutosComponent implements OnInit {
   readonly formulario = this.formBuilder.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     descricao: ['', [Validators.maxLength(500)]],
-    codigoInterno: ['', [Validators.maxLength(50)]],
-    codigoCatalogo: ['', [Validators.maxLength(50)]],
+    codigoCatalogo: ['', [Validators.maxLength(5)]],
     categoriaId: [0],
     marcaId: [0],
-    medida: [0, [Validators.min(0.001), Validators.max(9999999.999)]],
+    medida: [0, [Validators.min(0), Validators.max(9999999.999)]],
     unidade: [0],
     precoCusto: [
       0,
-      [Validators.required, Validators.min(0), Validators.max(99999999.99)],
+      [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(99999999.99),
+        validarDuasCasas,
+      ],
     ],
     precoVenda: [
       0,
-      [Validators.required, Validators.min(0), Validators.max(99999999.99)],
+      [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(99999999.99),
+        validarDuasCasas,
+      ],
     ],
-    estoqueMinimo: [0, [Validators.required, Validators.min(0)]],
-    quantidadeDesejadaEstoque: [0, [Validators.required, Validators.min(0)]],
+    estoqueMinimo: [0, [Validators.required, Validators.min(0), validarInteiro]],
+    quantidadeDesejadaEstoque: [0, [Validators.required, Validators.min(0), validarInteiro]],
     ativo: [true],
   });
 
@@ -143,7 +175,6 @@ export class ProdutosComponent implements OnInit {
     this.formulario.reset({
       nome: produto.nome,
       descricao: produto.descricao ?? '',
-      codigoInterno: produto.codigoInterno ?? '',
       codigoCatalogo: produto.codigoCatalogo ?? '',
       categoriaId: produto.categoriaId ?? 0,
       marcaId: produto.marcaId ?? 0,
@@ -184,7 +215,6 @@ export class ProdutosComponent implements OnInit {
     const dados: ProdutoSalvar = {
       nome: valores.nome.trim(),
       descricao: valores.descricao.trim() || null,
-      codigoInterno: valores.codigoInterno.trim() || null,
       codigoCatalogo: valores.codigoCatalogo.trim() || null,
       categoriaId: valores.categoriaId || null,
       marcaId: valores.marcaId || null,
@@ -245,7 +275,6 @@ export class ProdutosComponent implements OnInit {
     return {
       nome: '',
       descricao: '',
-      codigoInterno: '',
       codigoCatalogo: '',
       categoriaId: 0,
       marcaId: 0,

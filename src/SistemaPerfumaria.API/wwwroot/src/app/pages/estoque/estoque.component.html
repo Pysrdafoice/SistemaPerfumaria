@@ -71,7 +71,8 @@
           <tr>
             <th>Produto</th>
             <th>Marca / Categoria</th>
-            <th>Saldo atual</th>
+            <th>Estoque atual</th>
+            <th>Estoque mínimo</th>
             <th>Reposição sugerida</th>
             <th></th>
           </tr>
@@ -87,10 +88,9 @@
                 }}<small>{{ alerta.categoriaNome || 'Sem categoria' }}</small>
               </td>
               <td>
-                <span class="stock-value low">{{
-                  alerta.quantidadeEstoque
-                }}</span>
+                <span class="stock-value low">{{ alerta.quantidadeEstoque }}</span>
               </td>
+              <td><strong>{{ alerta.estoqueMinimo }}</strong></td>
               <td>
                 <strong>{{ alerta.quantidadeSugeridaReposicao }}</strong><small
                   >Para chegar a {{ alerta.quantidadeDesejadaEstoque }}</small
@@ -280,7 +280,7 @@
               @for (produto of produtos(); track produto.id) {
                 @if (produto.ativo) {
                   <option [ngValue]="produto.id">
-                    {{ produto.nome }} — saldo: {{ produto.quantidadeEstoque }}
+                    {{ produto.nome }} — atual: {{ produto.quantidadeEstoque }} / mínimo: {{ produto.estoqueMinimo }}
                   </option>
                 }
               }

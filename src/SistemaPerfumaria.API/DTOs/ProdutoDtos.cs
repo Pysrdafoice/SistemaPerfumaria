@@ -7,7 +7,6 @@ public record ProdutoDto(
     int Id,
     string Nome,
     string? Descricao,
-    string? CodigoInterno,
     string? CodigoCatalogo,
     int? CategoriaId,
     string? CategoriaNome,
@@ -35,10 +34,7 @@ public class ProdutoSalvarDto
     [MaxLength(500, ErrorMessage = "A descrição pode ter no máximo 500 caracteres.")]
     public string? Descricao { get; set; }
 
-    [MaxLength(50, ErrorMessage = "O código interno pode ter no máximo 50 caracteres.")]
-    public string? CodigoInterno { get; set; }
-
-    [MaxLength(50, ErrorMessage = "O código de catálogo pode ter no máximo 50 caracteres.")]
+    [MaxLength(5, ErrorMessage = "O código de catálogo pode ter no máximo 5 caracteres.")]
     public string? CodigoCatalogo { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Categoria inválida.")]

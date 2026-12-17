@@ -5,6 +5,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ConfiguracoesService } from '../../core/services/configuracoes.service';
 import { ConfiguracaoNegocioAtualizar } from '../../core/models/configuracao-negocio.model';
+import {
+  mascararTelefone,
+  normalizarTelefone,
+  validarTelefoneBrasileiro,
+} from '../../core/forms/telefone';
 
 @Component({
   selector: 'app-configuracoes',
@@ -25,7 +30,7 @@ export class ConfiguracoesComponent implements OnInit {
   readonly formulario = this.formBuilder.nonNullable.group({
     nomeEstabelecimento: ['', [Validators.required, Validators.maxLength(150)]],
     nomeResponsavel: ['', [Validators.maxLength(150)]],
-    telefone: ['', [Validators.maxLength(20)]],
+    telefone: ['', [validarTelefoneBrasileiro]],
     email: ['', [Validators.email, Validators.maxLength(150)]],
     endereco: ['', [Validators.maxLength(250)]],
   });
@@ -42,7 +47,9 @@ export class ConfiguracoesComponent implements OnInit {
         this.formulario.reset({
           nomeEstabelecimento: configuracao?.nomeEstabelecimento ?? '',
           nomeResponsavel: configuracao?.nomeResponsavel ?? '',
-          telefone: configuracao?.telefone ?? '',
+          telefone: configuracao?.telefone
+            ? this.telefoneParaTela(configuracao.telefone)
+            : '',
           email: configuracao?.email ?? '',
           endereco: configuracao?.endereco ?? '',
         });
@@ -55,6 +62,17 @@ export class ConfiguracoesComponent implements OnInit {
     });
   }
 
+  aplicarMascaraTelefone(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const formatado = mascararTelefone(campo.value);
+    campo.value = formatado;
+    this.formulario.controls.telefone.setValue(formatado);
+  }
+
+  private telefoneParaTela(valor: string): string {
+    return normalizarTelefone(valor).length === 11 ? mascararTelefone(valor) : valor;
+  }
+
   salvar(): void {
     if (this.formulario.invalid || this.salvando()) {
       this.formulario.markAllAsTouched();
@@ -65,7 +83,7 @@ export class ConfiguracoesComponent implements OnInit {
     const dados: ConfiguracaoNegocioAtualizar = {
       nomeEstabelecimento: valores.nomeEstabelecimento.trim(),
       nomeResponsavel: this.normalizar(valores.nomeResponsavel),
-      telefone: this.normalizar(valores.telefone),
+      telefone: normalizarTelefone(valores.telefone) || null,
       email: this.normalizar(valores.email)?.toLowerCase() ?? null,
       endereco: this.normalizar(valores.endereco),
     };
@@ -85,7 +103,9 @@ export class ConfiguracoesComponent implements OnInit {
         this.formulario.patchValue({
           nomeEstabelecimento: configuracao.nomeEstabelecimento,
           nomeResponsavel: configuracao.nomeResponsavel ?? '',
-          telefone: configuracao.telefone ?? '',
+          telefone: configuracao.telefone
+            ? this.telefoneParaTela(configuracao.telefone)
+            : '',
           email: configuracao.email ?? '',
           endereco: configuracao.endereco ?? '',
         });

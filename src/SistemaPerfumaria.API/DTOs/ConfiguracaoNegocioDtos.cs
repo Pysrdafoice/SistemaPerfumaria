@@ -19,7 +19,7 @@ public class ConfiguracaoNegocioAtualizarDto
     [StringLength(150)]
     public string? NomeResponsavel { get; set; }
 
-    [StringLength(20)]
+    [RegularExpression(@"^$|^(?:\d{11}|\(\d{2}\) \d{5}-\d{4})$", ErrorMessage = "Informe um telefone com DDD e 11 dígitos ou deixe o campo em branco.")]
     public string? Telefone { get; set; }
 
     [EmailAddress(ErrorMessage = "Informe um e-mail válido.")]
