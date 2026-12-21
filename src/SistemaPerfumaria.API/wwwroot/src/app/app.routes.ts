@@ -27,6 +27,7 @@ export const routes: Routes = [
     path: 'painel',
     component: AppShellComponent,
     canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {

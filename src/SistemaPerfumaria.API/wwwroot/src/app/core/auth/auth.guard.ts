@@ -6,36 +6,30 @@ import { AuthService } from './auth.service';
 export const authGuard: CanActivateFn = (_rota, state) => {
   const autenticacao = inject(AuthService);
   const router = inject(Router);
-  const rotaSolicitada = state.url;
 
-  if (!autenticacao.autenticado()) {
-    return router.createUrlTree(['/login']);
-  }
-
-  if (rotaSolicitada === '/painel' || rotaSolicitada.startsWith('/painel/dashboard')) {
-    autenticacao.permitirNavegacao('/painel/dashboard');
+  if (autenticacao.autenticado()) {
     return true;
   }
 
-  autenticacao.permitirNavegacao('/painel/dashboard');
-  return router.createUrlTree(['/painel/dashboard']);
+  return router.createUrlTree(['/login'], {
+    queryParams: { returnUrl: state.url },
+  });
 };
 
 export const visitanteGuard: CanActivateFn = () => {
+  const autenticacao = inject(AuthService);
   const router = inject(Router);
-  return router.createUrlTree(['/']);
+
+  return autenticacao.autenticado()
+    ? router.createUrlTree(['/painel/dashboard'])
+    : true;
 };
 
 export const landingGuard: CanActivateFn = () => {
   const autenticacao = inject(AuthService);
   const router = inject(Router);
 
-  if (!autenticacao.autenticado()) {
-    return true;
-  }
-
-  const rotaAtual = autenticacao.obterRotaAtual();
-  return rotaAtual
-    ? router.createUrlTree([rotaAtual])
-    : router.createUrlTree(['/painel/dashboard']);
+  return autenticacao.autenticado()
+    ? router.createUrlTree(['/painel/dashboard'])
+    : true;
 };

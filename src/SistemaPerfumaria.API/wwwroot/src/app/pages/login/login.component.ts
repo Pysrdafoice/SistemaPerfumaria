@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { ApiErrorResponse } from '../../core/auth/auth.models';
@@ -16,6 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly autenticacao = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly carregando = signal(false);
@@ -40,7 +41,7 @@ export class LoginComponent {
       .entrar(this.form.getRawValue())
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
-        next: () => void this.router.navigateByUrl('/painel'),
+        next: () => void this.router.navigateByUrl(this.rotaDeRetorno()),
         error: (resposta: { error?: ApiErrorResponse }) => {
           this.erro.set(
             resposta.error?.message ??
@@ -49,5 +50,12 @@ export class LoginComponent {
           );
         },
       });
+  }
+
+  private rotaDeRetorno(): string {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    return returnUrl === '/painel' || returnUrl?.startsWith('/painel/')
+      ? returnUrl
+      : '/painel/dashboard';
   }
 }

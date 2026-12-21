@@ -10,21 +10,50 @@
 
     <p class="menu-label">MENU PRINCIPAL</p>
     <nav class="navigation" aria-label="Navegação principal">
-      <span class="navigation-item active">
+      <a
+        routerLink="/painel/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="navigation-item"
+      >
         <span class="nav-icon">⌂</span> Visão geral
-      </span>
-      <span class="navigation-item"><span class="nav-icon">♙</span> Clientes</span>
-      <span class="navigation-item"><span class="nav-icon">◇</span> Produtos</span>
-      <span class="navigation-item"><span class="nav-icon">▦</span> Marcas e categorias</span>
-      <span class="navigation-item"><span class="nav-icon">▤</span> Estoque</span>
-      <span class="navigation-item"><span class="nav-icon">▣</span> Vendas</span>
-      <span class="navigation-item"><span class="nav-icon">◷</span> Contas a receber</span>
-      <span class="navigation-item"><span class="nav-icon">↗</span> Despesas</span>
-      <span class="navigation-item"><span class="nav-icon">▧</span> Notas</span>
+      </a>
+      <a routerLink="/painel/clientes" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">♙</span> Clientes
+      </a>
+      <a routerLink="/painel/produtos" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">◇</span> Produtos
+      </a>
+      <a routerLink="/painel/catalogos" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">▦</span> Marcas e categorias
+      </a>
+      <a routerLink="/painel/estoque" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">▤</span> Estoque
+      </a>
+      <a routerLink="/painel/vendas" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">▣</span> Vendas
+      </a>
+      <a routerLink="/painel/recebimentos" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">◷</span> Contas a receber
+      </a>
+      <a routerLink="/painel/despesas" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">↗</span> Despesas
+      </a>
+      <a routerLink="/painel/notas" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">▧</span> Notas
+      </a>
     </nav>
 
     <div class="sidebar-bottom">
-      <span class="navigation-item"><span class="nav-icon">⚙</span> Configurações</span>
+      <a
+        routerLink="/painel/configuracoes"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="navigation-item"
+      >
+        <span class="nav-icon">⚙</span> Configurações
+      </a>
       <button type="button" class="logout-button" (click)="sair()">
         <span class="nav-icon">⇥</span> Sair da conta
       </button>

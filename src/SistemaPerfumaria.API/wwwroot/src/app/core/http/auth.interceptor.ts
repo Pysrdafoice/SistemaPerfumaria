@@ -10,11 +10,22 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
   const autenticacao = inject(AuthService);
   const router = inject(Router);
   const token = autenticacao.obterToken();
-  const pertenceAApi = requisicao.url.startsWith(environment.apiUrl);
-  const ehLogin = requisicao.url === `${environment.apiUrl}/Auth/login`;
+  const apiUrl = new URL(environment.apiUrl);
+  const requisicaoUrl = new URL(requisicao.url, apiUrl);
+  const caminhoBaseApi = apiUrl.pathname.replace(/\/+$/, '').toLowerCase();
+  const caminhoRequisicao = requisicaoUrl.pathname.toLowerCase();
+  const pertenceAApi =
+    requisicaoUrl.origin === apiUrl.origin &&
+    (caminhoRequisicao === caminhoBaseApi ||
+      caminhoRequisicao.startsWith(`${caminhoBaseApi}/`));
+  const ehEndpointAutenticacao =
+    pertenceAApi &&
+    [`${caminhoBaseApi}/auth/login`, `${caminhoBaseApi}/auth/cadastrar`].includes(
+      caminhoRequisicao,
+    );
 
   const requisicaoAutenticada =
-    token && pertenceAApi
+    token && pertenceAApi && !ehEndpointAutenticacao
       ? requisicao.clone({
           setHeaders: {
             Authorization: `Bearer ${token}`,
@@ -29,12 +40,19 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
         erro.status === 401 &&
         token &&
         pertenceAApi &&
-        !ehLogin &&
+        !ehEndpointAutenticacao &&
         autenticacao.obterToken() === token
       ) {
         autenticacao.sair();
-        if (router.url !== '/') {
-          void router.navigateByUrl('/');
+        if (router.url !== '/login') {
+          const returnUrl =
+            router.url === '/painel' || router.url.startsWith('/painel/')
+              ? router.url
+              : null;
+          void router.navigate(
+            ['/login'],
+            returnUrl ? { queryParams: { returnUrl } } : undefined,
+          );
         }
       }
 
