@@ -3,19 +3,20 @@
 }
 
 .auth-page {
+  position: relative;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: linear-gradient(135deg, #f7f1ed, #f5e8e4);
+  background: linear-gradient(135deg, var(--degrade-login-inicio), var(--degrade-login-fim));
 }
 
 .auth-card {
   width: min(100%, 420px);
   padding: 42px;
-  background: #fff;
+  background: var(--fundo-card);
   border-radius: 22px;
-  box-shadow: 0 18px 55px #5d302018;
+  box-shadow: 0 18px 55px var(--sombra-suave);
 }
 
 .brand-mark {
@@ -24,15 +25,15 @@
   display: grid;
   place-items: center;
   border-radius: 15px;
-  background: #713f4b;
-  color: #fff;
+  background: var(--cor-primaria);
+  color: var(--texto-inverso);
   font-weight: 800;
 }
 
 
 .eyebrow {
   margin: 22px 0 8px;
-  color: #956b72;
+  color: var(--texto-suave);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -40,13 +41,13 @@
 
 h1 {
   margin: 0;
-  color: #35252a;
+  color: var(--texto-forte);
   font-size: 28px;
 }
 
 .sub,
 .foot {
-  color: #806f73;
+  color: var(--texto-secundario);
 }
 
 form {
@@ -57,22 +58,22 @@ form {
 
 label {
   margin-top: 8px;
-  color: #4d3b40;
+  color: var(--texto-forte);
   font-size: 13px;
   font-weight: 700;
 }
 
 input {
   padding: 13px 14px;
-  border: 1px solid #e4dadd;
+  border: 1px solid var(--borda-forte);
   border-radius: 10px;
   font: inherit;
-  outline-color: #956b72;
+  outline-color: var(--borda-destaque);
 }
 
 small,
 .error {
-  color: #b42318;
+  color: var(--texto-perigo-forte);
   font-size: 12px;
 }
 
@@ -85,8 +86,8 @@ button {
   padding: 14px;
   border: 0;
   border-radius: 10px;
-  background: #713f4b;
-  color: #fff;
+  background: var(--cor-primaria);
+  color: var(--texto-inverso);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -104,7 +105,7 @@ button:disabled {
 }
 
 a {
-  color: #713f4b;
+  color: var(--cor-primaria);
   font-weight: 700;
 }
 
@@ -112,4 +113,10 @@ a {
   .auth-card {
     padding: 30px 24px;
   }
+}
+
+.tema-canto {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }

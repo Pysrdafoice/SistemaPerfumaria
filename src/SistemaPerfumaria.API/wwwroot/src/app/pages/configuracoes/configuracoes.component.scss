@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #302a2a;
+  color: var(--texto-forte);
 }
 .page-header {
   display: flex;
@@ -23,14 +23,14 @@ h1 {
 }
 .subtitle {
   margin: 7px 0 0;
-  color: #817777;
+  color: var(--texto-secundario);
   font-size: 14px;
 }
 .content-card {
   padding: 22px;
-  border: 1px solid #eee6e3;
+  border: 1px solid var(--borda);
   border-radius: 13px;
-  background: #fff;
+  background: var(--fundo-card);
 }
 .section-heading {
   margin-bottom: 22px;
@@ -41,7 +41,7 @@ h1 {
 }
 .section-heading p {
   margin: 6px 0 0;
-  color: #817777;
+  color: var(--texto-secundario);
   font-size: 13px;
 }
 .form-grid {
@@ -53,7 +53,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  color: #5e5553;
+  color: var(--texto-medio);
   font-size: 13px;
   font-weight: 650;
 }
@@ -65,11 +65,11 @@ textarea {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #e5dcda;
+  border: 1px solid var(--borda-forte);
   border-radius: 8px;
-  background: #fff;
+  background: var(--fundo-card);
   padding: 11px 12px;
-  color: #332d2c;
+  color: var(--texto-forte);
   font: inherit;
   font-weight: 400;
   outline: none;
@@ -80,14 +80,14 @@ textarea {
 }
 input:focus,
 textarea:focus {
-  border-color: #a7837c;
-  box-shadow: 0 0 0 3px #a7837c20;
+  border-color: var(--borda-destaque);
+  box-shadow: 0 0 0 3px var(--borda-destaque)20;
 }
 input.invalid {
   border-color: #a4423d;
 }
 label small {
-  color: #928683;
+  color: var(--texto-suave);
   font-size: 11px;
   font-weight: 400;
 }
@@ -105,7 +105,7 @@ label small {
 }
 .form-footer p {
   margin: 0;
-  color: #817777;
+  color: var(--texto-secundario);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -113,13 +113,13 @@ button {
   border: 0;
   border-radius: 9px;
   padding: 11px 16px;
-  background: #704c48;
-  color: #fff;
+  background: var(--cor-primaria);
+  color: var(--texto-inverso);
   font-weight: 650;
   cursor: pointer;
 }
 button:hover:not(:disabled) {
-  background: #5c3d39;
+  background: var(--cor-primaria-forte);
 }
 button:disabled {
   opacity: 0.55;
@@ -132,17 +132,17 @@ button:disabled {
   font-size: 13px;
 }
 .success {
-  color: #28634b;
-  background: #eaf5ef;
+  color: var(--texto-sucesso-forte);
+  background: var(--fundo-sucesso);
 }
 .error {
-  color: #93433e;
-  background: #faecea;
+  color: var(--texto-perigo);
+  background: var(--fundo-perigo);
 }
 .empty-state {
   padding: 42px 20px;
   text-align: center;
-  color: #817777;
+  color: var(--texto-secundario);
 }
 @media (max-width: 640px) {
   .form-grid {

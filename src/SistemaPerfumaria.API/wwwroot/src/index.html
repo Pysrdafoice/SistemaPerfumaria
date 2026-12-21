@@ -5,6 +5,20 @@
     <title>Minha Perfumaria</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var salvo = localStorage.getItem('tema');
+          var escuro = salvo
+            ? salvo === 'escuro'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (escuro) {
+            document.documentElement.setAttribute('data-tema', 'escuro');
+          }
+        } catch (erro) {}
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

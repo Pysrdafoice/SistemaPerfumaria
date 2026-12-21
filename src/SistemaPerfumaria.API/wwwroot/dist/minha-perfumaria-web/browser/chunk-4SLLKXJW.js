@@ -1,1 +1,0 @@
-function o(e){let r=e.replace(/\D/g,"").slice(0,11);if(r.length<=2)return r;let n=r.slice(0,2),t=r.slice(2);return t.length<=5?`(${n}) ${t}`:`(${n}) ${t.slice(0,5)}-${t.slice(5)}`}function i(e){let r=String(e.value??"").replace(/\D/g,"");return r.length===0||r.length===11?null:{telefone:!0}}function l(e){return e.replace(/\D/g,"")}export{o as a,i as b,l as c};

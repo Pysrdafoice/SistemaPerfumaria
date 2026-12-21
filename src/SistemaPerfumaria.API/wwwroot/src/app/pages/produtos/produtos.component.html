@@ -252,6 +252,7 @@
               max="99999999.99"
               step="0.01"
               formControlName="precoCusto"
+              placeholder="0,00"
               [class.invalid]="formulario.controls.precoCusto.touched && formulario.controls.precoCusto.invalid"
             />
             @if (formulario.controls.precoCusto.touched && formulario.controls.precoCusto.hasError('required')) {
@@ -272,6 +273,7 @@
               max="99999999.99"
               step="0.01"
               formControlName="precoVenda"
+              placeholder="0,00"
               [class.invalid]="formulario.controls.precoVenda.touched && formulario.controls.precoVenda.invalid"
             />
             @if (formulario.controls.precoVenda.touched && formulario.controls.precoVenda.hasError('required')) {
@@ -291,6 +293,7 @@
               min="0"
               step="1"
               formControlName="estoqueMinimo"
+              placeholder="Ex.: 5"
               [class.invalid]="formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.invalid"
             />
             @if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('required')) {
@@ -308,6 +311,7 @@
               min="0"
               step="1"
               formControlName="quantidadeDesejadaEstoque"
+              placeholder="Ex.: 20"
               [class.invalid]="formulario.controls.quantidadeDesejadaEstoque.touched && formulario.controls.quantidadeDesejadaEstoque.invalid"
             />
             @if (formulario.controls.quantidadeDesejadaEstoque.touched && formulario.controls.quantidadeDesejadaEstoque.hasError('required')) {

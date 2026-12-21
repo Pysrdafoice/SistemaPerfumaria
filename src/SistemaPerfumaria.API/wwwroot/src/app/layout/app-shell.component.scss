@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-  color: #342b2d;
+  color: var(--texto-forte);
 }
 .app-layout {
   min-height: 100vh;
@@ -15,8 +15,8 @@
   flex-direction: column;
   height: 100vh;
   padding: 28px 18px 20px;
-  background: #fff;
-  border-right: 1px solid #eee7e5;
+  background: var(--fundo-card);
+  border-right: 1px solid var(--borda);
 }
 .brand {
   display: flex;
@@ -32,8 +32,8 @@
   height: 42px;
   place-items: center;
   border-radius: 13px;
-  background: #744653;
-  color: #fff;
+  background: var(--cor-primaria);
+  color: var(--texto-inverso);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -46,12 +46,12 @@
 }
 .brand small {
   margin-top: 4px;
-  color: #96898b;
+  color: var(--texto-suave);
   font-size: 11px;
 }
 .menu-label,
 .topbar-caption {
-  color: #a29496;
+  color: var(--texto-fraco);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -75,7 +75,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #716568;
+  color: var(--texto-secundario);
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -85,24 +85,24 @@
   cursor: pointer;
 }
 .logout-button:hover {
-  background: #faf5f5;
-  color: #744653;
+  background: var(--fundo-sutil);
+  color: var(--cor-primaria);
 }
 .navigation-item.active {
-  background: #f5edef;
-  color: #744653;
+  background: var(--fundo-suave);
+  color: var(--cor-primaria);
   font-weight: 600;
 }
 .nav-icon {
   width: 18px;
-  color: #967b82;
+  color: var(--texto-suave);
   font-size: 17px;
   text-align: center;
 }
 .sidebar-bottom {
   margin-top: auto;
   padding-top: 18px;
-  border-top: 1px solid #f0eaea;
+  border-top: 1px solid var(--borda);
 }
 .main-area {
   min-width: 0;
@@ -113,8 +113,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 34px;
-  background: #fff;
-  border-bottom: 1px solid #eee7e5;
+  background: var(--fundo-card);
+  border-bottom: 1px solid var(--borda);
 }
 .topbar-caption {
   display: block;
@@ -123,11 +123,16 @@
 .topbar strong {
   font-size: 16px;
 }
+.topbar-acoes {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
 .user-info {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #66595c;
+  color: var(--texto-medio);
   font-size: 12px;
 }
 .user-avatar {
@@ -136,8 +141,8 @@
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: #f2e6e9;
-  color: #744653;
+  background: var(--fundo-suave);
+  color: var(--texto-inverso);
   font-weight: 700;
 }
 .page-content {
@@ -152,7 +157,7 @@
     height: auto;
     padding: 16px;
     border-right: 0;
-    border-bottom: 1px solid #eee7e5;
+    border-bottom: 1px solid var(--borda);
   }
   .brand {
     padding-bottom: 16px;

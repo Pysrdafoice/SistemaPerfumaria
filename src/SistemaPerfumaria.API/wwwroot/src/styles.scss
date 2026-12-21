@@ -1,3 +1,107 @@
+:root {
+  color-scheme: light;
+
+  --fundo-pagina: #faf7f5;
+  --fundo-card: #fff;
+  --fundo-sutil: #faf8f7;
+  --fundo-suave: #f7eff1;
+  --fundo-sucesso: #edf6ef;
+  --fundo-perigo: #faecea;
+  --fundo-aviso: #f6f0e6;
+  --fundo-info: #f4effa;
+  --degrade-login-inicio: #f7f1ed;
+  --degrade-login-fim: #f5e8e4;
+  --sobreposicao: rgb(36 25 29 / 45%);
+  --sobreposicao-forte: #241b1dcc;
+
+  --borda-suave: #eceef0;
+  --borda: #eee7e5;
+  --borda-forte: #e9e1e2;
+  --borda-destaque: #a77c88;
+  --borda-sucesso: #d7eadb;
+  --borda-perigo: #efd5d5;
+  --borda-aviso: #f0d9a8;
+
+  --texto-forte: #44363a;
+  --texto-medio: #65565a;
+  --texto-secundario: #74666a;
+  --texto-suave: #8d8083;
+  --texto-fraco: #9b8f91;
+  --texto-marca: #744653;
+  --texto-sucesso: #477553;
+  --texto-sucesso-forte: #28634b;
+  --texto-perigo: #a34c55;
+  --texto-perigo-forte: #b42318;
+  --texto-aviso: #94743c;
+  --texto-aviso-forte: #78571d;
+  --texto-info: #76549a;
+  --texto-inverso: #fff;
+  --texto-inverso-suave: #eadde1;
+
+  --cor-primaria: #744653;
+  --cor-primaria-forte: #603844;
+  --cor-perigo: #b33e3e;
+  --cor-aviso: #805b3e;
+  --cor-destaque: #986b78;
+
+  --anel-foco: #a7837c20;
+  --sombra-leve: #49302a08;
+  --sombra-suave: #5d302018;
+  --sombra-forte: rgb(0 0 0 / 18%);
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --fundo-pagina: #151012;
+  --fundo-card: #1e171a;
+  --fundo-sutil: #191316;
+  --fundo-suave: #2a2025;
+  --fundo-sucesso: #14251c;
+  --fundo-perigo: #2d1618;
+  --fundo-aviso: #2a2113;
+  --fundo-info: #211a2c;
+  --degrade-login-inicio: #1e1619;
+  --degrade-login-fim: #2b1e24;
+  --sobreposicao: rgb(0 0 0 / 62%);
+  --sobreposicao-forte: rgb(0 0 0 / 82%);
+
+  --borda-suave: #2a2226;
+  --borda: #352b30;
+  --borda-forte: #45383e;
+  --borda-destaque: #8d6573;
+  --borda-sucesso: #2e5a3d;
+  --borda-perigo: #613034;
+  --borda-aviso: #5f4a21;
+
+  --texto-forte: #f6eef0;
+  --texto-medio: #e0d3d7;
+  --texto-secundario: #c9bbc0;
+  --texto-suave: #ad9fa4;
+  --texto-fraco: #8d7f84;
+  --texto-marca: #ebbccb;
+  --texto-sucesso: #8bd9a5;
+  --texto-sucesso-forte: #a8e9bd;
+  --texto-perigo: #f4a0a0;
+  --texto-perigo-forte: #ffb3b0;
+  --texto-aviso: #ebc47e;
+  --texto-aviso-forte: #f6d595;
+  --texto-info: #ccb2f2;
+  --texto-inverso: #fff;
+  --texto-inverso-suave: #f0e2e7;
+
+  --cor-primaria: #9a566c;
+  --cor-primaria-forte: #7e4558;
+  --cor-perigo: #c2474a;
+  --cor-aviso: #9a6d3d;
+  --cor-destaque: #d195a9;
+
+  --anel-foco: rgb(235 188 203 / 28%);
+  --sombra-leve: rgb(0 0 0 / 30%);
+  --sombra-suave: rgb(0 0 0 / 40%);
+  --sombra-forte: rgb(0 0 0 / 55%);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -19,7 +123,8 @@ body {
     sans-serif;
 }
 body {
-  background: #faf7f5;
+  background: var(--fundo-pagina);
+  transition: background-color 0.2s ease;
 }
 button,
 input,
@@ -27,6 +132,15 @@ select,
 textarea {
   font: inherit;
 }
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  background-color: var(--fundo-card);
+}
 button {
   cursor: pointer;
+}
+
+body :is(p, span, small, label, td, th, button, input, select, textarea, a) {
+  font-size: 14px;
 }

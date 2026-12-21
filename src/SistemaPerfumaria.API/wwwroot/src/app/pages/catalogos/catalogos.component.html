@@ -21,7 +21,7 @@
     <form [formGroup]="formulario" (ngSubmit)="salvar()">
       <label class="form-field">
         Nome *
-        <input formControlName="nome" maxlength="100" [class.invalid]="formulario.controls.nome.touched && formulario.controls.nome.invalid" />
+        <input formControlName="nome" maxlength="100" placeholder="Ex.: Avon" [class.invalid]="formulario.controls.nome.touched && formulario.controls.nome.invalid" />
         @if (formulario.controls.nome.touched && formulario.controls.nome.hasError('required')) {
           <small class="field-error">Informe o nome.</small>
         } @else if (formulario.controls.nome.touched && formulario.controls.nome.hasError('maxlength')) {

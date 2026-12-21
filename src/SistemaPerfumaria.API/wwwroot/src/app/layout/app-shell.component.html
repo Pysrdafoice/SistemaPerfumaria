@@ -66,11 +66,14 @@
         <span class="topbar-caption">ÁREA DE GESTÃO</span>
         <strong>Painel da loja</strong>
       </div>
-      <div class="user-info">
-        <span class="user-avatar">{{
-          (autenticacao.nomeUsuario() || 'U').charAt(0).toUpperCase()
-        }}</span>
-        <span>{{ autenticacao.nomeUsuario() }}</span>
+      <div class="topbar-acoes">
+        <app-alternar-tema />
+        <div class="user-info">
+          <span class="user-avatar">{{
+            (autenticacao.nomeUsuario() || 'U').charAt(0).toUpperCase()
+          }}</span>
+          <span>{{ autenticacao.nomeUsuario() }}</span>
+        </div>
       </div>
     </header>
 

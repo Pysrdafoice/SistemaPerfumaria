@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #302a2a;
+  color: var(--texto-forte);
 }
 .page-header {
   display: flex;
@@ -24,7 +24,7 @@ h1 {
 }
 .page-header p {
   margin: 7px 0 0;
-  color: #817777;
+  color: var(--texto-secundario);
   font-size: 14px;
 }
 button {
@@ -39,23 +39,23 @@ button:disabled {
   cursor: wait;
 }
 .button-primary {
-  background: #704c48;
+  background: var(--cor-primaria);
   color: white;
 }
 .button-primary:hover {
-  background: #5c3d39;
+  background: var(--cor-primaria-forte);
 }
 .button-secondary {
-  background: #f0e9e6;
-  color: #5f4945;
+  background: var(--fundo-suave);
+  color: var(--texto-medio);
 }
 .filters {
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(200px, 280px);
   gap: 14px;
   padding: 16px;
-  background: white;
-  border: 1px solid #eee6e3;
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
   border-radius: 13px;
   margin-bottom: 20px;
 }
@@ -63,30 +63,30 @@ label {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  color: #5e5553;
+  color: var(--texto-medio);
   font-size: 13px;
   font-weight: 600;
 }
 label span {
-  color: #5e5553;
+  color: var(--texto-medio);
 }
 input,
 select,
 textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid #e5dcda;
+  border: 1px solid var(--borda-forte);
   border-radius: 8px;
-  background: #fff;
+  background: var(--fundo-card);
   padding: 11px 12px;
-  color: #332d2c;
+  color: var(--texto-forte);
   outline: none;
 }
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: #a7837c;
-  box-shadow: 0 0 0 3px #a7837c20;
+  border-color: var(--borda-destaque);
+  box-shadow: 0 0 0 3px var(--anel-foco);
 }
 .notes-grid {
   display: grid;
@@ -98,10 +98,10 @@ textarea:focus {
   flex-direction: column;
   min-height: 180px;
   padding: 17px;
-  border: 1px solid #eee6e3;
+  border: 1px solid var(--borda);
   border-radius: 13px;
-  background: white;
-  box-shadow: 0 3px 12px #49302a08;
+  background: var(--fundo-card);
+  box-shadow: 0 3px 12px var(--sombra-leve);
 }
 .note-topline {
   display: flex;
@@ -110,7 +110,7 @@ textarea:focus {
   gap: 12px;
 }
 .note-date {
-  color: #928683;
+  color: var(--texto-suave);
   font-size: 11px;
 }
 .note-actions {
@@ -137,7 +137,7 @@ textarea:focus {
 }
 .note-content {
   margin: 8px 0 16px;
-  color: #625957;
+  color: var(--texto-medio);
   font-size: 13px;
   line-height: 1.65;
   white-space: pre-wrap;
@@ -153,7 +153,7 @@ textarea:focus {
   font-size: 12px;
 }
 .note-client span {
-  color: #928683;
+  color: var(--texto-suave);
 }
 .note-client strong {
   color: #6f504a;
@@ -161,9 +161,9 @@ textarea:focus {
 .empty-state {
   padding: 48px 20px;
   text-align: center;
-  border: 1px dashed #dfd3cf;
+  border: 1px dashed var(--borda-forte);
   border-radius: 13px;
-  background: #fff;
+  background: var(--fundo-card);
 }
 .empty-icon {
   color: #a98780;
@@ -176,7 +176,7 @@ textarea:focus {
 .empty-state p {
   max-width: 460px;
   margin: 0 auto 18px;
-  color: #817777;
+  color: var(--texto-secundario);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -187,12 +187,12 @@ textarea:focus {
   font-size: 13px;
 }
 .success {
-  color: #28634b;
-  background: #eaf5ef;
+  color: var(--texto-sucesso-forte);
+  background: var(--fundo-sucesso);
 }
 .error {
-  color: #93433e;
-  background: #faecea;
+  color: var(--texto-perigo);
+  background: var(--fundo-perigo);
 }
 .modal-backdrop {
   position: fixed;
@@ -209,8 +209,8 @@ textarea:focus {
   overflow-y: auto;
   padding: 22px;
   border-radius: 15px;
-  background: white;
-  box-shadow: 0 20px 60px #0003;
+  background: var(--fundo-card);
+  box-shadow: 0 20px 60px var(--sombra-forte);
 }
 .modal-header {
   display: flex;

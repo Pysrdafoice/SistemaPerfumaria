@@ -5,11 +5,12 @@ import { finalize } from 'rxjs';
 
 import { ApiErrorResponse } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { AlternarTemaComponent } from '../../layout/alternar-tema/alternar-tema.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AlternarTemaComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
