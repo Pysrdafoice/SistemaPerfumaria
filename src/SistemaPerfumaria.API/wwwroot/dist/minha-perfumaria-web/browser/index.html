@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8"/>
+    <title>Minha Perfumaria</title>
+    <base href="/"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"/>
+    <script>
+      (function () {
+        try {
+          var salvo = localStorage.getItem('tema');
+          var escuro = salvo
+            ? salvo === 'escuro'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (escuro) {
+            document.documentElement.setAttribute('data-tema', 'escuro');
+          }
+        } catch (erro) {}
+      })();
+    </script>
+  <link rel="stylesheet" href="styles-6VVLVKPS.css"></head>
+  <body>
+    <app-root></app-root>
+  <link rel="modulepreload" href="chunk-AESZAFJA.js"><link rel="modulepreload" href="chunk-3PRBP75F.js"><link rel="modulepreload" href="chunk-YY272DVZ.js"><script src="polyfills-5CFQRCPP.js" type="module"></script><script src="main-NA5XSCJV.js" type="module"></script></body>
+</html>

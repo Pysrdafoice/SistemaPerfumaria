@@ -1319,6 +1319,14 @@
               </button>
             </form>
 
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="mp-btn-outline mt-3 w-full rounded-full px-6 py-3 text-sm font-semibold"
+            >
+              Voltar para a página inicial
+            </button>
+
             <p class="mp-text-secondary mt-5 text-center text-xs">
               Ainda não possui acesso?
               <button
@@ -1405,6 +1413,14 @@
                 {{ carregando() ? 'Cadastrando...' : 'Solicitar cadastro' }}
               </button>
             </form>
+
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="mp-btn-outline mt-3 w-full rounded-full px-6 py-3 text-sm font-semibold"
+            >
+              Voltar para a página inicial
+            </button>
 
             <p class="mp-text-secondary mt-5 text-center text-xs">
               Já possui uma conta?

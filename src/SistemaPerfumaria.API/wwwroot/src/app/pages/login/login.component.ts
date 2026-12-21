@@ -28,6 +28,10 @@ export class LoginComponent {
     senha: ['', [Validators.required]],
   });
 
+  voltar(): void {
+    void this.router.navigateByUrl('/');
+  }
+
   enviar(): void {
     this.erro.set('');
 
