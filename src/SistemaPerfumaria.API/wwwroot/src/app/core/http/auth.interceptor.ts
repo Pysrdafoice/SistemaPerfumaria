@@ -33,8 +33,8 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
         autenticacao.obterToken() === token
       ) {
         autenticacao.sair();
-        if (router.url !== '/login') {
-          void router.navigateByUrl('/login');
+        if (router.url !== '/') {
+          void router.navigateByUrl('/');
         }
       }
 

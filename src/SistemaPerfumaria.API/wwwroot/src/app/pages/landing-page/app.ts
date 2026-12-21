@@ -282,7 +282,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   navigateToLogin(): void {
     this.mobileMenuOpen.set(false);
     this.closeModal();
-    void this.router.navigateByUrl('/login');
+    this.openModal('login');
   }
 
   scrollToSection(sectionId: string, event?: Event): void {

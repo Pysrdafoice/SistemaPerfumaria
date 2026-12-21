@@ -65,8 +65,7 @@
   display: grid;
   gap: 5px;
 }
-.navigation a,
-.sidebar-bottom a,
+.navigation-item,
 .logout-button {
   display: flex;
   align-items: center;
@@ -81,16 +80,15 @@
   font-size: 13px;
   text-align: left;
   text-decoration: none;
+}
+.logout-button {
   cursor: pointer;
 }
-.navigation a:hover,
-.sidebar-bottom a:hover,
 .logout-button:hover {
   background: #faf5f5;
   color: #744653;
 }
-.navigation a.active,
-.sidebar-bottom a.active {
+.navigation-item.active {
   background: #f5edef;
   color: #744653;
   font-weight: 600;
@@ -168,7 +166,7 @@
     overflow-x: auto;
     padding-bottom: 4px;
   }
-  .navigation a {
+  .navigation-item {
     flex: 0 0 auto;
     min-height: 38px;
     padding: 0 10px;
@@ -187,7 +185,7 @@
   }
 }
 @media (max-width: 480px) {
-  .navigation a {
+  .navigation-item {
     font-size: 0;
     gap: 0;
   }

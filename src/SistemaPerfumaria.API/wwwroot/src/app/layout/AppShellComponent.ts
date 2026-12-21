@@ -1,8 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import {
   Router,
-  RouterLink,
-  RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
@@ -10,7 +8,7 @@ import { AuthService } from '../core/auth/auth.service';
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })
@@ -20,16 +18,10 @@ export class AppShellComponent implements OnInit {
 
   ngOnInit(): void {
     const rota = this.router.url;
-    if (rota && rota !== '/painel') {
-      this.autenticacao.permitirNavegacao(rota);
-    } else {
+    if (!rota.startsWith('/painel/dashboard')) {
       this.autenticacao.permitirNavegacao('/painel/dashboard');
       void this.router.navigateByUrl('/painel/dashboard');
     }
-  }
-
-  permitirNavegacao(rota: string): void {
-    this.autenticacao.permitirNavegacao(rota);
   }
 
   sair(): void {
