@@ -40,7 +40,7 @@ export class LoginComponent {
       .entrar(this.form.getRawValue())
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
-        next: () => void this.router.navigateByUrl('/'),
+        next: () => void this.router.navigateByUrl('/painel'),
         error: (resposta: { error?: ApiErrorResponse }) => {
           this.erro.set(
             resposta.error?.message ??

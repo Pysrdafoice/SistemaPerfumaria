@@ -18,8 +18,14 @@
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [],
-            "styles": ["src/styles.scss"]
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "src/app/pages/landing-page/assets",
+                "output": "assets"
+              }
+            ],
+            "styles": ["src/styles.generated.css"]
           },
           "configurations": {
             "production": { "budgets": [{"type":"initial","maximumWarning":"500kB","maximumError":"1MB"}], "outputHashing":"all" },

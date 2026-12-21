@@ -11,40 +11,50 @@
     <p class="menu-label">MENU PRINCIPAL</p>
     <nav class="navigation" aria-label="Navegação principal">
       <a
-        routerLink="/painel"
+        routerLink="/painel/dashboard"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
+        (click)="permitirNavegacao('/painel/dashboard')"
       >
         <span class="nav-icon">⌂</span> Visão geral
       </a>
-      <a routerLink="/clientes" routerLinkActive="active"
+      <a routerLink="/painel/clientes" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/clientes')"
         ><span class="nav-icon">♙</span> Clientes</a
       >
-      <a routerLink="/produtos" routerLinkActive="active"
+      <a routerLink="/painel/produtos" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/produtos')"
         ><span class="nav-icon">◇</span> Produtos</a
       >
-      <a routerLink="/catalogos" routerLinkActive="active"
+      <a routerLink="/painel/catalogos" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/catalogos')"
         ><span class="nav-icon">▦</span> Marcas e categorias</a
       >
-      <a routerLink="/estoque" routerLinkActive="active"
+      <a routerLink="/painel/estoque" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/estoque')"
         ><span class="nav-icon">▤</span> Estoque</a
       >
-      <a routerLink="/vendas" routerLinkActive="active"
+      <a routerLink="/painel/vendas" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/vendas')"
         ><span class="nav-icon">▣</span> Vendas</a
       >
-      <a routerLink="/recebimentos" routerLinkActive="active"
+      <a routerLink="/painel/recebimentos" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/recebimentos')"
         ><span class="nav-icon">◷</span> Contas a receber</a
       >
-      <a routerLink="/despesas" routerLinkActive="active"
+      <a routerLink="/painel/despesas" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/despesas')"
         ><span class="nav-icon">↗</span> Despesas</a
       >
-      <a routerLink="/notas" routerLinkActive="active"
+      <a routerLink="/painel/notas" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/notas')"
         ><span class="nav-icon">▧</span> Notas</a
       >
     </nav>
 
     <div class="sidebar-bottom">
-      <a routerLink="/configuracoes" routerLinkActive="active"
+      <a routerLink="/painel/configuracoes" routerLinkActive="active"
+        (click)="permitirNavegacao('/painel/configuracoes')"
         ><span class="nav-icon">⚙</span> Configurações</a
       >
       <button type="button" class="logout-button" (click)="sair()">

@@ -1,9 +1,20 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, visitanteGuard } from './core/auth/auth.guard';
+import {
+  authGuard,
+  landingGuard,
+  visitanteGuard,
+} from './core/auth/auth.guard';
 import { AppShellComponent } from './layout/AppShellComponent';
 
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [landingGuard],
+    loadComponent: () =>
+      import('./pages/landing-page/app').then((module) => module.App),
+  },
   {
     path: 'login',
     canActivate: [visitanteGuard],
@@ -13,13 +24,13 @@ export const routes: Routes = [
       ),
   },
   {
-    path: '',
+    path: 'painel',
     component: AppShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
-        path: 'painel',
+        path: 'dashboard',
         loadComponent: () =>
           import('./pages/dashboard/dashboard.component').then(
             (module) => module.DashboardComponent,

@@ -1,0 +1,1455 @@
+<div [class]="isDarkMode() ? 'mp-theme dark' : 'mp-theme'">
+  <!-- ABERTURA CINEMATOGRÁFICA: PORTAS DOURADAS + LUZ + MANEQUIM COM ESPIRAIS LUMINOSAS -->
+  @if (introPhase() !== 'done') {
+    <div
+      [class]="
+        introPhase() === 'opening'
+          ? 'mp-intro-overlay is-opening flex items-center justify-center'
+          : introPhase() === 'spray'
+            ? 'mp-intro-overlay is-spray flex items-center justify-center'
+            : introPhase() === 'reveal'
+              ? 'mp-intro-overlay is-revealing flex items-center justify-center'
+              : 'mp-intro-overlay flex items-center justify-center'
+      "
+      role="dialog"
+      aria-modal="true"
+      aria-label="Abertura da Minha Perfumaria"
+    >
+      <!-- Feixe de luz dourada que surge ao abrir as portas -->
+      <div class="mp-intro-light-burst" aria-hidden="true"></div>
+
+      <!-- Palco da manequim com borrifo e espirais luminosas -->
+      <div class="mp-intro-mannequin-wrap flex flex-col items-center justify-center px-6 text-center">
+        <ng-container
+          [ngTemplateOutlet]="mannequinTpl"
+          [ngTemplateOutletContext]="{
+            id: 'intro',
+            inverted: true,
+            sizeClass: 'h-[310px] w-[220px] sm:h-[380px] sm:w-[270px]',
+            mist: introPhase() === 'spray' || introPhase() === 'reveal',
+            spirals: introPhase() === 'spray' || introPhase() === 'reveal'
+          }"
+        />
+        <div class="mp-intro-brand mt-3">
+          <p class="font-serif-brand text-3xl font-bold tracking-tight text-[#F8F3EF] sm:text-5xl">
+            Minha Perfumaria
+          </p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E6CB97]">
+            Organize &bull; Venda &bull; Cresça
+          </p>
+        </div>
+      </div>
+
+      <!-- Linha luminosa central antes da abertura -->
+      <div class="mp-intro-seam-glow" aria-hidden="true"></div>
+
+      <!-- Portas duplas douradas com perspectiva 3D -->
+      <div class="mp-door-perspective" aria-hidden="true">
+        <div class="mp-door-panel mp-door-left">
+          <div class="mp-door-molding"></div>
+          <div class="mp-door-medallion"></div>
+          <div class="mp-door-handle"></div>
+        </div>
+        <div class="mp-door-panel mp-door-right">
+          <div class="mp-door-molding"></div>
+          <div class="mp-door-medallion"></div>
+          <div class="mp-door-handle"></div>
+        </div>
+      </div>
+
+      <!-- Botão acessível para pular abertura -->
+      <button
+        type="button"
+        (click)="skipIntro()"
+        class="mp-focusable fixed right-5 top-5 z-10 rounded-full border border-[#EADBD3]/50 bg-[#23161b]/70 px-4 py-2 text-xs font-semibold text-[#F8F3EF] backdrop-blur-sm transition hover:border-[#E6CB97] hover:text-[#E6CB97]"
+      >
+        Pular abertura
+      </button>
+    </div>
+  }
+
+  <!-- Manequim: imagem da marca e névoa independente, sem filtros sobre o texto. -->
+  <ng-template #mannequinTpl let-id="id" let-inverted="inverted"
+    let-sizeClass="sizeClass" let-mist="mist" let-spirals="spirals">
+    <span [attr.class]="sizeClass + ' mp-mannequin-art relative inline-flex shrink-0 items-center justify-center'">
+      <img src="assets/manequim.png" alt="Manequim aplicando perfume"
+        class="h-full w-full object-contain" />
+      @if (mist) {
+        <svg class="mp-art-mist" viewBox="0 0 134 348" preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true" fill="none">
+          <g class="mp-art-spray">
+            <path d="M 22 70 C 35 60 47 48 57 43 C 51 57 45 68 29 75 Z" fill="#E6CB97" opacity=".22" />
+            <circle cx="31" cy="67" r="1.3" fill="#E6CB97" />
+            <circle cx="39" cy="61" r="1.1" fill="#F8D6E5" />
+            <circle cx="46" cy="56" r="1.4" fill="#E6CB97" />
+          </g>
+          @if (spirals) {
+            <g class="mp-art-aroma" stroke-linecap="round">
+              <path d="M 27 70 C 42 50 28 34 39 20 C 52 4 77 13 81 30 C 85 49 66 57 57 48" stroke="#E6CB97" stroke-width="1.5" />
+              <path d="M 28 72 C 48 59 42 43 54 33 C 70 20 95 28 99 46 C 102 59 93 69 83 70" stroke="#DCA6C4" stroke-width="1.2" />
+            </g>
+          }
+        </svg>
+      }
+    </span>
+  </ng-template>
+
+  <!-- Monograma MP para Login/Cadastro e sidebar da prévia -->
+  <ng-template #monogramTpl let-light="light" let-sizeClass="sizeClass">
+    <svg
+      [attr.class]="sizeClass + ' block shrink-0'"
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="2"
+        width="60"
+        height="60"
+        rx="16"
+        [attr.fill]="light ? 'rgba(248, 243, 239, 0.14)' : '#44343A'"
+        stroke="#B99A69"
+        stroke-width="2"
+      />
+      <text
+        x="32"
+        y="41"
+        text-anchor="middle"
+        font-family="'Cormorant Garamond', Georgia, serif"
+        font-size="26"
+        font-weight="700"
+        letter-spacing="1"
+        fill="#F8F3EF"
+      >
+        MP
+      </text>
+    </svg>
+  </ng-template>
+
+  <!-- CABEÇALHO -->
+  <header class="mp-header sticky top-0 z-40">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <a
+        href="#inicio"
+        (click)="scrollToSection('inicio', $event)"
+        class="mp-focusable flex items-center gap-2.5 rounded-xl pr-2"
+        aria-label="Ir para o início da Minha Perfumaria"
+      >
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#B99A69]/45 bg-[#44343A]">
+          <ng-container
+            [ngTemplateOutlet]="mannequinTpl"
+            [ngTemplateOutletContext]="{
+              id: 'header',
+              inverted: true,
+              sizeClass: 'h-9 w-7',
+              mist: false,
+              spirals: false
+            }"
+          />
+        </div>
+        <div class="leading-tight">
+          <span class="font-serif-brand block text-xl font-bold tracking-tight sm:text-2xl">
+            Minha Perfumaria
+          </span>
+          <span class="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B99A69]">
+            Gestão &amp; Beleza
+          </span>
+        </div>
+      </a>
+
+      <!-- Navegação Desktop -->
+      <nav class="hidden items-center gap-6 lg:flex" aria-label="Navegação principal">
+        @for (item of navItems; track item.id) {
+          <a
+            [href]="'#' + item.id"
+            (click)="scrollToSection(item.id, $event)"
+            class="mp-focusable mp-text-secondary rounded-lg px-2 py-1 text-sm font-medium transition hover:text-[#8D5365]"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+
+      <!-- Ações do Cabeçalho -->
+      <div class="hidden items-center gap-2.5 lg:flex">
+        <button
+          type="button"
+          (click)="toggleTheme()"
+          class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
+          [attr.aria-label]="isDarkMode() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+          [title]="isDarkMode() ? 'Tema claro' : 'Tema escuro'"
+        >
+          @if (isDarkMode()) {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          } @else {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="navigateToLogin()"
+          class="mp-btn-outline rounded-full px-5 py-2 text-sm font-semibold"
+        >
+          Entrar
+        </button>
+
+        <button
+          type="button"
+          (click)="openModal('register')"
+          class="mp-btn-primary rounded-full px-5 py-2 text-sm font-semibold"
+        >
+          Criar conta
+        </button>
+      </div>
+
+      <!-- Botões Mobile -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          (click)="toggleTheme()"
+          class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
+          [attr.aria-label]="isDarkMode() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+        >
+          @if (isDarkMode()) {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2" />
+            </svg>
+          } @else {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-label="Abrir menu de navegação"
+        >
+          @if (mobileMenuOpen()) {
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          } @else {
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    @if (mobileMenuOpen()) {
+      <nav
+        class="border-t border-[var(--border-color)] bg-[var(--bg-surface)] px-4 pb-5 pt-3 lg:hidden"
+        aria-label="Navegação móvel"
+      >
+        <div class="flex flex-col gap-1">
+          @for (item of navItems; track item.id) {
+            <a
+              [href]="'#' + item.id"
+              (click)="scrollToSection(item.id, $event)"
+              class="mp-focusable rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-[#8D5365]/10"
+            >
+              {{ item.label }}
+            </a>
+          }
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            (click)="navigateToLogin()"
+            class="mp-btn-outline rounded-full px-4 py-2.5 text-sm font-semibold"
+          >
+            Entrar
+          </button>
+          <button
+            type="button"
+            (click)="openModal('register')"
+            class="mp-btn-primary rounded-full px-4 py-2.5 text-sm font-semibold"
+          >
+            Criar conta
+          </button>
+        </div>
+      </nav>
+    }
+  </header>
+
+  <main>
+    <!-- 1. SEÇÃO PRINCIPAL (HERO) -->
+    <section id="inicio" class="relative overflow-hidden py-14 sm:py-20 lg:py-24">
+      <div
+        class="mp-hero-glow pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full blur-3xl"
+        aria-hidden="true"
+      ></div>
+
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <!-- Copy comercial -->
+          <div
+            [class]="
+              introPhase() === 'reveal' || introPhase() === 'done'
+                ? 'mp-hero-enter lg:col-span-6'
+                : 'opacity-0 lg:col-span-6'
+            "
+          >
+            <span class="mp-badge inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold">
+              <span class="h-2 w-2 rounded-full bg-[#B99A69]" aria-hidden="true"></span>
+              Plataforma para revendedores de perfumes e cosméticos
+            </span>
+
+            <h1 class="font-serif-brand mt-5 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              Mais organização e controle para o seu negócio de perfumaria
+            </h1>
+
+            <p class="mp-text-secondary mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
+              A <strong>Minha Perfumaria</strong> reúne produtos, estoque, vendas, despesas,
+              clientes e acompanhamento de parcelas e vendas fiadas em um só lugar — com
+              praticidade para a sua rotina.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#como-funciona"
+                (click)="scrollToSection('como-funciona', $event)"
+                class="mp-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold"
+              >
+                Conhecer o sistema
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                (click)="navigateToLogin()"
+                class="mp-btn-outline inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-semibold"
+              >
+                Entrar
+              </button>
+            </div>
+
+            <div class="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-[var(--border-color)] pt-6">
+              <div>
+                <p class="font-serif-brand text-xl font-bold">Estoque</p>
+                <p class="mp-text-secondary text-xs">Sempre atualizado</p>
+              </div>
+              <div>
+                <p class="font-serif-brand text-xl font-bold">Vendas</p>
+                <p class="mp-text-secondary text-xs">À vista ou fiado</p>
+              </div>
+              <div>
+                <p class="font-serif-brand text-xl font-bold">Financeiro</p>
+                <p class="mp-text-secondary text-xs">Parcelas e caixa</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Destaque Visual: Manequim em Alto Contraste + Prévia Rápida -->
+          <div class="relative flex justify-center lg:col-span-6">
+            <div class="relative w-full max-w-[400px]">
+              <div class="mp-hero-arch rounded-t-full rounded-b-[2.5rem] px-6 pb-7 pt-9 text-center">
+                <p
+                  [class]="
+                    isDarkMode()
+                      ? 'text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8D5365]'
+                      : 'text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E6CB97]'
+                  "
+                >
+                  Minha Perfumaria
+                </p>
+
+                <div class="mt-2 flex items-center justify-center">
+                  <ng-container
+                    [ngTemplateOutlet]="mannequinTpl"
+                    [ngTemplateOutletContext]="{
+                      id: 'hero',
+                      inverted: !isDarkMode(),
+                      sizeClass: 'h-[320px] w-[228px] sm:h-[360px] sm:w-[256px]',
+                      mist: true,
+                      spirals: true
+                    }"
+                  />
+                </div>
+
+                <p
+                  [class]="
+                    isDarkMode()
+                      ? 'font-serif-brand mt-1 text-lg font-bold text-[#44343A]'
+                      : 'font-serif-brand mt-1 text-lg font-bold text-[#F8F3EF]'
+                  "
+                >
+                  Elegância no atendimento. Controle na gestão.
+                </p>
+
+                <button
+                  type="button"
+                  (click)="replayIntro()"
+                  [class]="
+                    isDarkMode()
+                      ? 'mp-focusable mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#8D5365]/40 bg-white/70 px-3.5 py-1 text-[11px] font-semibold text-[#44343A] transition hover:border-[#8D5365]'
+                      : 'mp-focusable mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#EADBD3]/40 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-[#F8F3EF] transition hover:border-[#E6CB97] hover:text-[#E6CB97]'
+                  "
+                >
+                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                  Rever abertura
+                </button>
+              </div>
+
+              <!-- Mini card flutuante ilustrativo do painel -->
+              <div class="mp-card -mt-5 ml-auto mr-3 max-w-[230px] rounded-2xl p-3.5 sm:-mr-6">
+                <div class="flex items-center gap-2.5">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#44343A]">
+                    <ng-container
+                      [ngTemplateOutlet]="mannequinTpl"
+                      [ngTemplateOutletContext]="{
+                        id: 'badge',
+                        inverted: true,
+                        sizeClass: 'h-7 w-5',
+                        mist: false,
+                        spirals: false
+                      }"
+                    />
+                  </div>
+                  <div class="min-w-0">
+                    <p class="truncate text-xs font-bold">Painel Integrado</p>
+                    <p class="mp-text-secondary text-[11px]">Estoque, caixa e parcelas</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MODA & MARCAS: ARARA ANIMADA + CARROSSEL APENAS DE LOGOTIPOS -->
+    <section id="marcas" class="mp-surface-subtle py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mp-reveal mx-auto max-w-3xl text-center" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+            Moda &amp; Marcas
+          </p>
+          <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
+            Perfumaria e vestuário em harmonia na sua vitrine
+          </h2>
+          <p class="mp-text-secondary mt-3 text-base">
+            Organize peças de moda, acessórios e linhas de perfumaria com a identidade Rosé
+            Sofisticado.
+          </p>
+        </div>
+
+        <div class="mt-12 grid items-center gap-8 lg:grid-cols-12">
+          <!-- Coleção de moda: fotografia de referência fornecida. -->
+          <div class="mp-reveal lg:col-span-6" data-reveal>
+            <figure class="mp-hanger-stage overflow-hidden rounded-3xl">
+              <img src="assets/colecao-moda.webp" alt="Coleção de roupas em tons de rosa, lilás e branco em uma arara"
+                class="block aspect-[4/3] w-full object-cover" loading="lazy" />
+              <figcaption class="px-5 py-4 text-center text-sm mp-text-secondary">
+                Moda, beleza e acessórios em um só catálogo.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Carrossel minimalista apenas com os logotipos das marcas -->
+          <div class="mp-reveal mp-reveal-delay-1 lg:col-span-6" data-reveal>
+            <div
+              class="mp-card rounded-3xl p-6 sm:p-8"
+              (mouseenter)="onCarouselMouseEnter()"
+              (mouseleave)="onCarouselMouseLeave()"
+              (touchstart)="onCarouselTouchStart($event)"
+              (touchend)="onCarouselTouchEnd($event)"
+            >
+              <div class="mb-5 flex items-center justify-between gap-3">
+                <span class="mp-badge inline-flex rounded-full px-3.5 py-1 text-[11px] font-semibold">
+                  Marcas em catálogo
+                </span>
+                <button
+                  type="button"
+                  (click)="toggleCarouselAutoplay()"
+                  class="mp-btn-outline rounded-full px-3.5 py-1 text-[11px] font-semibold"
+                >
+                  {{ carouselPaused() ? 'Retomar rotação' : 'Pausar rotação' }}
+                </button>
+              </div>
+
+              <div class="overflow-hidden rounded-2xl" aria-roledescription="carrossel" aria-label="Logotipos das marcas comercializadas">
+                <div
+                  class="mp-carousel-track"
+                  [style.transform]="'translateX(-' + activeBrandIndex() * 100 + '%)'"
+                >
+                  @for (brand of brands; track brand.id) {
+                    <div class="w-full shrink-0 px-0.5">
+                      <div class="mp-logo-plaque flex h-56 items-center justify-center rounded-2xl px-6 sm:h-64">
+                        @switch (brand.id) {
+                          @case ('avon') {
+                            <svg
+                              class="h-16 w-auto max-w-[230px]"
+                              viewBox="0 0 240 64"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              role="img"
+                              aria-label="Avon"
+                            >
+                              <text
+                                x="120"
+                                y="45"
+                                text-anchor="middle"
+                                font-family="'Plus Jakarta Sans', 'Inter', sans-serif"
+                                font-size="42"
+                                font-weight="600"
+                                letter-spacing="10"
+                                fill="currentColor"
+                              >
+                                AVON
+                              </text>
+                            </svg>
+                          }
+                          @case ('boticario') {
+                            <svg
+                              class="h-20 w-auto max-w-[250px]"
+                              viewBox="0 0 260 80"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              role="img"
+                              aria-label="O Boticário"
+                            >
+                              <path
+                                d="M122 18 C128 8 140 8 145 18 C139 24 128 24 122 18 Z"
+                                fill="#B99A69"
+                              />
+                              <text
+                                x="130"
+                                y="55"
+                                text-anchor="middle"
+                                font-family="'Cormorant Garamond', Georgia, serif"
+                                font-size="38"
+                                font-weight="700"
+                                letter-spacing="1.5"
+                                fill="currentColor"
+                              >
+                                oBoticário
+                              </text>
+                            </svg>
+                          }
+                          @case ('jequiti') {
+                            <svg
+                              class="h-20 w-auto max-w-[240px]"
+                              viewBox="0 0 240 80"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              role="img"
+                              aria-label="Jequiti"
+                            >
+                              <path
+                                d="M168 18 L170 23 L175 25 L170 27 L168 32 L166 27 L161 25 L166 23 Z"
+                                fill="#B99A69"
+                              />
+                              <text
+                                x="120"
+                                y="54"
+                                text-anchor="middle"
+                                font-family="'Cormorant Garamond', Georgia, serif"
+                                font-size="44"
+                                font-style="italic"
+                                font-weight="700"
+                                letter-spacing="2"
+                                fill="currentColor"
+                              >
+                                Jequiti
+                              </text>
+                            </svg>
+                          }
+                          @case ('abelha-rainha') {
+                            <svg
+                              class="h-24 w-auto max-w-[260px]"
+                              viewBox="0 0 260 96"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              role="img"
+                              aria-label="Abelha Rainha"
+                            >
+                              <polygon
+                                points="130,10 144,18 144,34 130,42 116,34 116,18"
+                                stroke="#B99A69"
+                                stroke-width="2.2"
+                                fill="none"
+                              />
+                              <circle cx="130" cy="26" r="4.5" fill="#B99A69" />
+                              <text
+                                x="130"
+                                y="72"
+                                text-anchor="middle"
+                                font-family="'Cormorant Garamond', Georgia, serif"
+                                font-size="30"
+                                font-weight="700"
+                                letter-spacing="2.5"
+                                fill="currentColor"
+                              >
+                                Abelha Rainha
+                              </text>
+                            </svg>
+                          }
+                          @case ('zero') {
+                            <svg
+                              class="h-20 w-auto max-w-[220px]"
+                              viewBox="0 0 220 80"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              role="img"
+                              aria-label="Zero"
+                            >
+                              <text
+                                x="110"
+                                y="48"
+                                text-anchor="middle"
+                                font-family="'Plus Jakarta Sans', 'Inter', sans-serif"
+                                font-size="44"
+                                font-weight="800"
+                                letter-spacing="9"
+                                fill="currentColor"
+                              >
+                                ZERO
+                              </text>
+                              <line x1="62" y1="60" x2="158" y2="60" stroke="#B99A69" stroke-width="2.5" />
+                            </svg>
+                          }
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Controles do carrossel -->
+              <div class="mt-5 flex items-center justify-between gap-4">
+                <button
+                  type="button"
+                  (click)="prevBrand()"
+                  class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
+                  aria-label="Marca anterior"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                </button>
+
+                <div class="flex items-center gap-2" role="tablist" aria-label="Selecionar marca">
+                  @for (brand of brands; track brand.id; let i = $index) {
+                    <button
+                      type="button"
+                      role="tab"
+                      [attr.aria-selected]="activeBrandIndex() === i"
+                      [attr.aria-label]="brand.name"
+                      (click)="selectBrand(i)"
+                      [class]="
+                        activeBrandIndex() === i
+                          ? 'mp-focusable h-2.5 w-7 rounded-full bg-[#B99A69] transition-all'
+                          : 'mp-focusable h-2.5 w-2.5 rounded-full bg-[#C99A9C]/50 transition-all hover:bg-[#8D5365]'
+                      "
+                    ></button>
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  (click)="nextBrand()"
+                  class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
+                  aria-label="Próxima marca"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18l6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. QUEM SOMOS -->
+    <section id="quem-somos" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mp-reveal mx-auto max-w-3xl text-center" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+            Quem Somos
+          </p>
+          <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
+            Uma solução criada para facilitar a gestão da sua revenda
+          </h2>
+          <p class="mp-text-secondary mt-4 text-base leading-relaxed">
+            A <strong>Minha Perfumaria</strong> é voltada para revendedores de perfumes e
+            cosméticos que desejam sair das anotações soltas e ter uma rotina mais organizada —
+            com controle de produtos, estoque, vendas, clientes e financeiro em um único lugar.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          @for (pillar of pillars; track pillar.title; let idx = $index) {
+            <article
+              [class]="
+                idx === 1
+                  ? 'mp-card mp-card-hover mp-reveal mp-reveal-delay-1 rounded-3xl p-7'
+                  : idx === 2
+                    ? 'mp-card mp-card-hover mp-reveal mp-reveal-delay-2 rounded-3xl p-7'
+                    : 'mp-card mp-card-hover mp-reveal rounded-3xl p-7'
+              "
+              data-reveal
+            >
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#B99A69]/45 bg-[#8D5365]/12 text-[#8D5365]">
+                @switch (pillar.icon) {
+                  @case ('sparkles') {
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+                    </svg>
+                  }
+                  @case ('layers') {
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                      <polyline points="2 17 12 22 22 17" />
+                      <polyline points="2 12 12 17 22 12" />
+                    </svg>
+                  }
+                  @case ('shield') {
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  }
+                }
+              </div>
+              <h3 class="font-serif-brand mt-5 text-2xl font-bold">{{ pillar.title }}</h3>
+              <p class="mp-text-secondary mt-2.5 text-sm leading-relaxed">
+                {{ pillar.description }}
+              </p>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RECURSOS E BENEFÍCIOS -->
+    <section id="recursos" class="mp-surface-subtle py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mp-reveal mx-auto max-w-3xl text-center" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+            Recursos
+          </p>
+          <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
+            Praticidade e controle em cada etapa da venda
+          </h2>
+          <p class="mp-text-secondary mt-3 text-base">
+            Ferramentas focadas no que realmente importa para administrar sua revenda de
+            perfumes e cosméticos.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          @for (feature of features; track feature.title; let idx = $index) {
+            <article
+              [class]="
+                idx % 3 === 1
+                  ? 'mp-card mp-card-hover mp-reveal mp-reveal-delay-1 flex flex-col justify-between rounded-3xl p-6'
+                  : idx % 3 === 2
+                    ? 'mp-card mp-card-hover mp-reveal mp-reveal-delay-2 flex flex-col justify-between rounded-3xl p-6'
+                    : 'mp-card mp-card-hover mp-reveal flex flex-col justify-between rounded-3xl p-6'
+              "
+              data-reveal
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#B99A69]/40 bg-[#44343A] text-[#F8F3EF]">
+                    @switch (feature.icon) {
+                      @case ('box') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                          <line x1="12" y1="22.08" x2="12" y2="12" />
+                        </svg>
+                      }
+                      @case ('tag') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                          <line x1="7" y1="7" x2="7.01" y2="7" />
+                        </svg>
+                      }
+                      @case ('wallet') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" />
+                          <path d="M16 12h.01" />
+                          <path d="M4 7V5a2 2 0 0 1 2-2h12" />
+                        </svg>
+                      }
+                      @case ('users') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                      }
+                      @case ('bag') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                          <line x1="3" y1="6" x2="21" y2="6" />
+                          <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                      }
+                      @case ('calendar') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                          <line x1="16" y1="2" x2="16" y2="6" />
+                          <line x1="8" y1="2" x2="8" y2="6" />
+                          <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                      }
+                      @case ('receipt') {
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                          <path d="M8 7h8M8 11h8M8 15h5" />
+                        </svg>
+                      }
+                    }
+                  </div>
+                  <span class="mp-badge rounded-full px-3 py-1 text-[11px] font-semibold">
+                    {{ feature.highlight }}
+                  </span>
+                </div>
+
+                <h3 class="font-serif-brand mt-5 text-2xl font-bold">{{ feature.title }}</h3>
+                <p class="mp-text-secondary mt-2 text-sm leading-relaxed">
+                  {{ feature.description }}
+                </p>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.2. COMO FUNCIONA -->
+    <section id="como-funciona" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mp-reveal mx-auto max-w-3xl text-center" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+            Como Funciona
+          </p>
+          <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
+            Conheça o fluxo principal do sistema
+          </h2>
+          <p class="mp-text-secondary mt-3 text-base">
+            Selecione uma etapa abaixo para visualizar uma prévia ilustrativa da organização na
+            plataforma.
+          </p>
+        </div>
+
+        <!-- Botões das etapas -->
+        <div class="mt-9 flex flex-wrap justify-center gap-3" role="tablist" aria-label="Etapas do sistema">
+          @for (step of steps; track step.id) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeStep() === step.id"
+              (click)="selectStep(step.id)"
+              [class]="
+                activeStep() === step.id
+                  ? 'mp-btn-primary rounded-full px-6 py-2.5 text-sm font-semibold'
+                  : 'mp-btn-outline rounded-full px-6 py-2.5 text-sm font-semibold'
+              "
+            >
+              {{ step.id }}. {{ step.label }}
+            </button>
+          }
+        </div>
+
+        <!-- Prévia interativa do painel -->
+        <div class="mp-card mp-reveal mt-10 grid items-center gap-8 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-12" data-reveal>
+          <div class="lg:col-span-5">
+            <span class="mp-badge inline-flex rounded-full px-3.5 py-1 text-[11px] font-semibold">
+              Etapa {{ activeStepData().id }} de 3
+            </span>
+            <h3 class="font-serif-brand mt-4 text-3xl font-bold">
+              {{ activeStepData().title }}
+            </h3>
+            <p class="mp-text-secondary mt-3 text-sm leading-relaxed sm:text-base">
+              {{ activeStepData().description }}
+            </p>
+
+            <ul class="mt-5 space-y-2.5">
+              @for (bullet of activeStepData().bullets; track bullet) {
+                <li class="flex items-start gap-2.5 text-sm">
+                  <svg
+                    class="mt-0.5 h-4 w-4 shrink-0 text-[#B99A69]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>{{ bullet }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-page)] shadow-inner">
+              <div class="grid min-h-[290px] sm:grid-cols-12">
+                <!-- Sidebar MP -->
+                <aside class="flex flex-row items-center justify-between gap-2 bg-[#44343A] p-4 text-[#F8F3EF] sm:col-span-4 sm:flex-col sm:items-stretch sm:justify-start">
+                  <div class="flex items-center gap-2.5">
+                    <ng-container
+                      [ngTemplateOutlet]="monogramTpl"
+                      [ngTemplateOutletContext]="{ light: true, sizeClass: 'h-9 w-9' }"
+                    />
+                    <div class="hidden leading-tight sm:block">
+                      <p class="font-serif-brand text-sm font-bold">Minha Perfumaria</p>
+                      <p class="text-[10px] text-[#EADBD3]">Prévia ilustrativa</p>
+                    </div>
+                  </div>
+
+                  <div class="flex gap-1.5 sm:mt-6 sm:flex-col">
+                    @for (step of steps; track step.id) {
+                      <button
+                        type="button"
+                        (click)="selectStep(step.id)"
+                        [class]="
+                          activeStep() === step.id
+                            ? 'mp-focusable rounded-xl bg-white/15 px-3 py-2 text-left text-xs font-semibold text-[#F8F3EF]'
+                            : 'mp-focusable rounded-xl px-3 py-2 text-left text-xs font-medium text-[#EADBD3]/75 transition hover:bg-white/10 hover:text-[#F8F3EF]'
+                        "
+                      >
+                        {{ step.label }}
+                      </button>
+                    }
+                  </div>
+                </aside>
+
+                <!-- Conteúdo da prévia -->
+                <div class="p-5 sm:col-span-8">
+                  <div class="border-b border-[var(--border-color)] pb-3">
+                    <p class="font-serif-brand text-xl font-bold">{{ activeStepData().screenTitle }}</p>
+                    <p class="mp-text-secondary text-xs">{{ activeStepData().screenSubtitle }}</p>
+                  </div>
+
+                  <div class="mt-4 grid grid-cols-3 gap-2.5">
+                    @for (metric of activeStepData().metrics; track metric.label) {
+                      <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-2.5">
+                        <p class="mp-text-secondary text-[10px]">{{ metric.label }}</p>
+                        <p class="font-serif-brand mt-0.5 text-sm font-bold sm:text-base">{{ metric.value }}</p>
+                        <p class="mp-text-secondary truncate text-[10px]">{{ metric.detail }}</p>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="mt-4 space-y-2">
+                    @for (row of activeStepData().rows; track row.title) {
+                      <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-2.5">
+                        <div class="min-w-0">
+                          <p class="truncate text-xs font-semibold">{{ row.title }}</p>
+                          <p class="mp-text-secondary truncate text-[10px]">{{ row.meta }}</p>
+                        </div>
+                        <span
+                          [class]="
+                            row.tone === 'gold'
+                              ? 'shrink-0 rounded-full border border-[#B99A69]/50 bg-[#B99A69]/15 px-2.5 py-0.5 text-[10px] font-semibold'
+                              : row.tone === 'rose'
+                                ? 'shrink-0 rounded-full border border-[#8D5365]/40 bg-[#8D5365]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#8D5365]'
+                                : 'shrink-0 rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-[10px] font-semibold'
+                          "
+                        >
+                          {{ row.status }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.5. PLANOS E PREÇOS -->
+    <section id="planos" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mp-reveal mx-auto max-w-3xl text-center" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+            Planos &amp; Pacotes
+          </p>
+          <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
+            Escolha o plano ideal para o momento do seu negócio
+          </h2>
+          <p class="mp-text-secondary mt-3 text-base">
+            Evolua no seu ritmo: da gestão essencial até a automação com agente de IA e
+            vitrine personalizada para suas redes sociais.
+          </p>
+        </div>
+
+        <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
+          @for (plan of plans; track plan.id; let idx = $index) {
+            <article
+              [class]="
+                plan.id === 'mp-vip'
+                  ? 'mp-plan-card mp-plan-card-vip mp-reveal mp-reveal-delay-1 flex h-full flex-col justify-between rounded-3xl p-7 sm:p-8'
+                  : plan.id === 'master-mp'
+                    ? 'mp-plan-card mp-plan-card-master mp-reveal mp-reveal-delay-2 flex h-full flex-col justify-between rounded-3xl p-7 sm:p-8'
+                    : 'mp-plan-card mp-reveal flex h-full flex-col justify-between rounded-3xl p-7 sm:p-8'
+              "
+              data-reveal
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <h3 class="font-serif-brand text-3xl font-bold">{{ plan.name }}</h3>
+                  <span
+                    [class]="
+                      plan.id === 'mp-vip'
+                        ? 'shrink-0 rounded-full border border-[#D4B47E] bg-[#8D5365]/15 px-3 py-1 text-[11px] font-semibold text-[#8D5365]'
+                        : plan.id === 'master-mp'
+                          ? 'shrink-0 rounded-full border border-[#3B66C7]/55 bg-[#DBE8FF]/70 px-3 py-1 text-[11px] font-semibold text-[#1E3A8A]'
+                          : 'mp-badge shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold'
+                    "
+                  >
+                    {{ plan.badge }}
+                  </span>
+                </div>
+
+                <p class="mp-text-secondary mt-2.5 text-sm leading-relaxed">
+                  {{ plan.subtitle }}
+                </p>
+
+                <div class="mt-6 border-y border-[var(--border-color)] py-5">
+                  <p class="font-serif-brand text-3xl font-bold">{{ plan.priceLabel }}</p>
+                  <p class="mp-text-secondary mt-1 text-xs">{{ plan.priceHint }}</p>
+                </div>
+
+                <ul class="mt-6 space-y-3">
+                  @for (feature of plan.features; track feature) {
+                    <li class="flex items-start gap-2.5 text-sm">
+                      <svg
+                        [attr.class]="
+                          plan.id === 'master-mp'
+                            ? 'mt-0.5 h-4 w-4 shrink-0 text-[#3B66C7]'
+                            : 'mt-0.5 h-4 w-4 shrink-0 text-[#B99A69]'
+                        "
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>{{ feature }}</span>
+                    </li>
+                  }
+                </ul>
+
+                @if (plan.note) {
+                  <div class="mt-5 rounded-2xl border border-[#B99A69]/45 bg-[#B99A69]/10 px-4 py-3 text-xs leading-relaxed">
+                    <strong class="font-semibold">Observação:</strong> {{ plan.note }}
+                  </div>
+                }
+              </div>
+
+              <div class="mt-8">
+                @switch (plan.id) {
+                  @case ('mp') {
+                    <button
+                      type="button"
+                      (click)="selectPlan(plan)"
+                      class="mp-btn-plan-mp flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-bold"
+                    >
+                      {{ plan.ctaLabel }}
+                    </button>
+                  }
+                  @case ('mp-vip') {
+                    <button
+                      type="button"
+                      (click)="selectPlan(plan)"
+                      class="mp-btn-plan-vip flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-bold"
+                    >
+                      {{ plan.ctaLabel }}
+                    </button>
+                  }
+                  @case ('master-mp') {
+                    <button
+                      type="button"
+                      (click)="selectPlan(plan)"
+                      class="mp-btn-plan-master flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm"
+                    >
+                      <svg
+                        class="relative z-10 h-4 w-4 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <polygon
+                          points="7,3 17,3 22,9 12,21 2,9"
+                          fill="#2563EB"
+                          stroke="#1E3A8A"
+                          stroke-width="1.3"
+                          stroke-linejoin="round"
+                        />
+                        <polygon points="7,3 17,3 12,9" fill="#93C5FD" />
+                        <polygon points="2,9 7,3 12,9" fill="#3B82F6" />
+                        <polygon points="17,3 22,9 12,9" fill="#60A5FA" />
+                        <polygon points="2,9 12,9 12,21" fill="#1D4ED8" />
+                      </svg>
+                      <span class="mp-text-gradient-master relative z-10 font-extrabold">
+                        {{ plan.ctaLabel }}
+                      </span>
+                    </button>
+                  }
+                }
+              </div>
+            </article>
+          }
+        </div>
+
+        <p class="mp-text-secondary mt-7 text-center text-xs">
+          Valores e condições de lançamento sob consulta. Cadastre-se no plano desejado para
+          receber a proposta comercial da Minha Perfumaria.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. CHAMADA PARA AÇÃO (CTA) -->
+    <section class="py-16 sm:py-20">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div
+          class="mp-cta-panel mp-reveal rounded-[2rem] px-6 py-12 text-center text-[#F8F3EF] sm:px-12 sm:py-16"
+          data-reveal
+        >
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#EADBD3]">
+            Praticidade e Controle
+          </p>
+          <h2 class="font-serif-brand mt-3 text-3xl font-bold sm:text-4xl lg:text-5xl">
+            Comece a organizar sua perfumaria hoje mesmo
+          </h2>
+          <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#EADBD3]/90 sm:text-base">
+            Acesse a plataforma para gerenciar seu estoque, acompanhar vendas fiadas, registrar
+            despesas e visualizar seus recebimentos com tranquilidade.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <button
+              type="button"
+              (click)="openModal('register')"
+              class="mp-focusable rounded-full border border-[#F8F3EF]/80 bg-[#F8F3EF] px-7 py-3.5 text-sm font-semibold text-[#44343A] transition hover:bg-[#EADBD3]"
+            >
+              Criar conta
+            </button>
+            <button
+              type="button"
+              (click)="navigateToLogin()"
+              class="mp-focusable rounded-full border border-[#E6CB97]/75 bg-transparent px-7 py-3.5 text-sm font-semibold text-[#F8F3EF] transition hover:bg-white/10"
+            >
+              Já tenho conta &bull; Entrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="border-t border-[var(--border-color)] bg-[var(--bg-surface)] py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B99A69]/45 bg-[#44343A]">
+            <ng-container
+              [ngTemplateOutlet]="mannequinTpl"
+              [ngTemplateOutletContext]="{
+                id: 'footer',
+                inverted: true,
+                sizeClass: 'h-8 w-6',
+                mist: false,
+                spirals: false
+              }"
+            />
+          </div>
+          <div>
+            <p class="font-serif-brand text-lg font-bold">Minha Perfumaria</p>
+            <p class="mp-text-secondary text-xs">
+              Gestão prática para revendedores de perfumes e cosméticos.
+            </p>
+          </div>
+        </div>
+
+        <nav class="flex flex-wrap items-center justify-center gap-5 text-sm" aria-label="Links do rodapé">
+          @for (item of navItems; track item.id) {
+            <a
+              [href]="'#' + item.id"
+              (click)="scrollToSection(item.id, $event)"
+              class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
+            >
+              {{ item.label }}
+            </a>
+          }
+          <button
+            type="button"
+            (click)="openModal('privacy')"
+            class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
+          >
+            Política de Privacidade
+          </button>
+        </nav>
+      </div>
+
+      <div class="mt-8 border-t border-[var(--border-color)] pt-5 text-center text-xs">
+        <p class="mp-text-secondary">
+          &copy; {{ currentYear }} Minha Perfumaria. Todos os direitos reservados.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAIS: LOGIN, CADASTRO E POLÍTICA DE PRIVACIDADE -->
+  @if (activeModal() !== null) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-[#181114]/70 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="
+        activeModal() === 'login'
+          ? 'Entrar na Minha Perfumaria'
+          : activeModal() === 'register'
+            ? 'Criar conta na Minha Perfumaria'
+            : 'Política de Privacidade'
+      "
+      (click)="onBackdropClick($event)"
+    >
+      <div class="mp-card relative w-full max-w-md rounded-3xl p-6 sm:p-8">
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="mp-btn-outline absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full"
+          aria-label="Fechar janela"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        @switch (activeModal()) {
+          @case ('login') {
+            <div class="flex flex-col items-center text-center">
+              <div class="flex items-center gap-3">
+                <ng-container
+                  [ngTemplateOutlet]="monogramTpl"
+                  [ngTemplateOutletContext]="{ light: false, sizeClass: 'h-12 w-12' }"
+                />
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#B99A69]/45 bg-[#44343A]">
+                  <ng-container
+                    [ngTemplateOutlet]="mannequinTpl"
+                    [ngTemplateOutletContext]="{
+                      id: 'login',
+                      inverted: true,
+                      sizeClass: 'h-10 w-7',
+                      mist: false,
+                      spirals: false
+                    }"
+                  />
+                </div>
+              </div>
+              <h2 class="font-serif-brand mt-4 text-3xl font-bold">Entrar</h2>
+              <p class="mp-text-secondary mt-1 text-sm">
+                Acesse sua conta na Minha Perfumaria.
+              </p>
+            </div>
+
+            <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" class="mt-6 space-y-4">
+              <div>
+                <label for="mp-login-email" class="mb-1.5 block text-xs font-semibold">
+                  E-mail
+                </label>
+                <input
+                  id="mp-login-email"
+                  type="email"
+                  formControlName="email"
+                  class="mp-input"
+                  placeholder="voce@exemplo.com"
+                  autocomplete="email"
+                />
+              </div>
+
+              <div>
+                <label for="mp-login-password" class="mb-1.5 block text-xs font-semibold">
+                  Senha
+                </label>
+                <input
+                  id="mp-login-password"
+                  type="password"
+                  formControlName="password"
+                  class="mp-input"
+                  placeholder="Mínimo de 10 caracteres"
+                  autocomplete="current-password"
+                />
+              </div>
+
+              @if (feedbackMessage()) {
+                <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-xs font-medium">
+                  {{ feedbackMessage() }}
+                </div>
+              }
+
+              <button
+                type="submit"
+                class="mp-btn-primary w-full rounded-full px-6 py-3 text-sm font-semibold"
+                [disabled]="carregando()"
+              >
+                {{ carregando() ? 'Entrando...' : 'Entrar na plataforma' }}
+              </button>
+            </form>
+
+            <p class="mp-text-secondary mt-5 text-center text-xs">
+              Ainda não possui acesso?
+              <button
+                type="button"
+                (click)="openModal('register')"
+                class="mp-focusable font-semibold text-[#8D5365] underline"
+              >
+                Criar conta
+              </button>
+            </p>
+          }
+
+          @case ('register') {
+            <div class="flex flex-col items-center text-center">
+              <ng-container
+                [ngTemplateOutlet]="monogramTpl"
+                [ngTemplateOutletContext]="{ light: false, sizeClass: 'h-12 w-12' }"
+              />
+              <h2 class="font-serif-brand mt-4 text-3xl font-bold">Criar conta</h2>
+              <p class="mp-text-secondary mt-1 text-sm">
+                Cadastre-se para organizar sua revenda.
+              </p>
+              @if (selectedPlan(); as plan) {
+                <span class="mp-badge mt-3 inline-flex rounded-full px-3.5 py-1 text-xs font-semibold">
+                  Plano selecionado: {{ plan.name }}
+                </span>
+              }
+            </div>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()" class="mt-6 space-y-4">
+              <div>
+                <label for="mp-reg-name" class="mb-1.5 block text-xs font-semibold">
+                  Nome
+                </label>
+                <input
+                  id="mp-reg-name"
+                  type="text"
+                  formControlName="name"
+                  class="mp-input"
+                  placeholder="Seu nome"
+                  autocomplete="name"
+                />
+              </div>
+
+              <div>
+                <label for="mp-reg-email" class="mb-1.5 block text-xs font-semibold">
+                  E-mail
+                </label>
+                <input
+                  id="mp-reg-email"
+                  type="email"
+                  formControlName="email"
+                  class="mp-input"
+                  placeholder="voce@exemplo.com"
+                  autocomplete="email"
+                />
+              </div>
+
+              <div>
+                <label for="mp-reg-password" class="mb-1.5 block text-xs font-semibold">
+                  Senha
+                </label>
+                <input
+                  id="mp-reg-password"
+                  type="password"
+                  formControlName="password"
+                  class="mp-input"
+                  placeholder="Mínimo de 10 caracteres"
+                  autocomplete="new-password"
+                />
+              </div>
+
+              @if (feedbackMessage()) {
+                <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-xs font-medium">
+                  {{ feedbackMessage() }}
+                </div>
+              }
+
+              <button
+                type="submit"
+                class="mp-btn-primary w-full rounded-full px-6 py-3 text-sm font-semibold"
+                [disabled]="carregando()"
+              >
+                {{ carregando() ? 'Cadastrando...' : 'Solicitar cadastro' }}
+              </button>
+            </form>
+
+            <p class="mp-text-secondary mt-5 text-center text-xs">
+              Já possui uma conta?
+              <button
+                type="button"
+                (click)="navigateToLogin()"
+                class="mp-focusable font-semibold text-[#8D5365] underline"
+              >
+                Entrar
+              </button>
+            </p>
+          }
+
+          @case ('privacy') {
+            <div>
+              <h2 class="font-serif-brand text-3xl font-bold">Política de Privacidade</h2>
+              <div class="mp-text-secondary mt-4 space-y-3 text-sm leading-relaxed">
+                <p>
+                  A <strong>Minha Perfumaria</strong> respeita a privacidade de seus usuários e
+                  trata as informações cadastradas exclusivamente para viabilizar o uso das
+                  funcionalidades de gestão de produtos, estoque, vendas, clientes e finanças.
+                </p>
+                <p>
+                  Nesta demonstração visual, nenhum dado digitado nos formulários é enviado para
+                  servidores externos. A preferência de tema claro ou escuro é salva apenas
+                  localmente no seu navegador.
+                </p>
+                <p>
+                  Ao integrar este componente ao seu projeto Angular 19.2, conecte os botões de
+                  acesso às suas rotas autenticadas e à política oficial da sua aplicação.
+                </p>
+              </div>
+              <div class="mt-6">
+                <button
+                  type="button"
+                  (click)="closeModal()"
+                  class="mp-btn-primary w-full rounded-full px-6 py-3 text-sm font-semibold"
+                >
+                  Entendi
+                </button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

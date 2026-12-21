@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   Router,
   RouterLink,
@@ -14,12 +14,26 @@ import { AuthService } from '../core/auth/auth.service';
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })
-export class AppShellComponent {
+export class AppShellComponent implements OnInit {
   readonly autenticacao = inject(AuthService);
   private readonly router = inject(Router);
 
+  ngOnInit(): void {
+    const rota = this.router.url;
+    if (rota && rota !== '/painel') {
+      this.autenticacao.permitirNavegacao(rota);
+    } else {
+      this.autenticacao.permitirNavegacao('/painel/dashboard');
+      void this.router.navigateByUrl('/painel/dashboard');
+    }
+  }
+
+  permitirNavegacao(rota: string): void {
+    this.autenticacao.permitirNavegacao(rota);
+  }
+
   sair(): void {
     this.autenticacao.sair();
-    void this.router.navigateByUrl('/login');
+    void this.router.navigateByUrl('/');
   }
 }
