@@ -120,3 +120,28 @@ a {
   top: 20px;
   right: 20px;
 }
+
+.voltar {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  background: var(--fundo-card);
+  box-shadow: 0 6px 18px var(--sombra-suave);
+  color: var(--texto-forte);
+  font-size: 14px;
+  text-decoration: none;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: var(--cor-primaria);
+  }
+}
