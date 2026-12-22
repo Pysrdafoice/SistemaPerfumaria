@@ -1,0 +1,131 @@
+# Minha Perfumaria
+
+Sistema de gestão para revenda de perfumes: produtos, estoque, clientes, vendas (à vista e fiado), recebimentos, despesas e financeiro, em um painel web.
+
+- **Frontend:** https://sistema-perfumaria.vercel.app
+- **API:** https://sistema-perfumaria-api.onrender.com (health check em `/health`)
+
+## Funcionalidades
+
+| Módulo | O que faz |
+| --- | --- |
+| Dashboard | Resumo financeiro, alertas de estoque baixo e visão geral de clientes e produtos. |
+| Produtos e catálogos | Cadastro de produtos com marca, categoria, preço de custo e de venda, estoque mínimo. |
+| Estoque | Entradas, saídas e ajustes por contagem, com histórico de movimentações. |
+| Clientes | Cadastro com telefone, nível e observações; busca por nome ou telefone. |
+| Vendas | Venda à vista ou fiado (em parcelas), com baixa automática no estoque e cancelamento com motivo. |
+| Recebimentos | Parcelas a receber, atrasos e registro de pagamentos. |
+| Despesas | Lançamento e consulta de despesas por período. |
+| Financeiro | Resumo, extrato diário e lançamentos de entradas e saídas. |
+| Notas e configurações | Anotações da loja e parâmetros do negócio. |
+| Auditoria | Registro de quem alterou o quê. |
+
+## Tecnologias
+
+| Camada | Stack |
+| --- | --- |
+| Backend | ASP.NET Core (.NET 10), Entity Framework Core 9, Npgsql, autenticação JWT |
+| Frontend | Angular 19 (standalone), Tailwind CSS, SCSS |
+| Banco | PostgreSQL 17 (Supabase) |
+| Hospedagem | API no Render (Docker), frontend na Vercel |
+
+## Estrutura do repositório
+
+```text
+SistemaPerfumaria/
+├── SistemaPerfumaria.sln
+├── CONFIGURACAO_LOCAL.md          # Guia detalhado de ambiente local e produção
+└── src/SistemaPerfumaria.API/
+    ├── Controllers/               # Endpoints REST (/api/...)
+    ├── Servicos/                  # Regras de negócio
+    ├── Repositorio/               # Acesso a dados (EF Core)
+    ├── Entidades/  DTOs/  Mapeamentos/  Enumeracoes/  Regras/
+    ├── Dados/AppDbContext.cs
+    ├── Migrations/                # Migrations do PostgreSQL
+    ├── Dockerfile                 # Imagem usada pelo Render
+    └── wwwroot/                   # Aplicação Angular (projeto separado)
+        ├── src/app/core/          # Autenticação, interceptor HTTP, serviços e modelos
+        ├── src/app/layout/        # Estrutura do painel e alternância de tema
+        ├── src/app/pages/         # Telas (landing, login, dashboard, vendas, ...)
+        └── vercel.json            # Build e fallback de SPA na Vercel
+```
+
+O Angular fica em `wwwroot/` por organização do repositório, mas não é servido pela API: os dois são publicados separadamente.
+
+## Executar localmente
+
+Requisitos: .NET SDK 10, Node.js 20.11+ ou 22, PostgreSQL 15+ e a ferramenta `dotnet-ef` 9.0.x.
+
+**1. Configure os segredos da API** (ficam fora do Git, em User Secrets):
+
+```powershell
+$api = ".\src\SistemaPerfumaria.API\SistemaPerfumaria.API.csproj"
+dotnet user-secrets set "ConnectionStrings:ConexaoPadrao" "Host=localhost;Port=5432;Database=sistema_perfumaria;Username=<usuario>;Password=<senha>" --project $api
+dotnet user-secrets set "Jwt:Key" "<chave aleatória com pelo menos 32 bytes>" --project $api
+dotnet user-secrets set "UsuariosIniciais:0:Nome" "<nome>" --project $api
+dotnet user-secrets set "UsuariosIniciais:0:Email" "<email>" --project $api
+dotnet user-secrets set "UsuariosIniciais:0:Senha" "<senha com 10+ caracteres>" --project $api
+```
+
+**2. Crie o banco e aplique as migrations** (a API não aplica migrations sozinha):
+
+```powershell
+dotnet ef database update --project $api --startup-project $api
+```
+
+**3. Inicie a API** (HTTPS em `https://localhost:62673`, Swagger em `/swagger`):
+
+```powershell
+dotnet run --project $api --launch-profile SistemaPerfumaria.API
+```
+
+**4. Inicie o frontend** em outro terminal (abre em `http://localhost:4200`):
+
+```powershell
+cd .\src\SistemaPerfumaria.API\wwwroot
+npm ci
+npm start
+```
+
+Na primeira execução, a API cria o usuário definido em `UsuariosIniciais`. O passo a passo completo está em [CONFIGURACAO_LOCAL.md](CONFIGURACAO_LOCAL.md).
+
+## Configuração
+
+A API lê as configurações do `appsettings.json`, de User Secrets (local) e de variáveis de ambiente (produção, com `__` no lugar de `:`).
+
+| Chave | Obrigatória | Descrição |
+| --- | --- | --- |
+| `ConnectionStrings:ConexaoPadrao` | Sim | Connection string do PostgreSQL. |
+| `Jwt:Key` | Sim | Chave de assinatura dos tokens (mínimo 32 bytes). |
+| `Cors:OrigensPermitidas:0` | Sim | Origem do frontend autorizada a chamar a API. |
+| `UsuariosIniciais:0:Nome` / `Email` / `Senha` | Não | Usuário criado na inicialização, se ainda não existir. |
+| `Autenticacao:PermitirCadastroPublico` | Não | Libera `POST /api/Auth/cadastrar`. Padrão: `false`. |
+
+No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvimento) e `environment.production.ts` (build de produção).
+
+## Segurança
+
+- **Rotas da API:** todas exigem token JWT, exceto login, cadastro e `/health`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
+- **Login e cadastro:** limitados a 10 tentativas por minuto por IP.
+- **Cadastro público:** desligado por padrão, porque todos os usuários enxergam os mesmos dados da loja. Ligue só quando quiser permitir novas contas.
+- **Frontend:** o painel (`/painel/**`) exige sessão válida. Token expirado encerra a sessão e leva ao login.
+- **Banco:** a API usa um usuário próprio, e todas as tabelas têm Row Level Security ligado. Assim, a API REST pública do Supabase não expõe dados.
+- **Segredos:** nenhum segredo fica versionado. Em produção eles ficam nas variáveis de ambiente do Render.
+
+## Deploy
+
+| Parte | Serviço | Como atualiza |
+| --- | --- | --- |
+| Banco | Supabase (`us-east-1`) | Migrations aplicadas manualmente com `dotnet ef database update --connection "..."`, antes de publicar a API. |
+| API | Render, Docker, raiz `src/SistemaPerfumaria.API` | Deploy automático a cada push no branch `final`. |
+| Frontend | Vercel, raiz `src/SistemaPerfumaria.API/wwwroot` | Produção a partir do branch `master`; outros branches geram previews. |
+
+## Verificações
+
+Ainda não há projeto de testes automatizados. Para validar uma alteração:
+
+```powershell
+dotnet build .\src\SistemaPerfumaria.API\SistemaPerfumaria.API.csproj
+cd .\src\SistemaPerfumaria.API\wwwroot
+npm run build
+```
