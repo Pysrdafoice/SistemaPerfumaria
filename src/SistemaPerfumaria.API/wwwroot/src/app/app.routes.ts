@@ -1,17 +1,13 @@
 import { Routes } from '@angular/router';
 
-import {
-  authGuard,
-  landingGuard,
-  visitanteGuard,
-} from './core/auth/auth.guard';
+import { authGuard, visitanteGuard } from './core/auth/auth.guard';
 import { AppShellComponent } from './layout/AppShellComponent';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    canActivate: [landingGuard],
+    canActivate: [visitanteGuard],
     loadComponent: () =>
       import('./pages/landing-page/app').then((module) => module.App),
   },

@@ -1,13 +1,14 @@
-﻿FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY *.csproj ./
+COPY SistemaPerfumaria.API.csproj ./
 RUN dotnet restore
 COPY . ./
-RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
- 
+RUN dotnet publish -c Release -o /app/publish --no-restore /p:UseAppHost=false
+
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
-ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "MinhaPerfumaria.dll"]
+USER $APP_UID
+ENTRYPOINT ["dotnet", "SistemaPerfumaria.API.dll"]

@@ -25,7 +25,7 @@ public class CategoriaRepositorio : ICategoriaRepositorio
 
     public async Task<bool> NomeExisteAsync(string nome, int? ignorarId = null) =>
         await _contexto.Categorias.AnyAsync(c =>
-            c.Nome == nome && (ignorarId == null || c.Id != ignorarId));
+            c.Nome.ToLower() == nome.ToLower() && (ignorarId == null || c.Id != ignorarId));
 
     public async Task<bool> PossuiProdutosAsync(int id) =>
         await _contexto.Produtos.AnyAsync(p => p.CategoriaId == id);

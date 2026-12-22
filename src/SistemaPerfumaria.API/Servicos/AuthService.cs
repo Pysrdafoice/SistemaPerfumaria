@@ -18,21 +18,28 @@ public class AuthService : IAuthService
     private readonly IHashSenhaServico _hashSenha;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
     private readonly JwtConfiguracao _jwt;
+    private readonly AutenticacaoConfiguracao _autenticacao;
 
     public AuthService(
         IUsuarioRepositorio usuarios,
         IHashSenhaServico hashSenha,
         IUnidadeDeTrabalho unidadeDeTrabalho,
-        JwtConfiguracao jwt)
+        JwtConfiguracao jwt,
+        AutenticacaoConfiguracao autenticacao)
     {
         _usuarios = usuarios;
         _hashSenha = hashSenha;
         _unidadeDeTrabalho = unidadeDeTrabalho;
         _jwt = jwt;
+        _autenticacao = autenticacao;
     }
 
     public async Task<LoginRespostaDto> CadastrarAsync(CadastroUsuarioDto dto)
     {
+        if (!_autenticacao.PermitirCadastroPublico)
+            throw new InvalidOperationException(
+                "O cadastro de novos usuários está desativado. Peça acesso ao administrador.");
+
         if (dto.Senha.Length < TamanhoMinimoSenha)
             throw new InvalidOperationException(
                 $"A senha deve ter pelo menos {TamanhoMinimoSenha} caracteres.");

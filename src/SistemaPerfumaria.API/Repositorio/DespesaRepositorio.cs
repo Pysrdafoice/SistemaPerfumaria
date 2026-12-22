@@ -3,6 +3,7 @@ using SistemaPerfumaria.Aplicacao.DTOs;
 using SistemaPerfumaria.Aplicacao.Interfaces;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.DTOs;
+using SistemaPerfumaria.API.Repositorio;
 using SistemaPerfumaria.Infraestrutura.Dados;
 
 namespace SistemaPerfumaria.Infraestrutura.Persistencia;
@@ -28,7 +29,10 @@ public class DespesaRepositorio : IDespesaRepositorio
             consulta = consulta.Where(d => d.DataDespesa <= ate);
 
         if (!string.IsNullOrWhiteSpace(busca))
-            consulta = consulta.Where(d => d.Descricao.Contains(busca));
+        {
+            var termo = PadraoBusca.Contendo(busca.Trim());
+            consulta = consulta.Where(d => EF.Functions.ILike(d.Descricao, termo));
+        }
 
         return await consulta
             .OrderByDescending(d => d.DataDespesa)

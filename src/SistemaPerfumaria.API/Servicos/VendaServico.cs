@@ -42,9 +42,11 @@ public class VendaServico : IVendaServico
     public async Task<List<VendaResumoDto>> ListarAsync(
         int? clienteId, TipoVenda? tipo, SituacaoVenda? situacao, DateTime? de, DateTime? ate, int? limite)
     {
-        // "de" e "ate" são datas: o filtro cobre os dias inteiros (em UTC).
+        var inicio = PeriodoUtc.InicioDoDia(de);
+        var fimExclusivo = PeriodoUtc.FimExclusivoDoDia(ate);
+
         var vendas = await _vendas.ListarAsync(
-            clienteId, tipo, situacao, de?.Date, ate?.Date.AddDays(1), Math.Clamp(limite ?? 100, 1, 500));
+            clienteId, tipo, situacao, inicio, fimExclusivo, Math.Clamp(limite ?? 100, 1, 500));
 
         return vendas.Select(v => v.ParaResumoDto()).ToList();
     }

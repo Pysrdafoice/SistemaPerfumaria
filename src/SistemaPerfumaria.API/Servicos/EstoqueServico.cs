@@ -3,6 +3,7 @@ using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Mapeamentos;
 using SistemaPerfumaria.API.Enumeracoes;
+using SistemaPerfumaria.API.Regras;
 
 namespace SistemaPerfumaria.API.Servicos;
 
@@ -85,9 +86,8 @@ public class EstoqueServico : IEstoqueServico
     public async Task<List<MovimentacaoEstoqueDto>> ListarMovimentacoesAsync(
         int? produtoId, TipoMovimentacaoEstoque? tipo, DateTime? de, DateTime? ate, int? limite)
     {
-        // "de" e "ate" são datas: o filtro cobre os dias inteiros (em UTC).
-        var inicio = de?.Date;
-        var fimExclusivo = ate?.Date.AddDays(1);
+        var inicio = PeriodoUtc.InicioDoDia(de);
+        var fimExclusivo = PeriodoUtc.FimExclusivoDoDia(ate);
 
         var movimentacoes = await _movimentacoes.ListarAsync(
             produtoId, tipo, inicio, fimExclusivo, Math.Clamp(limite ?? 100, 1, 500));

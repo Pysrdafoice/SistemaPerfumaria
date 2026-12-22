@@ -20,11 +20,11 @@ public class ClienteRepositorio : IClienteRepositorio
 
         if (!string.IsNullOrWhiteSpace(busca))
         {
-            var termo = busca.Trim();
-            var digitos = new string(termo.Where(char.IsDigit).ToArray());
+            var termo = PadraoBusca.Contendo(busca.Trim());
+            var digitos = new string(busca.Where(char.IsDigit).ToArray());
 
             consulta = consulta.Where(c =>
-                c.Nome.Contains(termo) ||
+                EF.Functions.ILike(c.Nome, termo) ||
                 (digitos != "" && c.Telefone.Contains(digitos)));
         }
 

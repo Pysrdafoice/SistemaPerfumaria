@@ -9,6 +9,17 @@ import { CadastroRequest, LoginRequest, LoginResponse } from './auth.models';
 const TOKEN_KEY = 'minha_perfumaria_token';
 const USER_KEY = 'minha_perfumaria_usuario';
 
+/** Lê o "exp" do JWT. Token ilegível é tratado como expirado. */
+function tokenExpirado(token: string): boolean {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(payload)) as { exp?: number };
+    return typeof exp !== 'number' || exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -17,11 +28,21 @@ export class AuthService {
   private readonly tokenSignal = signal(this.lerSessao(TOKEN_KEY));
   private readonly nomeSignal = signal(this.lerSessao(USER_KEY));
 
-  readonly autenticado = (): boolean => Boolean(this.tokenSignal());
   readonly nomeUsuario = this.nomeSignal.asReadonly();
 
+  autenticado(): boolean {
+    return this.obterToken() !== null;
+  }
+
+  /** Devolve o token da sessão; se já expirou, encerra a sessão e devolve null. */
   obterToken(): string | null {
-    return this.tokenSignal();
+    const token = this.tokenSignal();
+    if (token && tokenExpirado(token)) {
+      this.sair();
+      return null;
+    }
+
+    return token;
   }
 
   entrar(dados: LoginRequest): Observable<LoginResponse> {

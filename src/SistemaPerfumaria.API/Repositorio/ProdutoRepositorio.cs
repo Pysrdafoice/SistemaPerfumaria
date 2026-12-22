@@ -30,10 +30,10 @@ public class ProdutoRepositorio : IProdutoRepositorio
 
         if (!string.IsNullOrWhiteSpace(busca))
         {
-            var termo = busca.Trim();
+            var termo = PadraoBusca.Contendo(busca.Trim());
             consulta = consulta.Where(p =>
-                p.Nome.Contains(termo) ||
-                (p.CodigoCatalogo != null && p.CodigoCatalogo.Contains(termo)));
+                EF.Functions.ILike(p.Nome, termo) ||
+                (p.CodigoCatalogo != null && EF.Functions.ILike(p.CodigoCatalogo, termo)));
         }
 
         return await consulta.OrderBy(p => p.Nome).ToListAsync();

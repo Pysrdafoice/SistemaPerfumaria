@@ -1,5 +1,8 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SistemaPerfumaria.API.Configuracoes;
@@ -12,6 +15,9 @@ var jwt = builder.Configuration.GetSection("Jwt").Get<JwtConfiguracao>()
     ?? throw new InvalidOperationException("A seção Jwt não foi configurada.");
 jwt.Validar();
 builder.Services.AddSingleton(jwt);
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection("Autenticacao").Get<AutenticacaoConfiguracao>()
+    ?? new AutenticacaoConfiguracao());
 
 builder.Services.AddControllers();
 builder.Services.AdicionarPersistencia(builder.Configuration);
@@ -47,7 +53,34 @@ builder.Services
             }
         };
     });
-builder.Services.AddAuthorization();
+// Toda rota exige usuário autenticado, salvo as marcadas com [AllowAnonymous].
+builder.Services.AddAuthorization(opcoes =>
+    opcoes.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build());
+
+builder.Services.AddRateLimiter(opcoes =>
+{
+    opcoes.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    opcoes.AddPolicy(PoliticasDeLimite.Autenticacao, contexto =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1)
+            }));
+});
+
+// Em produção a API roda atrás do proxy do Render, que termina o HTTPS.
+builder.Services.Configure<ForwardedHeadersOptions>(opcoes =>
+{
+    opcoes.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    opcoes.KnownIPNetworks.Clear();
+    opcoes.KnownProxies.Clear();
+});
+
+builder.Services.AddHealthChecks();
 
 var origensPermitidas = builder.Configuration
     .GetSection("Cors:OrigensPermitidas")
@@ -98,6 +131,7 @@ using (var escopo = app.Services.CreateScope())
     await UsuariosIniciaisSemeador.SemearAsync(escopo.ServiceProvider, app.Configuration);
 }
 
+app.UseForwardedHeaders();
 app.UseMiddleware<TratamentoDeExcecoesMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -111,6 +145,8 @@ app.UseRouting();
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
+app.MapHealthChecks("/health").AllowAnonymous();
 app.MapControllers();
 
 app.Run();

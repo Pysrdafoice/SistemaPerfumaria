@@ -24,12 +24,3 @@ export const visitanteGuard: CanActivateFn = () => {
     ? router.createUrlTree(['/painel/dashboard'])
     : true;
 };
-
-export const landingGuard: CanActivateFn = () => {
-  const autenticacao = inject(AuthService);
-  const router = inject(Router);
-
-  return autenticacao.autenticado()
-    ? router.createUrlTree(['/painel/dashboard'])
-    : true;
-};

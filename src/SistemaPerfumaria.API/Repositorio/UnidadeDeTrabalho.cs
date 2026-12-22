@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.Infraestrutura.Dados;
 
@@ -44,5 +45,5 @@ public class UnidadeDeTrabalho : IUnidadeDeTrabalho
     }
 
     private static bool EhChaveDuplicada(DbUpdateException ex) =>
-        ex.InnerException?.Message.Contains("Duplicate entry", StringComparison.OrdinalIgnoreCase) == true;
+        ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 }

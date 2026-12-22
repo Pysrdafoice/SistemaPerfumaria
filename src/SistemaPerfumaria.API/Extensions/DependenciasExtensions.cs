@@ -18,10 +18,10 @@ public static class DependenciasExtensions
     {
         var conexao = configuracao.GetConnectionString("ConexaoPadrao")
             ?? throw new InvalidOperationException(
-                "A connection string 'ConexaoPadrao' não foi encontrada no appsettings.");
+                "A connection string 'ConexaoPadrao' não foi configurada.");
 
         servicos.AddDbContext<AppDbContext>(opcoes =>
-            opcoes.UseMySql(conexao, ServerVersion.AutoDetect(conexao)));
+            opcoes.UseNpgsql(conexao));
 
         servicos.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
         servicos.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();

@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Interfaces;
 
 namespace SistemaPerfumaria.API.Controllers;
 
 [ApiController]
+[AllowAnonymous]
+[EnableRateLimiting(PoliticasDeLimite.Autenticacao)]
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
@@ -16,12 +20,10 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
 
-    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<LoginRespostaDto>> Login([FromBody] LoginDto dto) =>
         Ok(await _authService.LoginAsync(dto));
 
-    [AllowAnonymous]
     [HttpPost("cadastrar")]
     public async Task<ActionResult<LoginRespostaDto>> Cadastrar([FromBody] CadastroUsuarioDto dto) =>
         Ok(await _authService.CadastrarAsync(dto));

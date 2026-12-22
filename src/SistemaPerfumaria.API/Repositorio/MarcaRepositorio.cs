@@ -25,7 +25,7 @@ public class MarcaRepositorio : IMarcaRepositorio
 
     public async Task<bool> NomeExisteAsync(string nome, int? ignorarId = null) =>
         await _contexto.Marcas.AnyAsync(m =>
-            m.Nome == nome && (ignorarId == null || m.Id != ignorarId));
+            m.Nome.ToLower() == nome.ToLower() && (ignorarId == null || m.Id != ignorarId));
 
     public async Task<bool> PossuiProdutosAsync(int id) =>
         await _contexto.Produtos.AnyAsync(p => p.MarcaId == id);
