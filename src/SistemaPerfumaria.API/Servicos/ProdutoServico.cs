@@ -13,7 +13,9 @@ public class ProdutoServico : IProdutoServico
     private readonly IMarcaRepositorio _marcas;
     private readonly ICategoriaRepositorio _categorias;
     private readonly IMovimentacaoEstoqueRepositorio _movimentacoes;
+    private readonly IImagemRepositorio _imagens;
     private readonly IAuditoriaServico _auditoria;
+    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public ProdutoServico(
@@ -21,14 +23,18 @@ public class ProdutoServico : IProdutoServico
         IMarcaRepositorio marcas,
         ICategoriaRepositorio categorias,
         IMovimentacaoEstoqueRepositorio movimentacoes,
+        IImagemRepositorio imagens,
         IAuditoriaServico auditoria,
+        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _produtos = produtos;
         _marcas = marcas;
         _categorias = categorias;
         _movimentacoes = movimentacoes;
+        _imagens = imagens;
         _auditoria = auditoria;
+        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -44,7 +50,7 @@ public class ProdutoServico : IProdutoServico
         return produto.ParaDto();
     }
 
-    public async Task<ProdutoDto> CriarAsync(ProdutoSalvarDto dto)
+    public async Task<ProdutoDto> CriarAsync(ProdutoCriarDto dto)
     {
         ValidarMedida(dto);
         var marca = await ObterMarcaAsync(dto.MarcaId);
@@ -54,6 +60,28 @@ public class ProdutoServico : IProdutoServico
         Preencher(produto, dto, marca, categoria);
 
         _produtos.Adicionar(produto);
+
+        // A quantidade inicial entra como a primeira movimentação de estoque do produto,
+        // gravada junto com o cadastro: ou salva os dois, ou nenhum.
+        if (dto.QuantidadeInicial > 0)
+        {
+            var usuarioId = _usuarioAtual.Id
+                ?? throw new InvalidOperationException("Usuário não identificado.");
+
+            produto.QuantidadeEstoque = dto.QuantidadeInicial;
+
+            _movimentacoes.Adicionar(new MovimentacaoEstoque
+            {
+                Produto = produto,
+                Tipo = TipoMovimentacaoEstoque.Entrada,
+                Quantidade = dto.QuantidadeInicial,
+                QuantidadeAnterior = 0,
+                QuantidadePosterior = dto.QuantidadeInicial,
+                Observacao = "Estoque inicial informado no cadastro do produto.",
+                UsuarioId = usuarioId
+            });
+        }
+
         await _unidadeDeTrabalho.SalvarAsync();
 
         return produto.ParaDto();
@@ -89,6 +117,10 @@ public class ProdutoServico : IProdutoServico
         _auditoria.Registrar(
             AcaoAuditoria.ExclusaoProduto, nameof(Produto), id, $"Produto excluído: {produto.Nome}");
 
+        var imagem = await _imagens.ObterAsync(TipoImagem.Produto, id);
+        if (imagem is not null)
+            _imagens.Remover(imagem);
+
         _produtos.Remover(produto);
         await _unidadeDeTrabalho.SalvarAsync();
     }
@@ -108,7 +140,6 @@ public class ProdutoServico : IProdutoServico
         produto.CategoriaId = categoria?.Id;
         produto.PrecoCusto = dto.PrecoCusto;
         produto.PrecoVenda = dto.PrecoVenda;
-        produto.EstoqueMinimo = dto.EstoqueMinimo;
         produto.QuantidadeDesejadaEstoque = dto.QuantidadeDesejadaEstoque;
         produto.Ativo = dto.Ativo;
     }

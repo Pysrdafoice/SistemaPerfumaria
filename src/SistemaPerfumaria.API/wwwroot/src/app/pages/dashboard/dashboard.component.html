@@ -17,6 +17,46 @@
     <button type="button" (click)="carregarDados()">Tentar novamente</button>
   </div>
 } @else {
+  @if (mostrarPassos()) {
+    <section class="steps-card" aria-labelledby="passos-titulo">
+      <div class="steps-heading">
+        <div>
+          <h2 id="passos-titulo">Primeiros passos</h2>
+          <p>{{ passosConcluidos() }} de {{ passos().length }} etapas concluídas</p>
+        </div>
+        <button type="button" class="steps-dismiss" (click)="ocultarPassos()">Ocultar</button>
+      </div>
+      <div
+        class="steps-progress"
+        role="progressbar"
+        aria-label="Progresso dos primeiros passos"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="passos().length"
+        [attr.aria-valuenow]="passosConcluidos()"
+      >
+        <span [style.width.%]="(passosConcluidos() / passos().length) * 100"></span>
+      </div>
+      <ol class="steps-list">
+        @for (passo of passos(); track passo.numero) {
+          <li [class.done]="passo.feito" [class.current]="passo.atual">
+            <span class="step-number" aria-hidden="true">{{ passo.feito ? '✓' : passo.numero }}</span>
+            <div class="step-text">
+              <strong>{{ passo.titulo }}</strong>
+              <small>{{ passo.descricao }}</small>
+            </div>
+            @if (passo.feito) {
+              <span class="step-status">Feito</span>
+            } @else if (passo.atual) {
+              <a class="step-action" [routerLink]="passo.rota">{{ passo.acao }}</a>
+            } @else {
+              <a class="step-link" [routerLink]="passo.rota">{{ passo.acao }}</a>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
   @if (resumo(); as dados) {
     <section class="metrics-grid" aria-label="Indicadores financeiros">
       <article class="metric-card featured">
@@ -47,6 +87,162 @@
         }}</strong>
         <small>{{ dados.quantidadeVendas }} venda(s) registrada(s)</small>
       </article>
+    </section>
+
+    <section class="panel earnings-panel" aria-labelledby="ganhos-titulo">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">GANHOS</p>
+          <h2 id="ganhos-titulo">Recebido e despesas</h2>
+        </div>
+        <div class="chips" role="group" aria-label="Agrupar ganhos">
+          <button type="button" class="chip" [class.active]="agrupamentoGanhos() === 'semana'" (click)="escolherAgrupamento('semana')">Semanas</button>
+          <button type="button" class="chip" [class.active]="agrupamentoGanhos() === 'mes'" (click)="escolherAgrupamento('mes')">Meses</button>
+        </div>
+      </div>
+
+      @if (ganhosErro()) {
+        <p class="empty-state">Não foi possível carregar os ganhos. <button type="button" class="link-button" (click)="carregarGanhos()">Tentar de novo</button></p>
+      } @else if (ganhos().length === 0) {
+        <p class="empty-state">{{ ganhosCarregando() ? 'Carregando...' : 'Ainda não há movimentos para mostrar.' }}</p>
+      } @else {
+        @if (ganhoEscolhido(); as periodo) {
+          <p class="earnings-detail" aria-live="polite">
+            <strong>
+              @if (agrupamentoGanhos() === 'semana') {
+                {{ periodo.inicio | date: 'dd/MM' }} a {{ periodo.fim | date: 'dd/MM' }}
+              } @else {
+                {{ periodo.inicio | date: 'MMMM y' : '' : 'pt-BR' }}
+              }
+            </strong>
+            <span>Recebido {{ periodo.faturamento | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</span>
+            <span>Despesas {{ periodo.despesas | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</span>
+            <span [class.negative]="periodo.saldo < 0">Saldo {{ periodo.saldo | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</span>
+          </p>
+        }
+        <div class="bars" role="group" aria-label="Gráfico de ganhos">
+          @for (periodo of ganhos(); track periodo.inicio; let i = $index) {
+            <button type="button" class="bar-group" [class.selected]="i === indiceGanhoEscolhido()" (click)="escolherGanho(i)"
+              [attr.aria-label]="(agrupamentoGanhos() === 'semana' ? (periodo.inicio | date: 'dd/MM') : (periodo.inicio | date: 'MMM y' : '' : 'pt-BR')) + ': recebido ' + periodo.faturamento + ', despesas ' + periodo.despesas">
+              <span class="bar-pair">
+                <span class="bar received" [style.height.%]="(periodo.faturamento / maiorValorGanhos()) * 100"></span>
+                <span class="bar spent" [style.height.%]="(periodo.despesas / maiorValorGanhos()) * 100"></span>
+              </span>
+              <span class="bar-label">
+                @if (agrupamentoGanhos() === 'semana') {
+                  {{ periodo.inicio | date: 'dd/MM' }}
+                } @else {
+                  {{ periodo.inicio | date: 'MMM' : '' : 'pt-BR' }}
+                }
+              </span>
+            </button>
+          }
+        </div>
+        <p class="legend-inline"><span class="dot received"></span> Recebido <span class="dot spent"></span> Despesas</p>
+      }
+    </section>
+
+    <section class="sales-section" aria-labelledby="vendas-titulo">
+      <div class="sales-heading">
+        <div>
+          <p class="eyebrow">VENDAS</p>
+          <h2 id="vendas-titulo">Quem compra e o que mais vende</h2>
+        </div>
+        <div class="chips" role="group" aria-label="Período">
+          @for (item of periodosVendas; track item.valor) {
+            <button type="button" class="chip" [class.active]="periodoVendas() === item.valor" (click)="escolherPeriodoVendas(item.valor)">{{ item.texto }}</button>
+          }
+        </div>
+      </div>
+
+      @if (vendasErro()) {
+        <p class="empty-state">Não foi possível carregar as vendas. <button type="button" class="link-button" (click)="carregarVendas()">Tentar de novo</button></p>
+      } @else {
+        <div class="sales-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">RANKING</p>
+                <h2>Clientes que mais compram</h2>
+              </div>
+              <span class="panel-symbol">♙</span>
+            </div>
+            @if (ranking().length === 0) {
+              <p class="empty-state">{{ vendasCarregando() ? 'Carregando...' : 'Nenhuma venda com cliente neste período.' }}</p>
+            } @else {
+              <ol class="ranking-list">
+                @for (cliente of ranking(); track cliente.clienteId; let i = $index) {
+                  <li>
+                    <span class="rank-position" [class.top]="i < 3">{{ i + 1 }}</span>
+                    <div class="rank-info">
+                      <div class="rank-line">
+                        <strong>{{ cliente.nome }}</strong>
+                        <span>{{ cliente.valorComprado | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</span>
+                      </div>
+                      <div class="rank-bar"><span [style.width.%]="(cliente.valorComprado / maiorCompra()) * 100"></span></div>
+                      <small>{{ cliente.quantidadeCompras }} compra(s) · última em {{ cliente.ultimaCompra | date: 'dd/MM/yyyy' }}</small>
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PIZZA</p>
+                <h2>Categorias que mais vendem</h2>
+              </div>
+              <span class="panel-symbol">◔</span>
+            </div>
+            @if (fatiasCategorias().length === 0) {
+              <p class="empty-state">{{ vendasCarregando() ? 'Carregando...' : 'Sem vendas neste período.' }}</p>
+            } @else {
+              <div class="pie-wrap">
+                <div class="pie" role="img" [attr.aria-label]="'Pizza de vendas por categoria'" [style.background]="gradienteCategorias()"></div>
+                <ul class="pie-legend">
+                  @for (fatia of fatiasCategorias(); track fatia.nome) {
+                    <li>
+                      <span class="dot" [style.background]="fatia.cor"></span>
+                      <span class="pie-name">{{ fatia.nome }}</span>
+                      <strong>{{ fatia.percentual | number: '1.0-0' : 'pt-BR' }}%</strong>
+                      <small>{{ fatia.valor | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</small>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PIZZA</p>
+                <h2>Marcas que mais vendem</h2>
+              </div>
+              <span class="panel-symbol">◔</span>
+            </div>
+            @if (fatiasMarcas().length === 0) {
+              <p class="empty-state">{{ vendasCarregando() ? 'Carregando...' : 'Sem vendas neste período.' }}</p>
+            } @else {
+              <div class="pie-wrap">
+                <div class="pie" role="img" [attr.aria-label]="'Pizza de vendas por marca'" [style.background]="gradienteMarcas()"></div>
+                <ul class="pie-legend">
+                  @for (fatia of fatiasMarcas(); track fatia.nome) {
+                    <li>
+                      <span class="dot" [style.background]="fatia.cor"></span>
+                      <span class="pie-name">{{ fatia.nome }}</span>
+                      <strong>{{ fatia.percentual | number: '1.0-0' : 'pt-BR' }}%</strong>
+                      <small>{{ fatia.valor | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</small>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </article>
+        </div>
+      }
     </section>
 
     <section class="secondary-grid">

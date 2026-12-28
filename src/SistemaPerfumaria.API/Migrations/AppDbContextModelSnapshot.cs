@@ -66,6 +66,9 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<DateTime>("DataCadastro")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateOnly?>("DataNascimento")
+                        .HasColumnType("date");
+
                     b.Property<string>("Email")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
@@ -170,6 +173,80 @@ namespace SistemaPerfumaria.API.Migrations
                     b.ToTable("despesas", (string)null);
                 });
 
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ImagemArquivo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AtualizadaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Dados")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<int>("RegistroId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TipoConteudo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tipo", "RegistroId")
+                        .IsUnique();
+
+                    b.ToTable("imagens", (string)null);
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemPedidoCompra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CustoUnitario")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("PedidoCompraId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("PrecoRevista")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("ProdutoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoCompraId");
+
+                    b.HasIndex("ProdutoId");
+
+                    b.ToTable("itens_pedido_compra", (string)null);
+                });
+
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemVenda", b =>
                 {
                     b.Property<int>("Id")
@@ -221,9 +298,22 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("ImagemAtualizadaEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("PedidoMinimoPontos")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("PercentualDesconto")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int?>("PrazoPagamentoDias")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -395,6 +485,76 @@ namespace SistemaPerfumaria.API.Migrations
                     b.ToTable("parcelas", (string)null);
                 });
 
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.PedidoCompra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DataFaturamento")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("DataPagamento")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("DataVencimento")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("DespesaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MarcaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Modalidade")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<decimal>("PercentualDesconto")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int?>("Pontos")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Situacao")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ValorJuros")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<decimal>("ValorMulta")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataFaturamento");
+
+                    b.HasIndex("DespesaId");
+
+                    b.HasIndex("MarcaId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("Situacao", "DataVencimento");
+
+                    b.ToTable("pedidos_compra", (string)null);
+                });
+
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Produto", b =>
                 {
                     b.Property<int>("Id")
@@ -420,8 +580,8 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<int>("EstoqueMinimo")
-                        .HasColumnType("integer");
+                    b.Property<DateTime?>("ImagemAtualizadaEm")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("MarcaId")
                         .HasColumnType("integer");
@@ -460,6 +620,41 @@ namespace SistemaPerfumaria.API.Migrations
                     b.HasIndex("MarcaId");
 
                     b.ToTable("produtos", (string)null);
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.RecuperacaoSenha", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CodigoHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiraEmUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Tentativas")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UsadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "CriadoEm");
+
+                    b.ToTable("recuperacoes_senha", (string)null);
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.RegistroAuditoria", b =>
@@ -513,6 +708,9 @@ namespace SistemaPerfumaria.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AceitouPoliticaEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean");
 
@@ -533,6 +731,10 @@ namespace SistemaPerfumaria.API.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("VersaoPoliticaAceita")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.HasKey("Id");
 
@@ -616,6 +818,25 @@ namespace SistemaPerfumaria.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemPedidoCompra", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.PedidoCompra", "PedidoCompra")
+                        .WithMany("Itens")
+                        .HasForeignKey("PedidoCompraId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
+                        .WithMany()
+                        .HasForeignKey("ProdutoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PedidoCompra");
+
+                    b.Navigation("Produto");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemVenda", b =>
@@ -710,6 +931,32 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Navigation("Venda");
                 });
 
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.PedidoCompra", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Despesa", "Despesa")
+                        .WithMany()
+                        .HasForeignKey("DespesaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Marca", "Marca")
+                        .WithMany()
+                        .HasForeignKey("MarcaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Despesa");
+
+                    b.Navigation("Marca");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Produto", b =>
                 {
                     b.HasOne("SistemaPerfumaria.API.Entidades.Categoria", "Categoria")
@@ -725,6 +972,17 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Navigation("Categoria");
 
                     b.Navigation("Marca");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.RecuperacaoSenha", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.RegistroAuditoria", b =>
@@ -768,6 +1026,11 @@ namespace SistemaPerfumaria.API.Migrations
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Parcela", b =>
                 {
                     b.Navigation("Pagamentos");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.PedidoCompra", b =>
+                {
+                    b.Navigation("Itens");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Venda", b =>

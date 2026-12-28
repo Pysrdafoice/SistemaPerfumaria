@@ -15,6 +15,13 @@ export interface BrandSlide {
   name: string;
 }
 
+export interface CategorySlide {
+  id: 'perfumes' | 'maquiagem' | 'roupas' | 'acessorios' | 'cuidados' | 'mais';
+  title: string;
+  description: string;
+  tags: string[];
+}
+
 export interface PillarItem {
   icon: PillarIconType;
   title: string;

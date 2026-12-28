@@ -1,4 +1,6 @@
-import type { NavItem, BrandSlide, PillarItem, PlanItem, FeatureItem, StepData } from './landing.models';
+import type {
+  NavItem, BrandSlide, CategorySlide, PillarItem, PlanItem, FeatureItem, StepData,
+} from './landing.models';
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'inicio', label: 'Início' },
@@ -15,6 +17,51 @@ export const BRANDS: BrandSlide[] = [
   { id: 'jequiti', name: 'Jequiti' },
   { id: 'abelha-rainha', name: 'Abelha Rainha' },
   { id: 'zero', name: 'Zero' },
+];
+
+export const CATEGORIES: CategorySlide[] = [
+  {
+    id: 'perfumes',
+    title: 'Perfumes e fragrâncias',
+    description:
+      'Cadastre cada frasco com marca, volume em ml e linha, e veja na hora quantas unidades ainda restam.',
+    tags: ['Perfumaria', 'Colônias', 'Kits'],
+  },
+  {
+    id: 'maquiagem',
+    title: 'Maquiagem',
+    description:
+      'Batons, bases, paletas e demais itens de beleza organizados por marca e categoria, sem anotações soltas.',
+    tags: ['Batons', 'Bases', 'Paletas'],
+  },
+  {
+    id: 'roupas',
+    title: 'Roupas masculinas e femininas',
+    description:
+      'Peças de moda separadas por categoria, com preço e estoque sempre à mão para a sua revenda.',
+    tags: ['Moda feminina', 'Moda masculina', 'Coleções'],
+  },
+  {
+    id: 'acessorios',
+    title: 'Acessórios',
+    description:
+      'Bolsas, bijuterias, óculos e complementos cadastrados com preço e quantidade para consulta rápida.',
+    tags: ['Bolsas', 'Bijuterias', 'Óculos'],
+  },
+  {
+    id: 'cuidados',
+    title: 'Cuidados com a pele e o corpo',
+    description:
+      'Hidratantes, cremes e kits de cuidado com controle de reposição para você nunca ficar sem o essencial.',
+    tags: ['Hidratantes', 'Cremes', 'Kits'],
+  },
+  {
+    id: 'mais',
+    title: 'E muito mais',
+    description:
+      'Crie as suas próprias categorias e adapte o sistema a tudo o que você revende, do jeito que fizer sentido para o seu negócio.',
+    tags: ['Categorias livres', 'Sem limite de itens'],
+  },
 ];
 
 export const PILLARS: PillarItem[] = [
@@ -218,3 +265,6 @@ export const STEPS: StepData[] = [
   },
 ];
 
+export {
+  PRIVACY_VERSION, PRIVACY_UPDATED_AT, PRIVACY_CONTACT, PRIVACY_SECTIONS,
+} from '../../core/politica/politica-privacidade';

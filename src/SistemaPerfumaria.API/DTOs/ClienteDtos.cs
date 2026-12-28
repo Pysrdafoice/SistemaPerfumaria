@@ -11,7 +11,8 @@ public record ClienteDto(
     NivelCliente Nivel,
     bool Ativo,
     DateTime DataCadastro,
-    string? Observacao);
+    string? Observacao,
+    DateOnly? DataNascimento);
 
 public class ClienteSalvarDto
 {
@@ -29,6 +30,8 @@ public class ClienteSalvarDto
 
     [EnumDataType(typeof(NivelCliente), ErrorMessage = "Nível de cliente inválido.")]
     public NivelCliente Nivel { get; set; } = NivelCliente.Nivel1;
+
+    public DateOnly? DataNascimento { get; set; }
 
     public bool Ativo { get; set; } = true;
 

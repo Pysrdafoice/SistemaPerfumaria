@@ -336,3 +336,10 @@ td small {
     padding: 18px;
   }
 }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { min-height: 34px; padding: 0 12px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--fundo-card); color: var(--texto-medio); font: inherit; font-size: 12px; cursor: pointer; }
+.chip.active { border-color: var(--cor-primaria); background: var(--fundo-suave); color: var(--cor-primaria); font-weight: 600; }
+.birthday { color: var(--texto-medio); font-size: 12px; white-space: nowrap; }
+.birthday.today { padding: 3px 9px; border-radius: 999px; background: #f6ecd2; color: #7a5a14; font-weight: 700; }
+.field-hint { color: var(--texto-fraco); font-size: 10px; font-weight: 400; line-height: 1.4; }

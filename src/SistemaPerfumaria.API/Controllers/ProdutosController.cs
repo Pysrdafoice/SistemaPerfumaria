@@ -29,7 +29,7 @@ public class ProdutosController : ControllerBase
         Ok(await _servico.ObterPorIdAsync(id));
 
     [HttpPost]
-    public async Task<ActionResult<ProdutoDto>> Criar(ProdutoSalvarDto dto)
+    public async Task<ActionResult<ProdutoDto>> Criar(ProdutoCriarDto dto)
     {
         var produto = await _servico.CriarAsync(dto);
         return CreatedAtAction(nameof(ObterPorId), new { id = produto.Id }, produto);

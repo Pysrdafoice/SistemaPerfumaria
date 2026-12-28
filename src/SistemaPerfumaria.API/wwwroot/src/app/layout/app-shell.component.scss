@@ -148,38 +148,66 @@
 .page-content {
   padding: 30px 34px 48px;
 }
-@media (max-width: 800px) {
+.topbar-esquerda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.menu-botao,
+.menu-fundo {
+  display: none;
+}
+
+/* Celular e tablet: a barra lateral vira uma gaveta aberta pelo botão hambúrguer */
+@media (max-width: 1024px) {
   .app-layout {
     grid-template-columns: 1fr;
   }
-  .sidebar {
-    position: static;
-    height: auto;
-    padding: 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--borda);
-  }
-  .brand {
-    padding-bottom: 16px;
-  }
-  .menu-label {
-    display: none;
-  }
-  .navigation {
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .navigation-item {
+  .menu-botao {
+    display: inline-grid;
     flex: 0 0 auto;
-    min-height: 38px;
-    padding: 0 10px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--texto-forte);
+    cursor: pointer;
   }
-  .sidebar-bottom {
-    display: flex;
-    margin-top: 10px;
-    padding-top: 10px;
+  .menu-botao:hover {
+    background: var(--fundo-sutil);
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min(290px, 86vw);
+    height: 100dvh;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+  .sidebar.aberto {
+    transform: none;
+    visibility: visible;
+    box-shadow: 0 0 40px var(--sombra-forte);
+    transition:
+      transform 0.22s ease,
+      visibility 0s;
+  }
+  .menu-fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    border: 0;
+    background: var(--sobreposicao-forte);
+    cursor: pointer;
   }
   .topbar {
     min-height: 68px;
@@ -190,14 +218,167 @@
   }
 }
 @media (max-width: 480px) {
-  .navigation-item {
-    font-size: 0;
-    gap: 0;
-  }
-  .navigation .nav-icon {
-    font-size: 18px;
-  }
   .user-info > span:last-child {
     display: none;
+  }
+  .topbar-acoes {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar.aberto {
+    transition: none;
+  }
+}
+
+/* Aviso de nova versão da Política de Privacidade (LGPD): bloqueia o painel até o aceite */
+.politica-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--sobreposicao-forte);
+}
+.politica-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  background: var(--fundo-card);
+  color: var(--texto-forte);
+  box-shadow: 0 24px 60px var(--sombra-forte);
+}
+.politica-card h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.politica-card p,
+.politica-card li {
+  margin: 0;
+  color: var(--texto-medio);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.politica-selo {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--fundo-suave);
+  color: var(--texto-marca);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.politica-resumo,
+.politica-texto ul {
+  list-style: disc;
+}
+.politica-resumo {
+  margin: 0;
+  padding-left: 20px;
+}
+.politica-detalhes {
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--fundo-sutil);
+}
+.politica-detalhes summary {
+  padding: 10px 12px;
+  color: var(--cor-primaria);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.politica-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 260px;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+}
+.politica-texto h3 {
+  margin: 0 0 4px;
+  color: var(--texto-forte);
+  font-size: 14px;
+}
+.politica-texto ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+.politica-erro {
+  padding: 8px 12px;
+  border: 1px solid var(--borda-perigo);
+  border-radius: 10px;
+  background: var(--fundo-perigo);
+  color: var(--texto-perigo) !important;
+}
+.politica-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+.politica-sair,
+.politica-aceitar {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.politica-sair {
+  border: 1px solid var(--borda-forte);
+  background: transparent;
+  color: var(--texto-secundario);
+}
+.politica-aceitar {
+  border: 0;
+  background: var(--cor-primaria);
+  color: var(--texto-inverso);
+}
+.politica-aceitar:hover:not(:disabled) {
+  background: var(--cor-primaria-forte);
+}
+.politica-sair:disabled,
+.politica-aceitar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+@media (max-width: 480px) {
+  .politica-acoes {
+    flex-direction: column-reverse;
+  }
+  .politica-sair,
+  .politica-aceitar {
+    width: 100%;
+  }
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .menu-fundo {
+    display: none !important;
+  }
+  .app-layout {
+    display: block;
+  }
+  .page-content {
+    padding: 0;
   }
 }

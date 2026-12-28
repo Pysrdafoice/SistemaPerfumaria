@@ -4,10 +4,18 @@ import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { CadastroRequest, LoginRequest, LoginResponse } from './auth.models';
+import { PRIVACY_VERSION } from '../politica/politica-privacidade';
+import {
+  CadastroRequest,
+  LoginRequest,
+  LoginResponse,
+  MensagemResponse,
+  RedefinirSenhaRequest,
+} from './auth.models';
 
 const TOKEN_KEY = 'minha_perfumaria_token';
 const USER_KEY = 'minha_perfumaria_usuario';
+const POLITICA_KEY = 'minha_perfumaria_politica_pendente';
 
 /** Lê o "exp" do JWT. Token ilegível é tratado como expirado. */
 function tokenExpirado(token: string): boolean {
@@ -28,7 +36,12 @@ export class AuthService {
   private readonly tokenSignal = signal(this.lerSessao(TOKEN_KEY));
   private readonly nomeSignal = signal(this.lerSessao(USER_KEY));
 
+  private readonly politicaPendenteSignal = signal(this.lerSessao(POLITICA_KEY) === '1');
+
   readonly nomeUsuario = this.nomeSignal.asReadonly();
+
+  /** Verdadeiro enquanto o usuário não aceitar a versão vigente da Política de Privacidade. */
+  readonly politicaPendente = this.politicaPendenteSignal.asReadonly();
 
   autenticado(): boolean {
     return this.obterToken() !== null;
@@ -57,14 +70,45 @@ export class AuthService {
       .pipe(tap((resposta) => this.salvarSessao(resposta)));
   }
 
+  /** Pede o código de 6 números por e-mail. A API responde igual exista ou não o e-mail. */
+  solicitarRecuperacaoSenha(email: string): Observable<MensagemResponse> {
+    return this.http.post<MensagemResponse>(`${environment.apiUrl}/Auth/esqueci-senha`, { email });
+  }
+
+  /** Troca a senha com o código recebido. Não inicia sessão: a pessoa entra depois com a senha nova. */
+  redefinirSenha(dados: RedefinirSenhaRequest): Observable<MensagemResponse> {
+    return this.http.post<MensagemResponse>(`${environment.apiUrl}/Auth/redefinir-senha`, dados);
+  }
+
+  /** Registra na API o aceite da política vigente e libera o painel. */
+  aceitarPolitica(): Observable<void> {
+    return this.http
+      .post<void>(`${environment.apiUrl}/Politica/aceitar`, { versaoPolitica: PRIVACY_VERSION })
+      .pipe(tap(() => this.definirPoliticaPendente(false)));
+  }
+
   sair(): void {
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(USER_KEY);
+      sessionStorage.removeItem(POLITICA_KEY);
     }
 
     this.tokenSignal.set(null);
     this.nomeSignal.set(null);
+    this.politicaPendenteSignal.set(false);
+  }
+
+  private definirPoliticaPendente(pendente: boolean): void {
+    if (isPlatformBrowser(this.platformId)) {
+      if (pendente) {
+        sessionStorage.setItem(POLITICA_KEY, '1');
+      } else {
+        sessionStorage.removeItem(POLITICA_KEY);
+      }
+    }
+
+    this.politicaPendenteSignal.set(pendente);
   }
 
   private salvarSessao(resposta: LoginResponse): void {
@@ -75,6 +119,7 @@ export class AuthService {
 
     this.tokenSignal.set(resposta.token);
     this.nomeSignal.set(resposta.nome);
+    this.definirPoliticaPendente(resposta.politicaPendente === true);
   }
 
   private lerSessao(chave: string): string | null {

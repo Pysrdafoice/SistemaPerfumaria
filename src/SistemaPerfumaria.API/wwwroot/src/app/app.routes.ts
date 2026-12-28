@@ -20,6 +20,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'recuperar-senha',
+    canActivate: [visitanteGuard],
+    loadComponent: () =>
+      import('./pages/recuperar-senha/recuperar-senha.component').then(
+        (module) => module.RecuperarSenhaComponent,
+      ),
+  },
+  {
     path: 'painel',
     component: AppShellComponent,
     canActivate: [authGuard],
@@ -55,6 +63,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'compras',
+        loadComponent: () =>
+          import('./pages/compras/compras.component').then(
+            (module) => module.ComprasComponent,
+          ),
+      },
+      {
+        path: 'acerto',
+        loadComponent: () =>
+          import('./pages/acerto/acerto.component').then(
+            (module) => module.AcertoComponent,
+          ),
+      },
+      {
         path: 'estoque',
         loadComponent: () =>
           import('./pages/estoque/estoque.component').then(
@@ -87,6 +109,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/notas/notas.component').then(
             (module) => module.NotasComponent,
+          ),
+      },
+      {
+        path: 'tutorial',
+        loadComponent: () =>
+          import('./pages/tutorial/tutorial.component').then(
+            (module) => module.TutorialComponent,
           ),
       },
       {

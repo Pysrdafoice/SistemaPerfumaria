@@ -6,6 +6,10 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <style>
+      body { margin: 0; background: #faf7f5; }
+      :root[data-tema="escuro"] body { background: #151012; }
+    </style>
     <script>
       (function () {
         try {
@@ -21,6 +25,12 @@
     </script>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <div class="tela-carregamento" role="status" aria-live="polite">
+        <div class="tela-carregamento__marca" aria-hidden="true"><span>MP</span></div>
+        <p class="tela-carregamento__nome">Minha Perfumaria</p>
+        <p class="tela-carregamento__texto">Carregando…</p>
+      </div>
+    </app-root>
   </body>
 </html>

@@ -25,6 +25,7 @@ public static class DependenciasExtensions
 
         servicos.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
         servicos.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+        servicos.AddScoped<IRecuperacaoSenhaRepositorio, RecuperacaoSenhaRepositorio>();
 
         servicos.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
         servicos.AddScoped<IMarcaRepositorio, MarcaRepositorio>();
@@ -36,7 +37,11 @@ public static class DependenciasExtensions
         servicos.AddScoped<IParcelaRepositorio, ParcelaRepositorio>();
         servicos.AddScoped<IPagamentoRepositorio, PagamentoRepositorio>();
         servicos.AddScoped<IDespesaRepositorio, DespesaRepositorio>();
+        servicos.AddScoped<IPedidoCompraRepositorio, PedidoCompraRepositorio>();
         servicos.AddScoped<IFinanceiroRepositorio, FinanceiroRepositorio>();
+        servicos.AddScoped<IAcertoRepositorio, AcertoRepositorio>();
+        servicos.AddScoped<IPainelRepositorio, PainelRepositorio>();
+        servicos.AddScoped<IImagemRepositorio, ImagemRepositorio>();
         servicos.AddScoped<INotaRepositorio, NotaRepositorio>();
         servicos.AddScoped<IConfiguracaoNegocioRepositorio, ConfiguracaoNegocioRepositorio>();
 
@@ -49,6 +54,7 @@ public static class DependenciasExtensions
         servicos.AddScoped<IUsuarioAtual, UsuarioAtual>();
         servicos.AddScoped<IHashSenhaServico, HashSenhaServico>();
         servicos.AddScoped<IAuthService, AuthService>();
+        servicos.AddScoped<IEmailServico, EmailSmtpServico>();
 
         servicos.AddScoped<IAuditoriaServico, AuditoriaServico>();
         servicos.AddScoped<ICategoriaServico, CategoriaServico>();
@@ -59,7 +65,11 @@ public static class DependenciasExtensions
         servicos.AddScoped<IVendaServico, VendaServico>();
         servicos.AddScoped<IParcelaServico, ParcelaServico>();
         servicos.AddScoped<IDespesaServico, DespesaServico>();
+        servicos.AddScoped<IPedidoCompraServico, PedidoCompraServico>();
         servicos.AddScoped<IFinanceiroServico, FinanceiroServico>();
+        servicos.AddScoped<IAcertoServico, AcertoServico>();
+        servicos.AddScoped<IPainelServico, PainelServico>();
+        servicos.AddScoped<IImagemServico, ImagemServico>();
         servicos.AddScoped<INotaServico, NotaServico>();
         servicos.AddScoped<IConfiguracaoNegocioServico, ConfiguracaoNegocioServico>();
 

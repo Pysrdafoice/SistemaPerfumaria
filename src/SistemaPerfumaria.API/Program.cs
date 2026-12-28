@@ -19,6 +19,10 @@ builder.Services.AddSingleton(
     builder.Configuration.GetSection("Autenticacao").Get<AutenticacaoConfiguracao>()
     ?? new AutenticacaoConfiguracao());
 
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection("Email").Get<EmailConfiguracao>()
+    ?? new EmailConfiguracao());
+
 builder.Services.AddControllers();
 builder.Services.AdicionarPersistencia(builder.Configuration);
 builder.Services.AdicionarServicosDaAplicacao();

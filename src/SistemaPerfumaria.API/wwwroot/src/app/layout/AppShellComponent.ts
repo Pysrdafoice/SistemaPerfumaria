@@ -1,6 +1,9 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, HostListener, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, finalize } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { PRIVACY_SECTIONS, PRIVACY_UPDATED_AT } from '../core/politica/politica-privacidade';
 import { AlternarTemaComponent } from './alternar-tema/alternar-tema.component';
 
 @Component({
@@ -13,6 +16,48 @@ import { AlternarTemaComponent } from './alternar-tema/alternar-tema.component';
 export class AppShellComponent {
   readonly autenticacao = inject(AuthService);
   private readonly router = inject(Router);
+
+  /** Menu lateral em gaveta: só vale em celular e tablet. No computador a barra fica sempre aberta. */
+  readonly menuAberto = signal(false);
+
+  constructor() {
+    // Ao escolher uma tela, a gaveta fecha sozinha.
+    this.router.events
+      .pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.menuAberto.set(false));
+  }
+
+  alternarMenu(): void {
+    this.menuAberto.update((aberto) => !aberto);
+  }
+
+  @HostListener('document:keydown.escape')
+  fecharMenu(): void {
+    this.menuAberto.set(false);
+  }
+
+  readonly secoesPolitica = PRIVACY_SECTIONS;
+  readonly politicaAtualizadaEm = PRIVACY_UPDATED_AT;
+  readonly aceitando = signal(false);
+  readonly erroAceite = signal<string | null>(null);
+
+  aceitarPolitica(): void {
+    this.erroAceite.set(null);
+    this.aceitando.set(true);
+
+    this.autenticacao
+      .aceitarPolitica()
+      .pipe(finalize(() => this.aceitando.set(false)))
+      .subscribe({
+        error: () =>
+          this.erroAceite.set(
+            'Não foi possível registrar o aceite agora. Tente novamente em instantes.',
+          ),
+      });
+  }
 
   sair(): void {
     this.autenticacao.sair();

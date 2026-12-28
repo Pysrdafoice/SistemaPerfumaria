@@ -1,0 +1,66 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">AJUDA</p>
+    <h1>Como usar o sistema</h1>
+    <p class="subtitle">
+      Um guia rápido, do primeiro acesso até o fechamento do mês. Você pode voltar aqui quando quiser.
+    </p>
+  </div>
+</section>
+
+<section class="content-card" aria-labelledby="titulo-passos">
+  <div class="section-heading">
+    <div>
+      <h2 id="titulo-passos">Comece por aqui</h2>
+      <p>Siga a ordem abaixo na primeira vez. Depois, o dia a dia é só registrar vendas e recebimentos.</p>
+    </div>
+  </div>
+  <ol class="steps">
+    @for (passo of passos; track passo.titulo; let i = $index) {
+      <li class="step">
+        <span class="step-number" aria-hidden="true">{{ i + 1 }}</span>
+        <div class="step-body">
+          <h3>{{ passo.titulo }}</h3>
+          <p>{{ passo.texto }}</p>
+          <a class="step-link" [routerLink]="passo.rota">{{ passo.acao }} →</a>
+        </div>
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="content-card" aria-labelledby="titulo-telas">
+  <div class="section-heading">
+    <div>
+      <h2 id="titulo-telas">O que cada tela faz</h2>
+      <p>Toque em uma tela para abrir.</p>
+    </div>
+  </div>
+  <div class="screens">
+    @for (tela of telas; track tela.nome) {
+      <a class="screen" [routerLink]="tela.rota">
+        <span class="screen-icon" aria-hidden="true">{{ tela.icone }}</span>
+        <span class="screen-text">
+          <strong>{{ tela.nome }}</strong>
+          <small>{{ tela.texto }}</small>
+        </span>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="content-card" aria-labelledby="titulo-duvidas">
+  <div class="section-heading">
+    <div>
+      <h2 id="titulo-duvidas">Dúvidas comuns</h2>
+    </div>
+  </div>
+  <div class="faq">
+    @for (item of perguntas; track item.pergunta) {
+      <details>
+        <summary>{{ item.pergunta }}</summary>
+        <p>{{ item.resposta }}</p>
+      </details>
+    }
+  </div>
+</section>

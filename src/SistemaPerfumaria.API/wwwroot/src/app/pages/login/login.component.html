@@ -17,6 +17,10 @@
     <h1 id="titulo-login">Bem-vinda de volta</h1>
     <p class="sub">Entre para gerenciar sua loja.</p>
 
+    @if (senhaAlterada) {
+      <p class="success" role="status">Senha alterada com sucesso. Entre com a nova senha.</p>
+    }
+
     <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
       <label for="email">E-mail</label>
       <input
@@ -41,6 +45,8 @@
       @if (form.controls.senha.touched && form.controls.senha.invalid) {
         <small>Informe sua senha.</small>
       }
+
+      <a class="forgot" routerLink="/recuperar-senha">Esqueci minha senha</a>
 
       @if (erro()) {
         <p class="error" role="alert">{{ erro() }}</p>

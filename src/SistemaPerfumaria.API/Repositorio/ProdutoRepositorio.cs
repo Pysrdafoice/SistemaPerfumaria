@@ -44,7 +44,7 @@ public class ProdutoRepositorio : IProdutoRepositorio
             .AsNoTracking()
             .Include(p => p.Marca)
             .Include(p => p.Categoria)
-            .Where(p => p.Ativo && p.QuantidadeEstoque <= p.EstoqueMinimo)
+            .Where(p => p.Ativo && p.QuantidadeEstoque <= Produto.EstoqueMinimo)
             .OrderBy(p => p.QuantidadeEstoque)
             .ThenBy(p => p.Nome)
             .ToListAsync();

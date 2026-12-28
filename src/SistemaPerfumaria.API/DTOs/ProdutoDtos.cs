@@ -19,11 +19,13 @@ public record ProdutoDto(
     int QuantidadeEstoque,
     int EstoqueMinimo,
     int QuantidadeDesejadaEstoque,
-    bool Ativo);
+    bool Ativo,
+    DateTime DataCadastro,
+    long? ImagemVersao);
 
 /// <summary>
 /// Não recebe QuantidadeEstoque: o estoque só muda por movimentação (etapa 2).
-/// O produto novo começa com estoque zero.
+/// O estoque mínimo também não é informado: é fixo e automático (Produto.EstoqueMinimo).
 /// </summary>
 public class ProdutoSalvarDto
 {
@@ -55,11 +57,17 @@ public class ProdutoSalvarDto
     [Range(0, 99999999.99, ErrorMessage = "O preço de venda deve ser maior ou igual a zero.")]
     public decimal PrecoVenda { get; set; }
 
-    [Range(0, int.MaxValue, ErrorMessage = "O estoque mínimo não pode ser negativo.")]
-    public int EstoqueMinimo { get; set; }
-
     [Range(0, int.MaxValue, ErrorMessage = "A quantidade desejada não pode ser negativa.")]
     public int QuantidadeDesejadaEstoque { get; set; }
 
     public bool Ativo { get; set; } = true;
+}
+
+/// <summary>
+/// Cadastro de produto novo. A quantidade inicial, se informada, vira a primeira entrada de estoque.
+/// </summary>
+public class ProdutoCriarDto : ProdutoSalvarDto
+{
+    [Range(0, 1000000, ErrorMessage = "A quantidade inicial deve estar entre 0 e 1.000.000.")]
+    public int QuantidadeInicial { get; set; }
 }

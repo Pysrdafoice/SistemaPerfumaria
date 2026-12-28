@@ -78,6 +78,7 @@
             <th>Preço de custo</th>
             <th>Preço de venda</th>
             <th>Estoque</th>
+            <th>Cadastro</th>
             <th>Situação</th>
             <th class="actions-heading">Ações</th>
           </tr>
@@ -86,11 +87,22 @@
           @for (produto of produtos(); track produto.id) {
             <tr>
               <td>
-                <strong>{{ produto.nome }}</strong><small>{{
-                  produto.medida
-                    ? produto.medida + ' ' + formatarUnidade(produto.unidade)
-                    : produto.descricao || 'Sem descrição'
-                }}</small>
+                <div class="product-cell">
+                  <span class="thumb" [class.empty]="!produto.imagemVersao">
+                    @if (urlFoto(produto); as foto) {
+                      <img [src]="foto" [alt]="'Foto de ' + produto.nome" loading="lazy" draggable="false" />
+                    } @else {
+                      <span aria-hidden="true">▣</span>
+                    }
+                  </span>
+                  <span>
+                    <strong>{{ produto.nome }}</strong><small>{{
+                      produto.medida
+                        ? produto.medida + ' ' + formatarUnidade(produto.unidade)
+                        : produto.descricao || 'Sem descrição'
+                    }}</small>
+                  </span>
+                </div>
               </td>
               <td>{{ produto.codigoCatalogo || '—' }}</td>
               <td>
@@ -116,6 +128,7 @@
                   >{{ produto.quantidadeEstoque }} un.<small>mín. {{ produto.estoqueMinimo }} un.</small></span
                 >
               </td>
+              <td>{{ produto.dataCadastro | date: 'dd/MM/yyyy' }}</td>
               <td>
                 <span class="status-tag" [class.inactive]="!produto.ativo">{{
                   produto.ativo ? 'Ativo' : 'Inativo'
@@ -173,6 +186,17 @@
 
       <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
         <div class="form-grid">
+          <div class="full-width">
+            <app-campo-imagem
+              rotulo="Foto do produto"
+              [urlAtual]="produtoEmEdicao() ? urlFoto(produtoEmEdicao()!) : null"
+              (escolhida)="fotoNova = $event; removerFoto = false"
+              (removida)="fotoNova = null; removerFoto = true"
+            />
+          </div>
+          @if (produtoEmEdicao(); as atual) {
+            <p class="full-width registered-at">Cadastrado em {{ atual.dataCadastro | date: 'dd/MM/yyyy' }}</p>
+          }
           <label class="form-field full-width"
             >Nome do produto *
             <input
@@ -286,24 +310,36 @@
               <small class="field-error">Use no máximo duas casas decimais.</small>
             }
           </label>
-          <label class="form-field"
-            >Estoque mínimo *
-            <input
-              type="number"
-              min="0"
-              step="1"
-              formControlName="estoqueMinimo"
-              placeholder="Ex.: 5"
-              [class.invalid]="formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.invalid"
-            />
-            @if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('required')) {
-              <small class="field-error">Informe o estoque mínimo.</small>
-            } @else if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('min')) {
-              <small class="field-error">O estoque mínimo não pode ser negativo.</small>
-            } @else if (formulario.controls.estoqueMinimo.touched && formulario.controls.estoqueMinimo.hasError('inteiro')) {
-              <small class="field-error">Informe uma quantidade inteira.</small>
-            }
-          </label>
+          @if (sugestaoCusto(); as sugestao) {
+            <p class="cost-hint full-width">
+              Com o desconto de {{ sugestao.desconto }}% da marca, o custo é
+              <strong>{{ sugestao.custo | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+              e o lucro vendendo pelo preço de revista é
+              <strong>{{ sugestao.lucro | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>.
+              <button type="button" class="text-button" (click)="usarCustoSugerido()">Usar este custo</button>
+            </p>
+          }
+          @if (!produtoEmEdicao()) {
+            <label class="form-field"
+              >Quantidade inicial em estoque
+              <input
+                type="number"
+                min="0"
+                step="1"
+                formControlName="quantidadeInicial"
+                placeholder="Ex.: 10"
+                [class.invalid]="formulario.controls.quantidadeInicial.touched && formulario.controls.quantidadeInicial.invalid"
+              />
+              <small class="field-hint"
+                >Entra no estoque como a primeira entrada do produto. O alerta de estoque baixo é automático, quando restar 1.</small
+              >
+              @if (formulario.controls.quantidadeInicial.touched && formulario.controls.quantidadeInicial.hasError('min')) {
+                <small class="field-error">A quantidade inicial não pode ser negativa.</small>
+              } @else if (formulario.controls.quantidadeInicial.touched && formulario.controls.quantidadeInicial.hasError('inteiro')) {
+                <small class="field-error">Informe uma quantidade inteira.</small>
+              }
+            </label>
+          }
           <label class="form-field"
             >Quantidade desejada *
             <input

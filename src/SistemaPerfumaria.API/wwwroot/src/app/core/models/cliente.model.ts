@@ -7,6 +7,8 @@ export interface Cliente {
   ativo: boolean;
   dataCadastro: string;
   observacao: string | null;
+  /** Data de nascimento (AAAA-MM-DD). Serve para o filtro de aniversariantes. */
+  dataNascimento: string | null;
 }
 
 export interface ClienteSalvar {
@@ -16,4 +18,5 @@ export interface ClienteSalvar {
   nivel: number;
   ativo: boolean;
   observacao: string | null;
+  dataNascimento: string | null;
 }

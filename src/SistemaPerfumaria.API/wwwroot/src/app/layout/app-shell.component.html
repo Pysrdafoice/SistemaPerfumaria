@@ -1,5 +1,5 @@
-<div class="app-layout">
-  <aside class="sidebar">
+<div class="app-layout" [attr.inert]="autenticacao.politicaPendente() ? '' : null">
+  <aside class="sidebar" id="menu-lateral" [class.aberto]="menuAberto()">
     <div class="brand">
       <span class="brand-mark">MP</span>
       <span>
@@ -28,6 +28,12 @@
       <a routerLink="/painel/catalogos" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
         <span class="nav-icon">▦</span> Marcas e categorias
       </a>
+      <a routerLink="/painel/compras" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">⇩</span> Compras
+      </a>
+      <a routerLink="/painel/acerto" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">∑</span> Acerto do mês
+      </a>
       <a routerLink="/painel/estoque" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
         <span class="nav-icon">▤</span> Estoque
       </a>
@@ -46,6 +52,9 @@
     </nav>
 
     <div class="sidebar-bottom">
+      <a routerLink="/painel/tutorial" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">?</span> Como usar
+      </a>
       <a
         routerLink="/painel/configuracoes"
         routerLinkActive="active"
@@ -60,11 +69,33 @@
     </div>
   </aside>
 
+  @if (menuAberto()) {
+    <button type="button" class="menu-fundo" aria-label="Fechar menu" (click)="fecharMenu()"></button>
+  }
+
   <main class="main-area">
     <header class="topbar">
-      <div>
-        <span class="topbar-caption">ÁREA DE GESTÃO</span>
-        <strong>Painel da loja</strong>
+      <div class="topbar-esquerda">
+        <button
+          type="button"
+          class="menu-botao"
+          aria-controls="menu-lateral"
+          [attr.aria-expanded]="menuAberto()"
+          [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'"
+          (click)="alternarMenu()"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            @if (menuAberto()) {
+              <path d="M6 6l12 12M18 6L6 18" />
+            } @else {
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            }
+          </svg>
+        </button>
+        <div>
+          <span class="topbar-caption">ÁREA DE GESTÃO</span>
+          <strong>Painel da loja</strong>
+        </div>
       </div>
       <div class="topbar-acoes">
         <app-alternar-tema />
@@ -82,3 +113,59 @@
     </section>
   </main>
 </div>
+
+@if (autenticacao.politicaPendente()) {
+  <div class="politica-overlay" role="dialog" aria-modal="true" aria-labelledby="politica-titulo">
+    <div class="politica-card">
+      <span class="politica-selo">Nova atualização</span>
+      <h2 id="politica-titulo">Atualizamos a Política de Privacidade</h2>
+      <p>
+        Para seguir a Lei Geral de Proteção de Dados (LGPD), explicamos com mais clareza como
+        tratamos os dados da sua conta e dos seus clientes. Para continuar usando o sistema, é
+        preciso ler e aceitar a nova versão.
+      </p>
+      <ul class="politica-resumo">
+        <li>Quais dados são tratados e para quê.</li>
+        <li>Onde os dados ficam guardados, inclusive em servidores fora do Brasil.</li>
+        <li>Seus direitos como titular e o que cabe a você ao cadastrar clientes.</li>
+      </ul>
+
+      <details class="politica-detalhes">
+        <summary>Ler a política completa (versão de {{ politicaAtualizadaEm }})</summary>
+        <div class="politica-texto">
+          @for (secao of secoesPolitica; track secao.id) {
+            <section>
+              <h3>{{ secao.title }}</h3>
+              @for (texto of secao.paragraphs ?? []; track texto) {
+                <p>{{ texto }}</p>
+              }
+              @if (secao.items) {
+                <ul>
+                  @for (item of secao.items; track item) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              }
+              @for (texto of secao.closing ?? []; track texto) {
+                <p>{{ texto }}</p>
+              }
+            </section>
+          }
+        </div>
+      </details>
+
+      @if (erroAceite()) {
+        <p class="politica-erro" role="alert">{{ erroAceite() }}</p>
+      }
+
+      <div class="politica-acoes">
+        <button type="button" class="politica-sair" (click)="sair()" [disabled]="aceitando()">
+          Sair da conta
+        </button>
+        <button type="button" class="politica-aceitar" (click)="aceitarPolitica()" [disabled]="aceitando()">
+          {{ aceitando() ? 'Registrando...' : 'Li e aceito a política' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

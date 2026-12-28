@@ -1,0 +1,246 @@
+<section class="page-header no-print">
+  <div>
+    <p class="eyebrow">PRESTAÇÃO DE CONTAS</p>
+    <h1>Acerto do mês</h1>
+    <p class="subtitle">
+      Vendas, lucro, boletos pagos e a pagar e estoque parado de cada marca.
+    </p>
+  </div>
+  <div class="header-actions">
+    <button class="secondary-button" type="button" (click)="imprimir()" [disabled]="!acerto()">
+      Imprimir / PDF
+    </button>
+    <button class="primary-button" type="button" (click)="baixarExcel()" [disabled]="!acerto() || baixando()">
+      {{ baixando() ? 'Gerando...' : 'Baixar Excel' }}
+    </button>
+  </div>
+</section>
+
+<section class="print-title" aria-hidden="true">
+  <h1>Acerto de {{ tituloDoMes() }}</h1>
+  <p>{{ nomeDaVisao() }}</p>
+</section>
+
+@if (erro()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
+
+<section class="toolbar no-print" aria-label="Escolha do mês e da marca">
+  <div class="month-picker">
+    <button class="secondary-button" type="button" (click)="mover(-1)" aria-label="Mês anterior">‹</button>
+    <input
+      type="month"
+      aria-label="Mês do acerto"
+      [value]="valorDoMes()"
+      [max]="anoAtualMes"
+      (change)="aoMudarMes($any($event.target).value)"
+    />
+    <button class="secondary-button" type="button" (click)="mover(1)" [disabled]="ehMesAtual()" aria-label="Próximo mês">›</button>
+  </div>
+  @if (acerto(); as dados) {
+    <div class="chips" role="group" aria-label="Escolher marca">
+      <button type="button" class="chip" [class.active]="marcaEscolhida() === null" (click)="escolherMarca(null)">
+        Todas
+      </button>
+      @for (marca of dados.marcas; track idDaMarca(marca)) {
+        <button type="button" class="chip" [class.active]="marcaEscolhida() === idDaMarca(marca)" (click)="escolherMarca(idDaMarca(marca))">
+          {{ marca.marca }}
+        </button>
+      }
+    </div>
+  }
+</section>
+
+@if (carregando() && !acerto()) {
+  <p class="empty-state">Carregando...</p>
+}
+
+@if (visao(); as v) {
+  <p class="month-caption">{{ tituloDoMes() }} · {{ nomeDaVisao() }}</p>
+
+  <section class="summary-grid" aria-label="Resumo do mês">
+    <div>
+      <small>Vendido no mês</small>
+      <strong>{{ v.valorVendido | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      <span>{{ v.quantidadeVendida }} unidade(s)</span>
+    </div>
+    <div class="highlight">
+      <small>Lucro das vendas</small>
+      <strong>{{ v.lucro | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      <span>Vendido menos o custo</span>
+    </div>
+    <div>
+      <small>Comprado da marca</small>
+      <strong>{{ v.comprasDoMes | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      <span>{{ v.pedidosDoMes }} pedido(s) faturado(s)</span>
+    </div>
+    <div>
+      <small>Pago à marca</small>
+      <strong>{{ v.totalPagoNoMes | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      <span>
+        @if (v.multaEJurosPagos > 0) {
+          Inclui {{ v.multaEJurosPagos | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }} de multa e juros
+        } @else {
+          Sem multa nem juros
+        }
+      </span>
+    </div>
+    <div [class.alert]="v.emAtraso > 0">
+      <small>Ainda a pagar</small>
+      <strong>{{ v.aindaAPagar | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      <span>
+        @if (v.emAtraso > 0) {
+          {{ v.emAtraso | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }} em atraso
+        } @else {
+          Nada em atraso
+        }
+      </span>
+    </div>
+    <div>
+      <small>Estoque (a custo)</small>
+      <strong>{{ v.valorEstoqueCusto | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      <span>{{ v.unidadesEmEstoque }} unidade(s) · {{ v.produtosParados }} parado(s)</span>
+    </div>
+  </section>
+
+  @if (marcaSelecionada(); as marca) {
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <h2>Boletos da marca</h2>
+          <p>Do mês e os que ainda estão a pagar.</p>
+        </div>
+      </div>
+      @if (marca.boletos.length === 0) {
+        <p class="empty-state">Nenhum boleto neste mês.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Faturamento</th>
+                <th>Vencimento</th>
+                <th>Situação</th>
+                <th>Pagamento</th>
+                <th class="num">Produtos</th>
+                <th class="num">Multa e juros</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (boleto of marca.boletos; track boleto.pedidoId) {
+                <tr>
+                  <td>#{{ boleto.pedidoId }}</td>
+                  <td>{{ dataBr(boleto.dataFaturamento) }}</td>
+                  <td>{{ dataBr(boleto.dataVencimento) }}</td>
+                  <td>
+                    <span class="status" [ngClass]="situacaoDoBoleto(boleto.situacao, boleto.emAtraso)">
+                      {{ textoDoBoleto(boleto.situacao, boleto.emAtraso) }}
+                    </span>
+                  </td>
+                  <td>{{ boleto.dataPagamento ? dataBr(boleto.dataPagamento) : '—' }}</td>
+                  <td class="num">{{ boleto.valorProdutos | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ boleto.valorMulta + boleto.valorJuros | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num"><strong>{{ boleto.valorTotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <h2>Produtos</h2>
+          <p>O que vendeu no mês e o que ainda está no estoque.</p>
+        </div>
+      </div>
+      @if (marca.produtos.length === 0) {
+        <p class="empty-state">Nenhum produto vendido ou em estoque.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th class="num">Vendidos</th>
+                <th class="num">Valor vendido</th>
+                <th class="num">Lucro</th>
+                <th class="num">Em estoque</th>
+                <th class="num">Estoque a custo</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (produto of marca.produtos; track produto.produtoId) {
+                <tr>
+                  <td>{{ produto.nome }}</td>
+                  <td class="num">{{ produto.quantidadeVendida }}</td>
+                  <td class="num">{{ produto.valorVendido | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ produto.lucro | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ produto.estoqueAtual }}</td>
+                  <td class="num">{{ produto.valorEstoqueCusto | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td>
+                    @if (produto.parado) {
+                      <span class="status idle">Parado</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Parado: tem estoque e não vendeu nada neste mês.</p>
+      }
+    </section>
+  } @else {
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <h2>Por marca</h2>
+          <p class="no-print">Toque em uma marca para ver os boletos e os produtos.</p>
+        </div>
+      </div>
+      @if (acerto()!.marcas.length === 0) {
+        <p class="empty-state">Cadastre uma marca para ver o acerto.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Marca</th>
+                <th class="num">Vendido</th>
+                <th class="num">Lucro</th>
+                <th class="num">Comprado</th>
+                <th class="num">Pago</th>
+                <th class="num">A pagar</th>
+                <th class="num">Estoque a custo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (marca of acerto()!.marcas; track idDaMarca(marca)) {
+                <tr class="clickable" (click)="escolherMarca(idDaMarca(marca))">
+                  <td><strong>{{ marca.marca }}</strong></td>
+                  <td class="num">{{ marca.valorVendido | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ marca.lucro | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ marca.comprasDoMes | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ marca.totalPagoNoMes | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num" [class.late-text]="marca.emAtraso > 0">{{ marca.aindaAPagar | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                  <td class="num">{{ marca.valorEstoqueCusto | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <p class="footnote">
+    Vendas e lucro são do mês escolhido (preço de venda menos o custo gravado em cada venda, sem contar
+    vendas canceladas). "Ainda a pagar", "em atraso" e estoque mostram a situação de hoje.
+  </p>
+}

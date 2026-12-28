@@ -17,10 +17,13 @@ import { ApiErrorResponse } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 
 import type {
-  ModalType, StepId, IntroPhase, NavItem, BrandSlide, PillarItem,
+  ModalType, StepId, IntroPhase, NavItem, BrandSlide, CategorySlide, PillarItem,
   FeatureItem, StepData, PlanItem,
 } from './landing.models';
-import { NAV_ITEMS, BRANDS, PILLARS, PLANS, FEATURES, STEPS } from './landing.data';
+import {
+  NAV_ITEMS, BRANDS, CATEGORIES, PILLARS, PLANS, FEATURES, STEPS,
+  PRIVACY_SECTIONS, PRIVACY_CONTACT, PRIVACY_UPDATED_AT, PRIVACY_VERSION,
+} from './landing.data';
 
 @Component({
   selector: 'app-root',
@@ -46,7 +49,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly carregando = signal<boolean>(false);
   readonly hangerPaused = signal<boolean>(false);
   readonly hangerDownloadNotice = signal<string | null>(null);
-  readonly activeBrandIndex = signal<number>(0);
+  readonly activeCategoryIndex = signal<number>(0);
+  readonly marqueePaused = signal<boolean>(false);
   readonly carouselPaused = signal<boolean>(false);
   readonly carouselHovered = signal<boolean>(false);
 
@@ -64,11 +68,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(10)]],
+    privacyAccepted: [false, [Validators.requiredTrue]],
   });
 
   readonly navItems = NAV_ITEMS;
 
   readonly brands = BRANDS;
+
+  readonly categories = CATEGORIES;
+
+  readonly privacySections = PRIVACY_SECTIONS;
+
+  readonly privacyContact = PRIVACY_CONTACT;
+
+  readonly privacyUpdatedAt = PRIVACY_UPDATED_AT;
+
+  /** Lista repetida para a faixa de logos correr em loop sem espaços vazios em telas largas. */
+  readonly marqueeBrands: BrandSlide[] = [...BRANDS, ...BRANDS];
 
   readonly pillars = PILLARS;
 
@@ -315,6 +331,33 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.activeModal.set(modal);
   }
 
+  /** Abre a Política de Privacidade e, se informado, rola até a seção pedida (ex.: 'direitos'). */
+  openPrivacy(sectionId?: string): void {
+    this.openModal('privacy');
+    if (!sectionId) {
+      return;
+    }
+    setTimeout(() => {
+      try {
+        document
+          .getElementById('mp-priv-' + sectionId)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch {
+        // Ignora falha de rolagem em ambientes restritos
+      }
+    }, 80);
+  }
+
+  scrollPrivacyTo(sectionId: string): void {
+    try {
+      document
+        .getElementById('mp-priv-' + sectionId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch {
+      // Ignora falha de rolagem em ambientes restritos
+    }
+  }
+
   selectPlan(plan: PlanItem): void {
     this.mobileMenuOpen.set(false);
     this.feedbackMessage.set(null);
@@ -363,8 +406,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   onRegisterSubmit(): void {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      const { name, email, password, privacyAccepted } = this.registerForm.controls;
+      const dadosValidos = name.valid && email.valid && password.valid;
       this.feedbackMessage.set(
-        'Preencha seu nome, um e-mail válido e uma senha com pelo menos 10 caracteres.'
+        dadosValidos && !privacyAccepted.value
+          ? 'Para criar a conta, é preciso ler e aceitar a Política de Privacidade.'
+          : 'Preencha seu nome, um e-mail válido e uma senha com pelo menos 10 caracteres.'
       );
       return;
     }
@@ -374,7 +421,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.carregando.set(true);
 
     this.autenticacao
-      .cadastrar({ nome: dados.name, email: dados.email, senha: dados.password })
+      .cadastrar({
+        nome: dados.name,
+        email: dados.email,
+        senha: dados.password,
+        aceitouPolitica: dados.privacyAccepted,
+        versaoPolitica: PRIVACY_VERSION,
+      })
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
         next: () => void this.router.navigateByUrl('/painel'),
@@ -464,10 +517,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private startCarouselAutoplay(): void {
     this.stopCarouselAutoplay();
     this.carouselTimer = setInterval(() => {
-      if (!this.carouselPaused() && !this.carouselHovered() && this.brands.length > 0) {
-        this.activeBrandIndex.update((index) => (index + 1) % this.brands.length);
+      if (!this.carouselPaused() && !this.carouselHovered() && this.categories.length > 0) {
+        this.activeCategoryIndex.update((index) => (index + 1) % this.categories.length);
       }
-    }, 3200);
+    }, 4200);
   }
 
   private stopCarouselAutoplay(): void {
@@ -477,31 +530,37 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  nextBrand(): void {
-    if (this.brands.length === 0) {
+  nextCategory(): void {
+    if (this.categories.length === 0) {
       return;
     }
-    this.activeBrandIndex.update((index) => (index + 1) % this.brands.length);
+    this.activeCategoryIndex.update((index) => (index + 1) % this.categories.length);
     this.startCarouselAutoplay();
   }
 
-  prevBrand(): void {
-    if (this.brands.length === 0) {
+  prevCategory(): void {
+    if (this.categories.length === 0) {
       return;
     }
-    this.activeBrandIndex.update((index) => (index - 1 + this.brands.length) % this.brands.length);
+    this.activeCategoryIndex.update(
+      (index) => (index - 1 + this.categories.length) % this.categories.length
+    );
     this.startCarouselAutoplay();
   }
 
-  selectBrand(index: number): void {
-    if (index >= 0 && index < this.brands.length) {
-      this.activeBrandIndex.set(index);
+  selectCategory(index: number): void {
+    if (index >= 0 && index < this.categories.length) {
+      this.activeCategoryIndex.set(index);
       this.startCarouselAutoplay();
     }
   }
 
   toggleCarouselAutoplay(): void {
     this.carouselPaused.update((paused) => !paused);
+  }
+
+  toggleMarquee(): void {
+    this.marqueePaused.update((paused) => !paused);
   }
 
   onCarouselMouseEnter(): void {
@@ -521,9 +580,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const delta = touchEndX - this.touchStartX;
     if (Math.abs(delta) > 40) {
       if (delta < 0) {
-        this.nextBrand();
+        this.nextCategory();
       } else {
-        this.prevBrand();
+        this.prevCategory();
       }
     }
   }

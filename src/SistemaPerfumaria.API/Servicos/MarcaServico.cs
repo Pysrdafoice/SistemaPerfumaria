@@ -2,17 +2,23 @@ using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Mapeamentos;
 using SistemaPerfumaria.API.Entidades;
+using SistemaPerfumaria.API.Enumeracoes;
 
 namespace SistemaPerfumaria.API.Servicos;
 
 public class MarcaServico : IMarcaServico
 {
     private readonly IMarcaRepositorio _marcas;
+    private readonly IImagemRepositorio _imagens;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
-    public MarcaServico(IMarcaRepositorio marcas, IUnidadeDeTrabalho unidadeDeTrabalho)
+    public MarcaServico(
+        IMarcaRepositorio marcas,
+        IImagemRepositorio imagens,
+        IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _marcas = marcas;
+        _imagens = imagens;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -35,7 +41,8 @@ public class MarcaServico : IMarcaServico
         if (await _marcas.NomeExisteAsync(nome))
             throw new InvalidOperationException($"Já existe uma marca com o nome '{nome}'.");
 
-        var marca = new Marca { Nome = nome, Ativa = dto.Ativa };
+        var marca = new Marca { Nome = nome };
+        Preencher(marca, nome, dto);
         _marcas.Adicionar(marca);
         await _unidadeDeTrabalho.SalvarAsync();
 
@@ -50,8 +57,7 @@ public class MarcaServico : IMarcaServico
         if (await _marcas.NomeExisteAsync(nome, ignorarId: id))
             throw new InvalidOperationException($"Já existe uma marca com o nome '{nome}'.");
 
-        marca.Nome = nome;
-        marca.Ativa = dto.Ativa;
+        Preencher(marca, nome, dto);
         await _unidadeDeTrabalho.SalvarAsync();
 
         return marca.ParaDto();
@@ -64,8 +70,23 @@ public class MarcaServico : IMarcaServico
         if (await _marcas.PossuiProdutosAsync(id))
             throw new InvalidOperationException("Não é possível excluir uma marca que possui produtos cadastrados.");
 
+        var imagem = await _imagens.ObterAsync(TipoImagem.Marca, id);
+        if (imagem is not null)
+            _imagens.Remover(imagem);
+
         _marcas.Remover(marca);
         await _unidadeDeTrabalho.SalvarAsync();
+    }
+
+    private static void Preencher(Marca marca, string nome, MarcaSalvarDto dto)
+    {
+        marca.Nome = nome;
+        marca.Ativa = dto.Ativa;
+        marca.PercentualDesconto = dto.PercentualDesconto.HasValue
+            ? Math.Round(dto.PercentualDesconto.Value, 2)
+            : null;
+        marca.PrazoPagamentoDias = dto.PrazoPagamentoDias;
+        marca.PedidoMinimoPontos = dto.PedidoMinimoPontos;
     }
 
     private async Task<Marca> ObterOuFalharAsync(int id) =>

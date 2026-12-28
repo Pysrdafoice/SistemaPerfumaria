@@ -87,6 +87,20 @@ O Angular estará em `http://localhost:4200`. O `environment.ts` aponta a API pa
 
 A política CORS `Frontend` permite explicitamente `http://localhost:4200`, além dos métodos e cabeçalhos necessários, incluindo `Authorization`. Não use `*` para origens. Configure a origem real do site separadamente antes de publicar.
 
+## Envio de e-mail (esqueci minha senha)
+
+A recuperação de senha envia um código de 6 números por e-mail (vale 15 minutos, uso único). Configure o servidor SMTP em User Secrets (desenvolvimento) ou em variáveis de ambiente (produção):
+
+```bash
+dotnet user-secrets set "Email:Host" "smtp.seuprovedor.com" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Email:Porta" "587" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Email:Usuario" "usuario-smtp" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Email:Senha" "senha-smtp" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Email:Remetente" "nao-responda@seudominio.com.br" --project src/SistemaPerfumaria.API
+```
+
+Em produção use `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha` e `Email__Remetente`. Sem essas configurações a API não envia o e-mail: em desenvolvimento o texto (com o código) aparece no log do console, e em produção só um aviso é registrado.
+
 ## 6. Testes e verificações
 
 A solução `SistemaPerfumaria.sln` deste checkout contém somente `SistemaPerfumaria.API`; não há projeto de testes de regras de negócio versionado no repositório atual. Portanto, não existe atualmente um comando de testes de regras que possa ser executado aqui. Quando um projeto de testes for incluído na solução, execute-o pela raiz com:

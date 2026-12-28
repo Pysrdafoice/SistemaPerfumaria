@@ -37,9 +37,6 @@ public class ProdutoConfiguracao : IEntityTypeConfiguration<Produto>
             .IsRequired()
             .IsConcurrencyToken();
 
-        builder.Property(p => p.EstoqueMinimo)
-            .IsRequired();
-
         builder.Property(p => p.QuantidadeDesejadaEstoque)
             .IsRequired();
 

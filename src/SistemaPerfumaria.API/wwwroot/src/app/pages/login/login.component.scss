@@ -71,6 +71,21 @@ input {
   outline-color: var(--borda-destaque);
 }
 
+.success {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--borda-sucesso);
+  border-radius: 10px;
+  background: var(--fundo-sucesso);
+  color: var(--texto-sucesso-forte);
+  font-size: 13px;
+}
+
+.forgot {
+  justify-self: end;
+  font-size: 13px;
+}
+
 small,
 .error {
   color: var(--texto-perigo-forte);

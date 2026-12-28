@@ -28,6 +28,46 @@
           <small class="field-error">O nome pode ter no máximo 100 caracteres.</small>
         }
       </label>
+      @if (tipo === 'marca') {
+        <app-campo-imagem
+          rotulo="Foto da marca"
+          icone="✦"
+          [urlAtual]="fotoDaMarcaEmEdicao()"
+          (escolhida)="fotoNova = $event; removerFoto = false"
+          (removida)="fotoNova = null; removerFoto = true"
+        />
+        <fieldset class="supplier-fields">
+          <legend>Compra da marca (opcional)</legend>
+          <p class="field-hint">
+            A marca também é a fornecedora. Estes dados serão usados nos pedidos de compra e na prestação de contas.
+          </p>
+          <label class="form-field">
+            Desconto de revendedora (%)
+            <input type="number" min="0" max="100" step="0.01" formControlName="percentualDesconto" placeholder="Ex.: 30"
+              [class.invalid]="formulario.controls.percentualDesconto.invalid" />
+            @if (formulario.controls.percentualDesconto.invalid) {
+              <small class="field-error">Informe um valor entre 0 e 100.</small>
+            }
+          </label>
+          <label class="form-field">
+            Prazo do boleto (dias)
+            <input type="number" min="0" max="365" step="1" formControlName="prazoPagamentoDias" placeholder="Ex.: 30"
+              [class.invalid]="formulario.controls.prazoPagamentoDias.invalid" />
+            @if (formulario.controls.prazoPagamentoDias.invalid) {
+              <small class="field-error">Informe dias inteiros, de 0 a 365.</small>
+            }
+            <small class="field-hint">Conta a partir do faturamento do pedido, não da entrega.</small>
+          </label>
+          <label class="form-field">
+            Pedido mínimo (pontos)
+            <input type="number" min="0" max="100000" step="1" formControlName="pedidoMinimoPontos" placeholder="Ex.: 25"
+              [class.invalid]="formulario.controls.pedidoMinimoPontos.invalid" />
+            @if (formulario.controls.pedidoMinimoPontos.invalid) {
+              <small class="field-error">Informe pontos inteiros, de 0 a 100.000.</small>
+            }
+          </label>
+        </fieldset>
+      }
       <label class="active-field">
         <input type="checkbox" formControlName="ativa" /> Cadastro ativo
       </label>
@@ -53,10 +93,24 @@
       <p class="empty-state">Nenhuma marca cadastrada.</p>
     } @else {
       <div class="table-wrapper"><table>
-        <thead><tr><th>Nome</th><th>Situação</th><th>Ações</th></tr></thead>
+        <thead><tr><th>Nome</th><th>Desconto</th><th>Prazo do boleto</th><th>Pedido mínimo</th><th>Situação</th><th>Ações</th></tr></thead>
         <tbody>@for (marca of marcas(); track marca.id) {
           <tr>
-            <td>{{ marca.nome }}</td>
+            <td>
+              <div class="brand-cell">
+                <span class="thumb" [class.empty]="!marca.imagemVersao">
+                  @if (urlFoto(marca); as foto) {
+                    <img [src]="foto" [alt]="'Foto da marca ' + marca.nome" loading="lazy" draggable="false" />
+                  } @else {
+                    <span aria-hidden="true">✦</span>
+                  }
+                </span>
+                {{ marca.nome }}
+              </div>
+            </td>
+            <td>{{ marca.percentualDesconto === null ? '—' : marca.percentualDesconto + '%' }}</td>
+            <td>{{ marca.prazoPagamentoDias === null ? '—' : marca.prazoPagamentoDias + ' dias' }}</td>
+            <td>{{ marca.pedidoMinimoPontos === null ? '—' : marca.pedidoMinimoPontos + ' pts' }}</td>
             <td>{{ marca.ativa ? 'Ativa' : 'Inativa' }}</td>
             <td class="actions">
               <button class="text-button" type="button" (click)="editarMarca(marca)">Editar</button>

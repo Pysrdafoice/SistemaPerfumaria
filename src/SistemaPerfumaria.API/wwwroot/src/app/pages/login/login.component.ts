@@ -20,6 +20,7 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly senhaAlterada = this.route.snapshot.queryParamMap.get('senhaAlterada') === '1';
   readonly carregando = signal(false);
   readonly erro = signal('');
 

@@ -723,6 +723,75 @@
   border-color: rgba(185, 154, 105, 0.55);
 }
 
+/* Faixa de logos em loop infinito */
+.mp-marquee {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+.mp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mpMarquee 48s linear infinite;
+  will-change: transform;
+}
+
+.mp-marquee:hover .mp-marquee-track,
+.mp-marquee:focus-within .mp-marquee-track,
+.mp-marquee.is-paused .mp-marquee-track {
+  animation-play-state: paused;
+}
+
+.mp-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-marquee-item {
+  display: flex;
+  flex-shrink: 0;
+  padding-right: 0.875rem;
+}
+
+@keyframes mpMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mp-logo-chip {
+  flex: 1;
+  min-width: 9.5rem;
+  min-height: 4.75rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.25s ease;
+}
+
+.mp-logo-chip:hover {
+  border-color: rgba(185, 154, 105, 0.55);
+}
+
+@media (min-width: 640px) {
+  .mp-marquee-item {
+    padding-right: 1.25rem;
+  }
+
+  .mp-logo-chip {
+    min-width: 12rem;
+    min-height: 5.5rem;
+  }
+}
+
 /* Seção de Planos e Preços */
 .mp-plan-card {
   background-color: var(--bg-surface);
@@ -889,13 +958,29 @@
   .mp-carousel-track {
     transition: none;
   }
+  .mp-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .mp-marquee-track {
+    width: auto;
+    animation: none;
+  }
+  .mp-marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.875rem;
+  }
+  .mp-marquee-group[aria-hidden='true'] {
+    display: none;
+  }
   .mp-btn-plan-master::before {
     transition: none;
   }
 }
 .mp-mannequin-art { isolation: isolate; }
 .mp-art-mist { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.mp-art-spray { transform-origin: 22px 70px; animation: mpArtSpray 2.8s ease-in-out infinite; }
+.mp-art-spray { transform-box: fill-box; transform-origin: 0% 100%; animation: mpArtSpray 2.8s ease-in-out infinite; }
 .mp-art-aroma { animation: mpArtAroma 4.5s ease-in-out infinite; }
 .mp-art-aroma path { stroke-dasharray: 38 110; animation: mpArtFlow 4.5s ease-in-out infinite; }
 @keyframes mpArtSpray { 0%, 100% { opacity: .25; transform: scale(.9); } 45% { opacity: 1; transform: scale(1.08); } }
@@ -903,4 +988,14 @@
 @keyframes mpArtFlow { from { stroke-dashoffset: 148; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mp-art-spray, .mp-art-aroma, .mp-art-aroma path { animation: none; opacity: 1; }
+}
+
+/* Palavras-chave em destaque: negrito com fundo dourado sutil. */
+.mp-chave {
+  padding: 0 0.32em;
+  border-radius: 6px;
+  background: rgb(185 154 105 / 10%);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }

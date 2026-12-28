@@ -27,4 +27,20 @@ public class AuthController : ControllerBase
     [HttpPost("cadastrar")]
     public async Task<ActionResult<LoginRespostaDto>> Cadastrar([FromBody] CadastroUsuarioDto dto) =>
         Ok(await _authService.CadastrarAsync(dto));
+
+    /// <summary>Sempre responde igual, exista ou não o e-mail, para não revelar quem tem conta.</summary>
+    [HttpPost("esqueci-senha")]
+    public async Task<ActionResult<MensagemDto>> EsqueciSenha([FromBody] EsqueciSenhaDto dto)
+    {
+        await _authService.SolicitarRecuperacaoSenhaAsync(dto);
+        return Ok(new MensagemDto(
+            "Se este e-mail estiver cadastrado, enviamos um código de 6 números. Ele vale por 15 minutos."));
+    }
+
+    [HttpPost("redefinir-senha")]
+    public async Task<ActionResult<MensagemDto>> RedefinirSenha([FromBody] RedefinirSenhaDto dto)
+    {
+        await _authService.RedefinirSenhaAsync(dto);
+        return Ok(new MensagemDto("Senha alterada. Entre com a nova senha."));
+    }
 }

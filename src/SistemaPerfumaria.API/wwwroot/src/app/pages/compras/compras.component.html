@@ -1,0 +1,278 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">COMPRAS À MARCA</p>
+    <h1>Compras</h1>
+    <p class="subtitle">
+      Registre os pedidos feitos à marca. O estoque entra sozinho e o boleto fica a pagar até você pagar.
+    </p>
+  </div>
+  <button class="primary-button" type="button" (click)="novoPedido()">+ Novo pedido</button>
+</section>
+
+@if (mensagem()) {
+  <div class="notice success" role="status">{{ mensagem() }}</div>
+}
+@if (erro()) {
+  <div class="notice error" role="alert">{{ erro() }}</div>
+}
+
+@if (mostrarFormulario()) {
+  <section class="content-card editor" aria-labelledby="pedido-titulo">
+    <h2 id="pedido-titulo">Novo pedido de compra</h2>
+    <form [formGroup]="formulario" (ngSubmit)="salvarPedido()">
+      <div class="form-grid">
+        <label class="form-field">
+          Marca *
+          <select formControlName="marcaId" (change)="aoMudarMarca()" [class.invalid]="formulario.controls.marcaId.touched && formulario.controls.marcaId.invalid">
+            <option [value]="0">Escolha a marca</option>
+            @for (marca of marcasAtivas(); track marca.id) {
+              <option [value]="marca.id">{{ marca.nome }}</option>
+            }
+          </select>
+          @if (formulario.controls.marcaId.touched && formulario.controls.marcaId.invalid) {
+            <small class="field-error">Escolha a marca do pedido.</small>
+          }
+        </label>
+        <label class="form-field">
+          Data do faturamento *
+          <input type="date" formControlName="dataFaturamento" (change)="atualizarVencimento()" />
+        </label>
+        <label class="form-field">
+          Pagamento *
+          <select formControlName="modalidade" (change)="atualizarVencimento()">
+            <option [value]="ModalidadePagamentoCompra.PosPago">Pós-pago (boleto com vencimento)</option>
+            <option [value]="ModalidadePagamentoCompra.PrePago">Pré-pago (paguei na hora)</option>
+          </select>
+        </label>
+        @if (posPago()) {
+          <label class="form-field">
+            Vencimento do boleto
+            <input type="date" formControlName="dataVencimento" />
+            <small class="field-hint">Conta a partir do faturamento. Se a marca tem prazo cadastrado, já vem preenchido.</small>
+          </label>
+        }
+        <label class="form-field">
+          Desconto de revendedora (%)
+          <input type="number" min="0" max="100" step="0.01" formControlName="percentualDesconto" placeholder="Ex.: 30" />
+        </label>
+        <label class="form-field">
+          Pontos do pedido
+          <input type="number" min="0" step="1" formControlName="pontos" placeholder="Ex.: 25" />
+        </label>
+      </div>
+
+      @if (avisoPedidoMinimo(); as aviso) {
+        <p class="notice warning" role="status">{{ aviso }}</p>
+      }
+
+      @if (marcaDoPedido()) {
+        <h3 class="items-title">Produtos do pedido</h3>
+        @if (!produtosDaMarca().length) {
+          <p class="notice warning">
+            Nenhum produto ativo está cadastrado nesta marca. Cadastre os produtos primeiro, na tela Produtos.
+          </p>
+        } @else {
+          <div class="items" formArrayName="itens">
+            @for (linha of itens.controls; track linha; let i = $index) {
+              <div class="item-row" [formGroupName]="i">
+                <label class="form-field item-product">
+                  Produto
+                  <select formControlName="produtoId" (change)="aoEscolherProduto(i)" [class.invalid]="linha.controls['produtoId'].touched && linha.controls['produtoId'].invalid">
+                    <option [value]="0">Escolha o produto</option>
+                    @for (produto of produtosDaMarca(); track produto.id) {
+                      <option [value]="produto.id">{{ produto.nome }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="form-field">
+                  Quantidade
+                  <input type="number" min="1" step="1" formControlName="quantidade" [class.invalid]="linha.controls['quantidade'].invalid" />
+                </label>
+                <label class="form-field">
+                  Preço de revista (R$)
+                  <input type="number" min="0" step="0.01" formControlName="precoRevista" [class.invalid]="linha.controls['precoRevista'].invalid" />
+                </label>
+                <div class="item-cost">
+                  <small>Custo unitário</small>
+                  <strong>{{ custoUnitario(i) | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+                  <small>Subtotal {{ subtotal(i) | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</small>
+                </div>
+                <button type="button" class="text-button danger-text item-remove" (click)="removerItem(i)" [disabled]="itens.length === 1" aria-label="Remover produto">Remover</button>
+              </div>
+            }
+          </div>
+          <button type="button" class="secondary-button" (click)="adicionarItem()">+ Adicionar produto</button>
+        }
+      }
+
+      <label class="form-field">
+        Observação
+        <input formControlName="observacao" maxlength="300" placeholder="Opcional" />
+      </label>
+
+      <div class="order-total">
+        <span>Valor do boleto (produtos já com desconto)</span>
+        <strong>{{ totalDoPedido() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      </div>
+
+      <div class="form-actions">
+        <button class="secondary-button" type="button" (click)="fecharFormulario()">Cancelar</button>
+        <button class="primary-button" type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : 'Registrar pedido' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+@if (pedidoEmPagamento(); as pedido) {
+  <section class="content-card editor" aria-labelledby="pagamento-titulo">
+    <h2 id="pagamento-titulo">Pagar boleto: {{ pedido.marcaNome }}</h2>
+    <p class="subtitle">
+      Vencimento em {{ pedido.dataVencimento | date: 'dd/MM/yyyy' }}. Valor dos produtos:
+      {{ pedido.valorProdutos | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}.
+    </p>
+    <form [formGroup]="formularioPagamento" (ngSubmit)="confirmarPagamento()">
+      <div class="form-grid">
+        <label class="form-field">
+          Data do pagamento *
+          <input type="date" formControlName="dataPagamento" />
+        </label>
+        <label class="form-field">
+          Multa (R$)
+          <input type="number" min="0" step="0.01" formControlName="valorMulta" />
+          <small class="field-hint">Só se pagou depois do vencimento. O valor aparece no boleto.</small>
+        </label>
+        <label class="form-field">
+          Juros (R$)
+          <input type="number" min="0" step="0.01" formControlName="valorJuros" />
+        </label>
+      </div>
+      <div class="order-total">
+        <span>Total pago</span>
+        <strong>{{ totalDoPagamento(pedido) | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      </div>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" (click)="cancelarPagamento()">Cancelar</button>
+        <button class="primary-button" type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : 'Confirmar pagamento' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="summary-strip" aria-label="Resumo dos boletos">
+  <div>
+    <small>A pagar à marca</small>
+    <strong>{{ totalAPagar() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+  </div>
+  <div [class.alert]="totalAtrasado() > 0">
+    <small>Em atraso</small>
+    <strong>{{ totalAtrasado() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+  </div>
+</section>
+
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>Pedidos</h2>
+      <p>{{ pedidos().length }} pedido(s) encontrado(s)</p>
+    </div>
+    <div class="filters">
+      <select aria-label="Filtrar por marca" (change)="filtrarMarca($any($event.target).value)">
+        <option value="">Todas as marcas</option>
+        @for (marca of marcas(); track marca.id) {
+          <option [value]="marca.id">{{ marca.nome }}</option>
+        }
+      </select>
+      <div class="chips" role="group" aria-label="Filtrar por situação">
+        @for (filtro of filtros; track filtro.valor) {
+          <button type="button" class="chip" [class.active]="filtroSituacao() === filtro.valor" (click)="filtrarSituacao(filtro.valor)">
+            {{ filtro.texto }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <p class="empty-state">Carregando...</p>
+  } @else if (!pedidos().length) {
+    <p class="empty-state">Nenhum pedido de compra registrado ainda.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Faturamento</th>
+            <th>Marca</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th>Vencimento</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pedido of pedidos(); track pedido.id) {
+            <tr>
+              <td>{{ pedido.dataFaturamento | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                {{ pedido.marcaNome }}
+                @if (pedido.modalidade === ModalidadePagamentoCompra.PrePago) {
+                  <small class="tag">pré-pago</small>
+                }
+                @if (pedido.abaixoDoPedidoMinimo) {
+                  <small class="tag warn" title="Abaixo do pedido mínimo da marca">abaixo do mínimo</small>
+                }
+              </td>
+              <td>{{ pedido.itens.length }}</td>
+              <td><strong>{{ pedido.valorTotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong></td>
+              <td>{{ pedido.dataVencimento | date: 'dd/MM/yyyy' }}</td>
+              <td><span class="status" [class]="'status ' + situacaoClasse(pedido)">{{ situacaoTexto(pedido) }}</span></td>
+              <td class="actions">
+                <button class="text-button" type="button" (click)="alternarDetalhes(pedido)" [attr.aria-expanded]="pedidoAberto() === pedido.id">
+                  {{ pedidoAberto() === pedido.id ? 'Ocultar' : 'Ver itens' }}
+                </button>
+                @if (pedido.situacao === SituacaoPedidoCompra.AguardandoPagamento) {
+                  <button class="text-button" type="button" (click)="abrirPagamento(pedido)">Pagar boleto</button>
+                }
+              </td>
+            </tr>
+            @if (pedidoAberto() === pedido.id) {
+              <tr class="details-row">
+                <td colspan="7">
+                  <ul class="details-list">
+                    @for (item of pedido.itens; track item.produtoId) {
+                      <li>
+                        <span>{{ item.quantidade }} × {{ item.produtoNome }}</span>
+                        <span>
+                          revista {{ item.precoRevista | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                          · custo {{ item.custoUnitario | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                          · {{ item.subtotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                  <p class="details-meta">
+                    Desconto de {{ pedido.percentualDesconto }}%
+                    @if (pedido.pontos !== null) { · {{ pedido.pontos }} pontos }
+                    @if (pedido.dataPagamento) {
+                      · pago em {{ pedido.dataPagamento | date: 'dd/MM/yyyy' }}
+                      @if (pedido.valorMulta > 0 || pedido.valorJuros > 0) {
+                        (multa {{ pedido.valorMulta | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }},
+                        juros {{ pedido.valorJuros | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }})
+                      }
+                    }
+                    @if (pedido.observacao) { · {{ pedido.observacao }} }
+                  </p>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

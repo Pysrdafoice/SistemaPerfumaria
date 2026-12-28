@@ -21,8 +21,12 @@ public class AppDbContext : DbContext
     public DbSet<Parcela> Parcelas => Set<Parcela>();
     public DbSet<Pagamento> Pagamentos => Set<Pagamento>();
     public DbSet<Despesa> Despesas => Set<Despesa>();
+    public DbSet<PedidoCompra> PedidosCompra => Set<PedidoCompra>();
+    public DbSet<ItemPedidoCompra> ItensPedidoCompra => Set<ItemPedidoCompra>();
+    public DbSet<ImagemArquivo> Imagens => Set<ImagemArquivo>();
     public DbSet<Nota> Notas => Set<Nota>();
     public DbSet<ConfiguracaoNegocio> ConfiguracoesNegocio => Set<ConfiguracaoNegocio>();
+    public DbSet<RecuperacaoSenha> RecuperacoesSenha => Set<RecuperacaoSenha>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

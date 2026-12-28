@@ -10,5 +10,6 @@ public enum AcaoAuditoria
     CancelamentoVenda = 6,
     PagamentoParcela = 7,
     AlteracaoDespesa = 8,
-    ExclusaoDespesa = 9
+    ExclusaoDespesa = 9,
+    PagamentoPedidoCompra = 10
 }

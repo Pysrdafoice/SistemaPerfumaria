@@ -35,7 +35,7 @@
             Minha Perfumaria
           </p>
           <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#E6CB97]">
-            Organize &bull; Venda &bull; Cresça
+            Organize &bull; Registre &bull; Cresça
           </p>
         </div>
       </div>
@@ -72,26 +72,167 @@
   <ng-template #mannequinTpl let-id="id" let-inverted="inverted"
     let-sizeClass="sizeClass" let-mist="mist" let-spirals="spirals">
     <span [attr.class]="sizeClass + ' mp-mannequin-art relative inline-flex shrink-0 items-center justify-center'">
-      <img src="assets/manequim.png" alt="Manequim aplicando perfume"
+      <img src="assets/manequim.webp" alt="Manequim aplicando perfume" width="355" height="902" draggable="false"
         class="h-full w-full object-contain" />
       @if (mist) {
-        <svg class="mp-art-mist" viewBox="0 0 134 348" preserveAspectRatio="xMidYMid meet"
+        <svg class="mp-art-mist" viewBox="0 0 355 902" preserveAspectRatio="xMidYMid meet"
           aria-hidden="true" fill="none">
-          <g class="mp-art-spray">
-            <path d="M 22 70 C 35 60 47 48 57 43 C 51 57 45 68 29 75 Z" fill="#E6CB97" opacity=".22" />
-            <circle cx="31" cy="67" r="1.3" fill="#E6CB97" />
-            <circle cx="39" cy="61" r="1.1" fill="#F8D6E5" />
-            <circle cx="46" cy="56" r="1.4" fill="#E6CB97" />
-          </g>
-          @if (spirals) {
-            <g class="mp-art-aroma" stroke-linecap="round">
-              <path d="M 27 70 C 42 50 28 34 39 20 C 52 4 77 13 81 30 C 85 49 66 57 57 48" stroke="#E6CB97" stroke-width="1.5" />
-              <path d="M 28 72 C 48 59 42 43 54 33 C 70 20 95 28 99 46 C 102 59 93 69 83 70" stroke="#DCA6C4" stroke-width="1.2" />
+          <g transform="translate(72 172) scale(1.25) translate(-22 -70)">
+            <g class="mp-art-spray">
+              <path d="M 22 70 C 35 60 47 48 57 43 C 51 57 45 68 29 75 Z" fill="#E6CB97" opacity=".22" />
+              <circle cx="31" cy="67" r="1.3" fill="#E6CB97" />
+              <circle cx="39" cy="61" r="1.1" fill="#F8D6E5" />
+              <circle cx="46" cy="56" r="1.4" fill="#E6CB97" />
             </g>
-          }
+            @if (spirals) {
+              <g class="mp-art-aroma" stroke-linecap="round">
+                <path d="M 27 70 C 42 50 28 34 39 20 C 52 4 77 13 81 30 C 85 49 66 57 57 48" stroke="#E6CB97" stroke-width="1.5" />
+                <path d="M 28 72 C 48 59 42 43 54 33 C 70 20 95 28 99 46 C 102 59 93 69 83 70" stroke="#DCA6C4" stroke-width="1.2" />
+              </g>
+            }
+          </g>
         </svg>
       }
     </span>
+  </ng-template>
+
+  <!-- Logotipos das marcas (texto estilizado) usados na faixa em loop -->
+  <ng-template #brandLogoTpl let-brand="brand">
+    @switch (brand.id) {
+      @case ('avon') {
+        <svg
+          class="h-8 w-auto sm:h-10"
+          viewBox="0 0 240 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Avon"
+        >
+          <text
+            x="120"
+            y="45"
+            text-anchor="middle"
+            font-family="'Plus Jakarta Sans', 'Inter', sans-serif"
+            font-size="42"
+            font-weight="600"
+            letter-spacing="10"
+            fill="currentColor"
+          >
+            AVON
+          </text>
+        </svg>
+      }
+      @case ('boticario') {
+        <svg
+          class="h-10 w-auto sm:h-12"
+          viewBox="0 0 260 80"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="O Boticário"
+        >
+          <path
+            d="M122 18 C128 8 140 8 145 18 C139 24 128 24 122 18 Z"
+            fill="#B99A69"
+          />
+          <text
+            x="130"
+            y="55"
+            text-anchor="middle"
+            font-family="'Cormorant Garamond', Georgia, serif"
+            font-size="38"
+            font-weight="700"
+            letter-spacing="1.5"
+            fill="currentColor"
+          >
+            oBoticário
+          </text>
+        </svg>
+      }
+      @case ('jequiti') {
+        <svg
+          class="h-10 w-auto sm:h-12"
+          viewBox="0 0 240 80"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Jequiti"
+        >
+          <path
+            d="M168 18 L170 23 L175 25 L170 27 L168 32 L166 27 L161 25 L166 23 Z"
+            fill="#B99A69"
+          />
+          <text
+            x="120"
+            y="54"
+            text-anchor="middle"
+            font-family="'Cormorant Garamond', Georgia, serif"
+            font-size="44"
+            font-style="italic"
+            font-weight="700"
+            letter-spacing="2"
+            fill="currentColor"
+          >
+            Jequiti
+          </text>
+        </svg>
+      }
+      @case ('abelha-rainha') {
+        <svg
+          class="h-12 w-auto sm:h-14"
+          viewBox="0 0 260 96"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Abelha Rainha"
+        >
+          <polygon
+            points="130,10 144,18 144,34 130,42 116,34 116,18"
+            stroke="#B99A69"
+            stroke-width="2.2"
+            fill="none"
+          />
+          <circle cx="130" cy="26" r="4.5" fill="#B99A69" />
+          <text
+            x="130"
+            y="72"
+            text-anchor="middle"
+            font-family="'Cormorant Garamond', Georgia, serif"
+            font-size="30"
+            font-weight="700"
+            letter-spacing="2.5"
+            fill="currentColor"
+          >
+            Abelha Rainha
+          </text>
+        </svg>
+      }
+      @case ('zero') {
+        <svg
+          class="h-10 w-auto sm:h-12"
+          viewBox="0 0 220 80"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Zero"
+        >
+          <text
+            x="110"
+            y="48"
+            text-anchor="middle"
+            font-family="'Plus Jakarta Sans', 'Inter', sans-serif"
+            font-size="44"
+            font-weight="800"
+            letter-spacing="9"
+            fill="currentColor"
+          >
+            ZERO
+          </text>
+          <line x1="62" y1="60" x2="158" y2="60" stroke="#B99A69" stroke-width="2.5" />
+        </svg>
+      }
+    }
+
   </ng-template>
 
   <!-- Monograma MP para Login/Cadastro e sidebar da prévia -->
@@ -130,14 +271,14 @@
 
   <!-- CABEÇALHO -->
   <header class="mp-header sticky top-0 z-40">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3.5 sm:gap-4 sm:px-6 lg:px-8">
       <a
         href="#inicio"
         (click)="scrollToSection('inicio', $event)"
-        class="mp-focusable flex items-center gap-2.5 rounded-xl pr-2"
+        class="mp-focusable flex min-w-0 items-center gap-2.5 rounded-xl pr-2"
         aria-label="Ir para o início da Minha Perfumaria"
       >
-        <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#B99A69]/45 bg-[#44343A]">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#B99A69]/45 bg-[#44343A]">
           <ng-container
             [ngTemplateOutlet]="mannequinTpl"
             [ngTemplateOutletContext]="{
@@ -149,8 +290,8 @@
             }"
           />
         </div>
-        <div class="leading-tight">
-          <span class="font-serif-brand block text-xl font-bold tracking-tight sm:text-2xl">
+        <div class="min-w-0 leading-tight">
+          <span class="font-serif-brand block truncate text-lg font-bold tracking-tight min-[380px]:text-xl sm:text-2xl">
             Minha Perfumaria
           </span>
           <span class="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B99A69]">
@@ -211,7 +352,7 @@
       </div>
 
       <!-- Botões Mobile -->
-      <div class="flex items-center gap-2 lg:hidden">
+      <div class="flex shrink-0 items-center gap-2 lg:hidden">
         <button
           type="button"
           (click)="toggleTheme()"
@@ -307,7 +448,7 @@
           >
             <span class="mp-badge inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold">
               <span class="h-2 w-2 rounded-full bg-[#B99A69]" aria-hidden="true"></span>
-              Plataforma para revendedores de perfumes e cosméticos
+              Plataforma de gestão para revendedores de perfumes, cosméticos e moda
             </span>
 
             <h1 class="font-serif-brand mt-5 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
@@ -315,9 +456,20 @@
             </h1>
 
             <p class="mp-text-secondary mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
-              A <strong>Minha Perfumaria</strong> reúne produtos, estoque, vendas, despesas,
-              clientes e acompanhamento de parcelas e vendas fiadas em um só lugar — com
-              praticidade para a sua rotina.
+              A <strong class="mp-chave">Minha Perfumaria</strong> reúne produtos, <strong class="mp-chave">estoque</strong>, <strong class="mp-chave">registro de vendas</strong>,
+              despesas, clientes e acompanhamento de parcelas e <strong class="mp-chave">vendas fiadas</strong> em um só lugar —
+              com praticidade para a sua rotina.
+            </p>
+
+            <p class="mt-4 flex max-w-xl items-start gap-2.5 rounded-2xl border border-[#B99A69]/45 bg-[#B99A69]/10 px-4 py-3 text-xs leading-relaxed sm:text-sm">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#B99A69]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+              </svg>
+              <span>
+                <strong>Não é uma loja virtual.</strong> A venda acontece entre você e a sua
+                cliente. Depois, você registra aqui para controlar estoque, recebimentos e fiado.
+              </span>
             </p>
 
             <div class="mt-8 flex flex-wrap items-center gap-3.5">
@@ -347,8 +499,8 @@
                 <p class="mp-text-secondary text-xs">Sempre atualizado</p>
               </div>
               <div>
-                <p class="font-serif-brand text-xl font-bold">Vendas</p>
-                <p class="mp-text-secondary text-xs">À vista ou fiado</p>
+                <p class="font-serif-brand text-xl font-bold">Registro</p>
+                <p class="mp-text-secondary text-xs">De vendas à vista ou fiado</p>
               </div>
               <div>
                 <p class="font-serif-brand text-xl font-bold">Financeiro</p>
@@ -437,247 +589,237 @@
       </div>
     </section>
 
-    <!-- 2. MODA & MARCAS: ARARA ANIMADA + CARROSSEL APENAS DE LOGOTIPOS -->
+    <!-- 2. CATEGORIAS (CARROSSEL) + MARCAS (FAIXA DE LOGOS EM LOOP) -->
     <section id="marcas" class="mp-surface-subtle py-16 sm:py-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mp-reveal mx-auto max-w-3xl text-center" data-reveal>
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
-            Moda &amp; Marcas
+            Categorias &amp; Marcas
           </p>
           <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
-            Perfumaria e vestuário em harmonia na sua vitrine
+            Perfumes, roupas, maquiagem e muito mais sob o mesmo controle
           </h2>
           <p class="mp-text-secondary mt-3 text-base">
-            Organize peças de moda, acessórios e linhas de perfumaria com a identidade Rosé
-            Sofisticado.
+            Cadastre tudo o que você revende, de perfumaria a moda e acessórios, e acompanhe o
+            <strong class="mp-chave">estoque de cada categoria</strong> em um só sistema.
           </p>
         </div>
 
-        <div class="mt-12 grid items-center gap-8 lg:grid-cols-12">
-          <!-- Coleção de moda: fotografia de referência fornecida. -->
-          <div class="mp-reveal lg:col-span-6" data-reveal>
-            <figure class="mp-hanger-stage overflow-hidden rounded-3xl">
-              <img src="assets/colecao-moda.webp" alt="Coleção de roupas em tons de rosa, lilás e branco em uma arara"
-                class="block aspect-[4/3] w-full object-cover" loading="lazy" />
-              <figcaption class="px-5 py-4 text-center text-sm mp-text-secondary">
-                Moda, beleza e acessórios em um só catálogo.
-              </figcaption>
-            </figure>
-          </div>
+        <!-- Carrossel de categorias -->
+        <div class="mp-reveal mx-auto mt-10 max-w-4xl sm:mt-12" data-reveal>
+          <div
+            class="mp-card rounded-3xl p-4 sm:p-6"
+            (mouseenter)="onCarouselMouseEnter()"
+            (mouseleave)="onCarouselMouseLeave()"
+            (touchstart)="onCarouselTouchStart($event)"
+            (touchend)="onCarouselTouchEnd($event)"
+          >
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <span class="mp-badge inline-flex rounded-full px-3.5 py-1 text-[11px] font-semibold">
+                Variedades que você pode registrar
+              </span>
+              <button
+                type="button"
+                (click)="toggleCarouselAutoplay()"
+                class="mp-btn-outline rounded-full px-3.5 py-1 text-[11px] font-semibold"
+              >
+                {{ carouselPaused() ? 'Retomar rotação' : 'Pausar rotação' }}
+              </button>
+            </div>
 
-          <!-- Carrossel minimalista apenas com os logotipos das marcas -->
-          <div class="mp-reveal mp-reveal-delay-1 lg:col-span-6" data-reveal>
             <div
-              class="mp-card rounded-3xl p-6 sm:p-8"
-              (mouseenter)="onCarouselMouseEnter()"
-              (mouseleave)="onCarouselMouseLeave()"
-              (touchstart)="onCarouselTouchStart($event)"
-              (touchend)="onCarouselTouchEnd($event)"
+              class="overflow-hidden rounded-2xl"
+              role="group"
+              aria-roledescription="carrossel"
+              aria-label="Categorias de produtos que podem ser registradas"
             >
-              <div class="mb-5 flex items-center justify-between gap-3">
-                <span class="mp-badge inline-flex rounded-full px-3.5 py-1 text-[11px] font-semibold">
-                  Marcas em catálogo
-                </span>
-                <button
-                  type="button"
-                  (click)="toggleCarouselAutoplay()"
-                  class="mp-btn-outline rounded-full px-3.5 py-1 text-[11px] font-semibold"
-                >
-                  {{ carouselPaused() ? 'Retomar rotação' : 'Pausar rotação' }}
-                </button>
-              </div>
-
-              <div class="overflow-hidden rounded-2xl" aria-roledescription="carrossel" aria-label="Logotipos das marcas comercializadas">
-                <div
-                  class="mp-carousel-track"
-                  [style.transform]="'translateX(-' + activeBrandIndex() * 100 + '%)'"
-                >
-                  @for (brand of brands; track brand.id) {
-                    <div class="w-full shrink-0 px-0.5">
-                      <div class="mp-logo-plaque flex h-56 items-center justify-center rounded-2xl px-6 sm:h-64">
-                        @switch (brand.id) {
-                          @case ('avon') {
-                            <svg
-                              class="h-16 w-auto max-w-[230px]"
-                              viewBox="0 0 240 64"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                              role="img"
-                              aria-label="Avon"
-                            >
-                              <text
-                                x="120"
-                                y="45"
-                                text-anchor="middle"
-                                font-family="'Plus Jakarta Sans', 'Inter', sans-serif"
-                                font-size="42"
-                                font-weight="600"
-                                letter-spacing="10"
-                                fill="currentColor"
-                              >
-                                AVON
-                              </text>
+              <div
+                class="mp-carousel-track"
+                [style.transform]="'translateX(-' + activeCategoryIndex() * 100 + '%)'"
+              >
+                @for (cat of categories; track cat.id; let i = $index) {
+                  <div
+                    class="w-full shrink-0 px-0.5"
+                    role="group"
+                    aria-roledescription="slide"
+                    [attr.aria-label]="(i + 1) + ' de ' + categories.length + ': ' + cat.title"
+                    [attr.aria-hidden]="activeCategoryIndex() !== i"
+                  >
+                    <div class="grid items-center gap-5 md:grid-cols-2 md:gap-8">
+                      <div class="mp-logo-plaque flex h-52 items-center justify-center overflow-hidden rounded-2xl sm:h-64 md:h-72">
+                        @switch (cat.id) {
+                          @case ('roupas') {
+                            <img
+                              src="assets/colecao-moda.webp"
+                              alt="Coleção de roupas em tons de rosa, lilás e branco em uma arara"
+                              class="h-full w-full object-cover"
+                              loading="lazy"
+                            />
+                          }
+                          @case ('perfumes') {
+                            <svg class="h-40 w-40 sm:h-48 sm:w-48" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                              <rect x="70" y="86" width="60" height="84" rx="14" fill="#EADBD3" stroke="#8D5365" stroke-width="3" />
+                              <rect x="84" y="62" width="32" height="26" rx="5" fill="#C99A9C" stroke="#8D5365" stroke-width="3" />
+                              <rect x="76" y="40" width="48" height="24" rx="6" fill="#B99A69" stroke="#8D5365" stroke-width="3" />
+                              <rect x="82" y="112" width="36" height="28" rx="6" fill="#F8F3EF" stroke="#8D5365" stroke-width="2" />
+                              <path d="M60 52 L44 46 M60 60 L40 62 M62 44 L50 32" stroke="#B99A69" stroke-width="3" stroke-linecap="round" />
+                              <path d="M150 54 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#B99A69" />
+                              <path d="M42 126 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#C99A9C" />
                             </svg>
                           }
-                          @case ('boticario') {
-                            <svg
-                              class="h-20 w-auto max-w-[250px]"
-                              viewBox="0 0 260 80"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                              role="img"
-                              aria-label="O Boticário"
-                            >
-                              <path
-                                d="M122 18 C128 8 140 8 145 18 C139 24 128 24 122 18 Z"
-                                fill="#B99A69"
-                              />
-                              <text
-                                x="130"
-                                y="55"
-                                text-anchor="middle"
-                                font-family="'Cormorant Garamond', Georgia, serif"
-                                font-size="38"
-                                font-weight="700"
-                                letter-spacing="1.5"
-                                fill="currentColor"
-                              >
-                                oBoticário
-                              </text>
+                          @case ('maquiagem') {
+                            <svg class="h-40 w-40 sm:h-48 sm:w-48" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                              <rect x="62" y="104" width="42" height="68" rx="8" fill="#44343A" stroke="#8D5365" stroke-width="3" />
+                              <rect x="66" y="88" width="34" height="18" rx="4" fill="#B99A69" stroke="#8D5365" stroke-width="3" />
+                              <path d="M69 88 V50 Q69 36 83 34 Q97 36 97 50 V88 Z" fill="#C99A9C" stroke="#8D5365" stroke-width="3" />
+                              <rect x="112" y="118" width="62" height="52" rx="10" fill="#EADBD3" stroke="#8D5365" stroke-width="3" />
+                              <circle cx="130" cy="136" r="8" fill="#8D5365" />
+                              <circle cx="156" cy="136" r="8" fill="#C99A9C" />
+                              <circle cx="130" cy="156" r="6" fill="#B99A69" />
+                              <circle cx="156" cy="156" r="6" fill="#F8F3EF" stroke="#8D5365" stroke-width="2" />
+                              <path d="M150 52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#B99A69" />
                             </svg>
                           }
-                          @case ('jequiti') {
-                            <svg
-                              class="h-20 w-auto max-w-[240px]"
-                              viewBox="0 0 240 80"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                              role="img"
-                              aria-label="Jequiti"
-                            >
-                              <path
-                                d="M168 18 L170 23 L175 25 L170 27 L168 32 L166 27 L161 25 L166 23 Z"
-                                fill="#B99A69"
-                              />
-                              <text
-                                x="120"
-                                y="54"
-                                text-anchor="middle"
-                                font-family="'Cormorant Garamond', Georgia, serif"
-                                font-size="44"
-                                font-style="italic"
-                                font-weight="700"
-                                letter-spacing="2"
-                                fill="currentColor"
-                              >
-                                Jequiti
-                              </text>
+                          @case ('acessorios') {
+                            <svg class="h-40 w-40 sm:h-48 sm:w-48" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                              <path d="M72 84 C72 50 128 50 128 84" stroke="#8D5365" stroke-width="5" stroke-linecap="round" />
+                              <path d="M50 84 H150 L160 164 Q160 172 152 172 H48 Q40 172 40 164 Z" fill="#C99A9C" stroke="#8D5365" stroke-width="3" stroke-linejoin="round" />
+                              <rect x="88" y="104" width="24" height="18" rx="4" fill="#B99A69" stroke="#8D5365" stroke-width="2.5" />
+                              <path d="M40 164 H160" stroke="#8D5365" stroke-width="2" opacity=".5" />
+                              <path d="M156 46 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#B99A69" />
+                              <path d="M36 62 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#C99A9C" />
                             </svg>
                           }
-                          @case ('abelha-rainha') {
-                            <svg
-                              class="h-24 w-auto max-w-[260px]"
-                              viewBox="0 0 260 96"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                              role="img"
-                              aria-label="Abelha Rainha"
-                            >
-                              <polygon
-                                points="130,10 144,18 144,34 130,42 116,34 116,18"
-                                stroke="#B99A69"
-                                stroke-width="2.2"
-                                fill="none"
-                              />
-                              <circle cx="130" cy="26" r="4.5" fill="#B99A69" />
-                              <text
-                                x="130"
-                                y="72"
-                                text-anchor="middle"
-                                font-family="'Cormorant Garamond', Georgia, serif"
-                                font-size="30"
-                                font-weight="700"
-                                letter-spacing="2.5"
-                                fill="currentColor"
-                              >
-                                Abelha Rainha
-                              </text>
+                          @case ('cuidados') {
+                            <svg class="h-40 w-40 sm:h-48 sm:w-48" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                              <rect x="52" y="76" width="96" height="30" rx="8" fill="#B99A69" stroke="#8D5365" stroke-width="3" />
+                              <path d="M58 106 H142 V150 Q142 168 124 168 H76 Q58 168 58 150 Z" fill="#EADBD3" stroke="#8D5365" stroke-width="3" stroke-linejoin="round" />
+                              <rect x="76" y="124" width="48" height="22" rx="6" fill="#F8F3EF" stroke="#8D5365" stroke-width="2" />
+                              <path d="M148 60 C148 44 164 38 172 40 C172 52 164 64 148 62 Z" fill="#C99A9C" stroke="#8D5365" stroke-width="2.5" />
+                              <path d="M148 62 C152 54 160 48 166 44" stroke="#8D5365" stroke-width="2" stroke-linecap="round" />
+                              <path d="M44 56 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#B99A69" />
                             </svg>
                           }
-                          @case ('zero') {
-                            <svg
-                              class="h-20 w-auto max-w-[220px]"
-                              viewBox="0 0 220 80"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                              role="img"
-                              aria-label="Zero"
-                            >
-                              <text
-                                x="110"
-                                y="48"
-                                text-anchor="middle"
-                                font-family="'Plus Jakarta Sans', 'Inter', sans-serif"
-                                font-size="44"
-                                font-weight="800"
-                                letter-spacing="9"
-                                fill="currentColor"
-                              >
-                                ZERO
-                              </text>
-                              <line x1="62" y1="60" x2="158" y2="60" stroke="#B99A69" stroke-width="2.5" />
+                          @case ('mais') {
+                            <svg class="h-40 w-40 sm:h-48 sm:w-48" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                              <circle cx="100" cy="100" r="70" stroke="#B99A69" stroke-width="3" stroke-dasharray="6 9" />
+                              <circle cx="100" cy="100" r="46" fill="#EADBD3" stroke="#8D5365" stroke-width="3" />
+                              <path d="M100 78 V122 M78 100 H122" stroke="#8D5365" stroke-width="6" stroke-linecap="round" />
+                              <path d="M160 42 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#B99A69" />
+                              <path d="M36 150 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#C99A9C" />
                             </svg>
                           }
                         }
                       </div>
+
+                      <div class="min-w-0 pb-1 text-center md:text-left">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+                          Categoria {{ i + 1 }} de {{ categories.length }}
+                        </p>
+                        <h3 class="font-serif-brand mt-1.5 text-2xl font-bold sm:text-3xl">
+                          {{ cat.title }}
+                        </h3>
+                        <p class="mp-text-secondary mt-2.5 text-sm leading-relaxed sm:text-base">
+                          {{ cat.description }}
+                        </p>
+                        <ul class="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+                          @for (tag of cat.tags; track tag) {
+                            <li class="mp-badge rounded-full px-3 py-1 text-[11px] font-semibold">
+                              {{ tag }}
+                            </li>
+                          }
+                        </ul>
+                      </div>
                     </div>
-                  }
-                </div>
-              </div>
-
-              <!-- Controles do carrossel -->
-              <div class="mt-5 flex items-center justify-between gap-4">
-                <button
-                  type="button"
-                  (click)="prevBrand()"
-                  class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
-                  aria-label="Marca anterior"
-                >
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M15 18l-6-6 6-6" />
-                  </svg>
-                </button>
-
-                <div class="flex items-center gap-2" role="tablist" aria-label="Selecionar marca">
-                  @for (brand of brands; track brand.id; let i = $index) {
-                    <button
-                      type="button"
-                      role="tab"
-                      [attr.aria-selected]="activeBrandIndex() === i"
-                      [attr.aria-label]="brand.name"
-                      (click)="selectBrand(i)"
-                      [class]="
-                        activeBrandIndex() === i
-                          ? 'mp-focusable h-2.5 w-7 rounded-full bg-[#B99A69] transition-all'
-                          : 'mp-focusable h-2.5 w-2.5 rounded-full bg-[#C99A9C]/50 transition-all hover:bg-[#8D5365]'
-                      "
-                    ></button>
-                  }
-                </div>
-
-                <button
-                  type="button"
-                  (click)="nextBrand()"
-                  class="mp-btn-outline flex h-10 w-10 items-center justify-center rounded-full"
-                  aria-label="Próxima marca"
-                >
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
-                </button>
+                  </div>
+                }
               </div>
             </div>
+
+            <!-- Controles do carrossel -->
+            <div class="mt-5 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                (click)="prevCategory()"
+                class="mp-btn-outline flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                aria-label="Categoria anterior"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+
+              <div class="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Selecionar categoria">
+                @for (cat of categories; track cat.id; let i = $index) {
+                  <button
+                    type="button"
+                    role="tab"
+                    [attr.aria-selected]="activeCategoryIndex() === i"
+                    [attr.aria-label]="cat.title"
+                    (click)="selectCategory(i)"
+                    [class]="
+                      activeCategoryIndex() === i
+                        ? 'mp-focusable h-2.5 w-7 rounded-full bg-[#B99A69] transition-all'
+                        : 'mp-focusable h-2.5 w-2.5 rounded-full bg-[#C99A9C]/50 transition-all hover:bg-[#8D5365]'
+                    "
+                  ></button>
+                }
+              </div>
+
+              <button
+                type="button"
+                (click)="nextCategory()"
+                class="mp-btn-outline flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                aria-label="Próxima categoria"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
           </div>
+        </div>
+
+        <!-- Faixa de logos das marcas em loop infinito -->
+        <div class="mp-reveal mt-14 sm:mt-16" data-reveal>
+          <div class="flex flex-wrap items-center justify-center gap-3 text-center">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B99A69]">
+              Marcas que você controla no sistema
+            </p>
+            <button
+              type="button"
+              (click)="toggleMarquee()"
+              class="mp-btn-outline rounded-full px-3.5 py-1 text-[11px] font-semibold"
+            >
+              {{ marqueePaused() ? 'Retomar faixa' : 'Pausar faixa' }}
+            </button>
+          </div>
+
+          <div
+            [class]="marqueePaused() ? 'mp-marquee is-paused mt-5' : 'mp-marquee mt-5'"
+            aria-label="Logotipos das marcas cadastradas como exemplo"
+            role="group"
+          >
+            <div class="mp-marquee-track">
+              @for (copy of [0, 1]; track copy) {
+                <ul class="mp-marquee-group" [attr.aria-hidden]="copy === 1">
+                  @for (brand of marqueeBrands; track $index) {
+                    <li class="mp-marquee-item">
+                      <div class="mp-logo-chip flex items-center justify-center rounded-2xl px-5 py-3.5 sm:px-7 sm:py-4">
+                        <ng-container
+                          [ngTemplateOutlet]="brandLogoTpl"
+                          [ngTemplateOutletContext]="{ brand: brand }"
+                        />
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          </div>
+          <p class="mp-text-secondary mt-4 text-center text-[11px]">
+            Marcas citadas apenas como exemplo de itens que podem ser cadastrados.
+          </p>
         </div>
       </div>
     </section>
@@ -693,9 +835,9 @@
             Uma solução criada para facilitar a gestão da sua revenda
           </h2>
           <p class="mp-text-secondary mt-4 text-base leading-relaxed">
-            A <strong>Minha Perfumaria</strong> é voltada para revendedores de perfumes e
-            cosméticos que desejam sair das anotações soltas e ter uma rotina mais organizada —
-            com controle de produtos, estoque, vendas, clientes e financeiro em um único lugar.
+            A <strong class="mp-chave">Minha Perfumaria</strong> é voltada para <strong class="mp-chave">revendedores de perfumes e cosméticos</strong>
+            que desejam sair das anotações soltas e ter uma <strong class="mp-chave">rotina mais organizada</strong> —
+            com controle de produtos, estoque, registro de vendas, clientes e <strong class="mp-chave">financeiro</strong> em um único lugar.
           </p>
         </div>
 
@@ -750,10 +892,10 @@
             Recursos
           </p>
           <h2 class="font-serif-brand mt-2 text-3xl font-bold sm:text-4xl">
-            Praticidade e controle em cada etapa da venda
+            Praticidade e controle em cada etapa da sua revenda
           </h2>
           <p class="mp-text-secondary mt-3 text-base">
-            Ferramentas focadas no que realmente importa para administrar sua revenda de
+            Ferramentas focadas no que realmente importa para <strong class="mp-chave">administrar sua revenda</strong> de
             perfumes e cosméticos.
           </p>
         </div>
@@ -911,7 +1053,7 @@
             <div class="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-page)] shadow-inner">
               <div class="grid min-h-[290px] sm:grid-cols-12">
                 <!-- Sidebar MP -->
-                <aside class="flex flex-row items-center justify-between gap-2 bg-[#44343A] p-4 text-[#F8F3EF] sm:col-span-4 sm:flex-col sm:items-stretch sm:justify-start">
+                <aside class="flex flex-row flex-wrap items-center justify-between gap-2 bg-[#44343A] p-4 text-[#F8F3EF] sm:col-span-4 sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-start">
                   <div class="flex items-center gap-2.5">
                     <ng-container
                       [ngTemplateOutlet]="monogramTpl"
@@ -923,7 +1065,7 @@
                     </div>
                   </div>
 
-                  <div class="flex gap-1.5 sm:mt-6 sm:flex-col">
+                  <div class="flex flex-wrap gap-1.5 sm:mt-6 sm:flex-col sm:flex-nowrap">
                     @for (step of steps; track step.id) {
                       <button
                         type="button"
@@ -941,7 +1083,7 @@
                 </aside>
 
                 <!-- Conteúdo da prévia -->
-                <div class="p-5 sm:col-span-8">
+                <div class="min-w-0 p-4 sm:col-span-8 sm:p-5">
                   <div class="border-b border-[var(--border-color)] pb-3">
                     <p class="font-serif-brand text-xl font-bold">{{ activeStepData().screenTitle }}</p>
                     <p class="mp-text-secondary text-xs">{{ activeStepData().screenSubtitle }}</p>
@@ -997,26 +1139,26 @@
             Escolha o plano ideal para o momento do seu negócio
           </h2>
           <p class="mp-text-secondary mt-3 text-base">
-            Evolua no seu ritmo: da gestão essencial até a automação com agente de IA e
-            vitrine personalizada para suas redes sociais.
+            Evolua no seu ritmo: da <strong class="mp-chave">gestão essencial</strong> até a automação com <strong class="mp-chave">agente de IA</strong> e
+            <strong class="mp-chave">vitrine personalizada</strong> para suas redes sociais.
           </p>
         </div>
 
-        <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
+        <div class="mx-auto mt-12 grid max-w-md items-stretch gap-6 md:max-w-none md:grid-cols-2 lg:grid-cols-3">
           @for (plan of plans; track plan.id; let idx = $index) {
             <article
               [class]="
                 plan.id === 'mp-vip'
-                  ? 'mp-plan-card mp-plan-card-vip mp-reveal mp-reveal-delay-1 flex h-full flex-col justify-between rounded-3xl p-7 sm:p-8'
+                  ? 'mp-plan-card mp-plan-card-vip mp-reveal mp-reveal-delay-1 flex h-full flex-col justify-between rounded-3xl p-6 sm:p-8'
                   : plan.id === 'master-mp'
-                    ? 'mp-plan-card mp-plan-card-master mp-reveal mp-reveal-delay-2 flex h-full flex-col justify-between rounded-3xl p-7 sm:p-8'
-                    : 'mp-plan-card mp-reveal flex h-full flex-col justify-between rounded-3xl p-7 sm:p-8'
+                    ? 'mp-plan-card mp-plan-card-master mp-reveal mp-reveal-delay-2 flex h-full flex-col justify-between rounded-3xl p-6 sm:p-8 md:col-span-2 md:mx-auto md:w-full md:max-w-xl lg:col-span-1 lg:max-w-none'
+                    : 'mp-plan-card mp-reveal flex h-full flex-col justify-between rounded-3xl p-6 sm:p-8'
               "
               data-reveal
             >
               <div>
-                <div class="flex items-center justify-between gap-3">
-                  <h3 class="font-serif-brand text-3xl font-bold">{{ plan.name }}</h3>
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  <h3 class="font-serif-brand text-2xl font-bold sm:text-3xl">{{ plan.name }}</h3>
                   <span
                     [class]="
                       plan.id === 'mp-vip'
@@ -1035,7 +1177,7 @@
                 </p>
 
                 <div class="mt-6 border-y border-[var(--border-color)] py-5">
-                  <p class="font-serif-brand text-3xl font-bold">{{ plan.priceLabel }}</p>
+                  <p class="font-serif-brand text-2xl font-bold sm:text-3xl">{{ plan.priceLabel }}</p>
                   <p class="mp-text-secondary mt-1 text-xs">{{ plan.priceHint }}</p>
                 </div>
 
@@ -1143,8 +1285,8 @@
             Comece a organizar sua perfumaria hoje mesmo
           </h2>
           <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#EADBD3]/90 sm:text-base">
-            Acesse a plataforma para gerenciar seu estoque, acompanhar vendas fiadas, registrar
-            despesas e visualizar seus recebimentos com tranquilidade.
+            Acesse a plataforma para gerenciar seu <strong class="mp-chave">estoque</strong>, acompanhar <strong class="mp-chave">vendas fiadas</strong>, registrar
+            <strong class="mp-chave">despesas</strong> e visualizar seus <strong class="mp-chave">recebimentos</strong> com tranquilidade.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
@@ -1205,10 +1347,17 @@
           }
           <button
             type="button"
-            (click)="openModal('privacy')"
+            (click)="openPrivacy()"
             class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
           >
             Política de Privacidade
+          </button>
+          <button
+            type="button"
+            (click)="openPrivacy('direitos')"
+            class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
+          >
+            LGPD e seus direitos
           </button>
         </nav>
       </div>
@@ -1224,7 +1373,7 @@
   <!-- MODAIS: LOGIN, CADASTRO E POLÍTICA DE PRIVACIDADE -->
   @if (activeModal() !== null) {
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-[#181114]/70 p-4 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex overflow-y-auto bg-[#181114]/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="
@@ -1236,7 +1385,13 @@
       "
       (click)="onBackdropClick($event)"
     >
-      <div class="mp-card relative w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <div
+        [class]="
+          activeModal() === 'privacy'
+            ? 'mp-card relative m-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col rounded-3xl p-5 sm:p-8'
+            : 'mp-card relative m-auto w-full max-w-md rounded-3xl p-5 sm:p-8'
+        "
+      >
         <button
           type="button"
           (click)="closeModal()"
@@ -1402,6 +1557,40 @@
                 />
               </div>
 
+              <div>
+                <label for="mp-reg-privacy" class="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed">
+                  <input
+                    id="mp-reg-privacy"
+                    type="checkbox"
+                    formControlName="privacyAccepted"
+                    class="mp-focusable mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#8D5365]"
+                  />
+                  <span>
+                    Li e aceito a
+                    <button
+                      type="button"
+                      (click)="openPrivacy()"
+                      class="mp-focusable font-semibold text-[#8D5365] underline"
+                    >
+                      Política de Privacidade
+                    </button>
+                    e o tratamento dos meus dados conforme a LGPD.
+                    <button
+                      type="button"
+                      (click)="openPrivacy('direitos')"
+                      class="mp-focusable font-semibold text-[#8D5365] underline"
+                    >
+                      Ver meus direitos
+                    </button>
+                  </span>
+                </label>
+                @if (registerForm.controls.privacyAccepted.touched && registerForm.controls.privacyAccepted.invalid) {
+                  <p class="mt-1.5 text-[11px] font-medium text-[#B33E3E]" role="alert">
+                    O aceite é obrigatório para criar a conta.
+                  </p>
+                }
+              </div>
+
               @if (feedbackMessage()) {
                 <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-xs font-medium">
                   {{ feedbackMessage() }}
@@ -1430,25 +1619,75 @@
           }
 
           @case ('privacy') {
-            <div>
-              <h2 class="font-serif-brand text-3xl font-bold">Política de Privacidade</h2>
-              <div class="mp-text-secondary mt-4 space-y-3 text-sm leading-relaxed">
-                <p>
-                  A <strong>Minha Perfumaria</strong> respeita a privacidade de seus usuários e
-                  trata as informações cadastradas exclusivamente para viabilizar o uso das
-                  funcionalidades de gestão de produtos, estoque, vendas, clientes e finanças.
-                </p>
-                <p>
-                  Nesta demonstração visual, nenhum dado digitado nos formulários é enviado para
-                  servidores externos. A preferência de tema claro ou escuro é salva apenas
-                  localmente no seu navegador.
-                </p>
-                <p>
-                  Ao integrar este componente ao seu projeto Angular 19.2, conecte os botões de
-                  acesso às suas rotas autenticadas e à política oficial da sua aplicação.
-                </p>
+            <div class="flex min-h-0 flex-1 flex-col">
+              <div class="pr-10">
+                <h2 class="font-serif-brand text-2xl font-bold sm:text-3xl">Política de Privacidade e LGPD</h2>
+                <p class="mp-text-secondary mt-1 text-xs">Atualizada em {{ privacyUpdatedAt }}</p>
               </div>
-              <div class="mt-6">
+
+              <nav class="mt-3 flex flex-wrap gap-2" aria-label="Ir para uma seção da política">
+                <button type="button" (click)="scrollPrivacyTo('dados')" class="mp-btn-outline rounded-full px-3 py-1 text-[11px] font-semibold">Dados coletados</button>
+                <button type="button" (click)="scrollPrivacyTo('direitos')" class="mp-btn-primary rounded-full px-3 py-1 text-[11px] font-semibold">Seus direitos (LGPD)</button>
+                <button type="button" (click)="scrollPrivacyTo('contato')" class="mp-btn-outline rounded-full px-3 py-1 text-[11px] font-semibold">Contato</button>
+              </nav>
+
+              <div class="mt-4 min-h-0 flex-1 space-y-5 overflow-y-auto border-t border-[var(--border-color)] pr-1 pt-4 text-sm leading-relaxed">
+                @for (section of privacySections; track section.id) {
+                  <section
+                    [id]="'mp-priv-' + section.id"
+                    [class]="
+                      section.highlight
+                        ? 'scroll-mt-2 rounded-2xl border border-[#B99A69]/55 bg-[#B99A69]/10 p-4'
+                        : 'scroll-mt-2'
+                    "
+                  >
+                    <h3 class="font-serif-brand text-lg font-bold sm:text-xl">
+                      {{ section.title }}
+                      @if (section.highlight) {
+                        <span class="mp-badge ml-1.5 inline-flex rounded-full px-2.5 py-0.5 align-middle text-[10px] font-semibold">LGPD</span>
+                      }
+                    </h3>
+
+                    @for (text of section.paragraphs ?? []; track text) {
+                      <p class="mp-text-secondary mt-2">{{ text }}</p>
+                    }
+
+                    @if (section.items) {
+                      <ul class="mp-text-secondary mt-2 list-disc space-y-1.5 pl-5">
+                        @for (item of section.items; track item) {
+                          <li>{{ item }}</li>
+                        }
+                      </ul>
+                    }
+
+                    @for (text of section.closing ?? []; track text) {
+                      <p class="mp-text-secondary mt-2">{{ text }}</p>
+                    }
+                  </section>
+                }
+
+                <section id="mp-priv-contato" class="scroll-mt-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4">
+                  <h3 class="font-serif-brand text-lg font-bold sm:text-xl">10. Contato e Encarregado de dados</h3>
+                  <p class="mp-text-secondary mt-2">
+                    Para exercer qualquer direito da seção 7, tirar dúvidas sobre esta Política ou
+                    falar com o responsável pelo tratamento de dados (Encarregado, art. 41 da LGPD):
+                  </p>
+                  @if (privacyContact.email) {
+                    <p class="mt-2 font-semibold">
+                      @if (privacyContact.name) {
+                        {{ privacyContact.name }} &bull;
+                      }
+                      <a class="mp-focusable text-[#8D5365] underline" [href]="'mailto:' + privacyContact.email">{{ privacyContact.email }}</a>
+                    </p>
+                  } @else {
+                    <p class="mp-text-secondary mt-2">
+                      Use o canal de atendimento informado na contratação do sistema.
+                    </p>
+                  }
+                </section>
+              </div>
+
+              <div class="mt-4">
                 <button
                   type="button"
                   (click)="closeModal()"

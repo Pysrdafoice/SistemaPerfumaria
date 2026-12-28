@@ -32,3 +32,27 @@ th { color: var(--texto-fraco); font-size: 10px; text-transform: uppercase; }
 .active-field { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--texto-medio); font-size: 12px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; grid-column: 1 / -1; }
 @media (max-width: 760px) { .catalog-grid { grid-template-columns: 1fr; } .editor form { grid-template-columns: 1fr; } }
+.supplier-fields {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+.supplier-fields legend {
+  padding: 0 6px;
+  color: var(--texto-medio);
+  font-size: 12px;
+  font-weight: 600;
+}
+.supplier-fields .field-hint {
+  margin: 0;
+  color: var(--texto-fraco);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.brand-cell { display: flex; align-items: center; gap: 10px; }
+.thumb { display: grid; flex: none; place-items: center; width: 40px; height: 40px; overflow: hidden; border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo-sutil); color: var(--texto-fraco); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }

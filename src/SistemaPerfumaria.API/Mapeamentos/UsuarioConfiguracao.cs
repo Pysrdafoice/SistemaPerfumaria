@@ -33,6 +33,11 @@ public class UsuarioConfiguracao : IEntityTypeConfiguration<Usuario>
         builder.Property(usuario => usuario.Ativo)
             .IsRequired();
 
+        builder.Property(usuario => usuario.AceitouPoliticaEm);
+
+        builder.Property(usuario => usuario.VersaoPoliticaAceita)
+            .HasMaxLength(20);
+
         builder.Property(usuario => usuario.CriadoEm)
             .IsRequired();
     }

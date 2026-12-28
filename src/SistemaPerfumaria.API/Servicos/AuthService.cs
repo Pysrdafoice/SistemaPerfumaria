@@ -1,11 +1,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Regras;
 
 namespace SistemaPerfumaria.API.Servicos;
 
@@ -13,9 +15,17 @@ public class AuthService : IAuthService
 {
     private const int TamanhoMinimoSenha = 10;
     private const string MensagemFalhaLogin = "E-mail ou senha inválidos.";
+    private const string MensagemCodigoInvalido =
+        "Código inválido ou expirado. Peça um código novo e tente de novo.";
+
+    private const int MinutosDeValidadeDoCodigo = 15;
+    private const int MaximoTentativasPorCodigo = 5;
+    private const int MaximoPedidosPorHora = 5;
 
     private readonly IUsuarioRepositorio _usuarios;
     private readonly IHashSenhaServico _hashSenha;
+    private readonly IRecuperacaoSenhaRepositorio _recuperacoes;
+    private readonly IEmailServico _email;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
     private readonly JwtConfiguracao _jwt;
     private readonly AutenticacaoConfiguracao _autenticacao;
@@ -23,12 +33,16 @@ public class AuthService : IAuthService
     public AuthService(
         IUsuarioRepositorio usuarios,
         IHashSenhaServico hashSenha,
+        IRecuperacaoSenhaRepositorio recuperacoes,
+        IEmailServico email,
         IUnidadeDeTrabalho unidadeDeTrabalho,
         JwtConfiguracao jwt,
         AutenticacaoConfiguracao autenticacao)
     {
         _usuarios = usuarios;
         _hashSenha = hashSenha;
+        _recuperacoes = recuperacoes;
+        _email = email;
         _unidadeDeTrabalho = unidadeDeTrabalho;
         _jwt = jwt;
         _autenticacao = autenticacao;
@@ -39,6 +53,14 @@ public class AuthService : IAuthService
         if (!_autenticacao.PermitirCadastroPublico)
             throw new InvalidOperationException(
                 "O cadastro de novos usuários está desativado. Peça acesso ao administrador.");
+
+        if (!dto.AceitouPolitica)
+            throw new InvalidOperationException(
+                "Para criar a conta, é necessário ler e aceitar a Política de Privacidade.");
+
+        if (dto.VersaoPolitica != PoliticaPrivacidade.VersaoAtual)
+            throw new InvalidOperationException(
+                "A Política de Privacidade foi atualizada. Recarregue a página e leia a nova versão antes de aceitar.");
 
         if (dto.Senha.Length < TamanhoMinimoSenha)
             throw new InvalidOperationException(
@@ -57,7 +79,9 @@ public class AuthService : IAuthService
         {
             Nome = nome,
             Email = email,
-            SenhaHash = _hashSenha.GerarHash(dto.Senha)
+            SenhaHash = _hashSenha.GerarHash(dto.Senha),
+            AceitouPoliticaEm = DateTime.UtcNow,
+            VersaoPoliticaAceita = PoliticaPrivacidade.VersaoAtual
         };
 
         _usuarios.Adicionar(usuario);
@@ -75,6 +99,100 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException(MensagemFalhaLogin);
 
         return GerarResposta(usuario);
+    }
+
+    public async Task SolicitarRecuperacaoSenhaAsync(EsqueciSenhaDto dto)
+    {
+        var usuario = await _usuarios.ObterPorEmailAsync(dto.Email.Trim().ToLowerInvariant());
+
+        // Sem e-mail cadastrado (ou conta desativada) não há nada a fazer, e a resposta é igual.
+        if (usuario is null || !usuario.Ativo)
+            return;
+
+        var agora = DateTime.UtcNow;
+
+        // Limite de pedidos por hora: impede encher a caixa de e-mail de alguém.
+        if (await _recuperacoes.ContarDesdeAsync(usuario.Id, agora.AddHours(-1)) >= MaximoPedidosPorHora)
+            return;
+
+        // Só o código mais novo vale.
+        foreach (var antiga in await _recuperacoes.ListarAtivasAsync(usuario.Id, agora))
+            antiga.UsadoEm = agora;
+
+        var codigo = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+
+        _recuperacoes.Adicionar(new RecuperacaoSenha
+        {
+            UsuarioId = usuario.Id,
+            CodigoHash = CalcularHashDoCodigo(usuario.Id, codigo),
+            ExpiraEmUtc = agora.AddMinutes(MinutosDeValidadeDoCodigo)
+        });
+        await _unidadeDeTrabalho.SalvarAsync();
+
+        await _email.EnviarAsync(
+            usuario.Email,
+            "Seu código para criar uma nova senha",
+            $"Olá, {usuario.Nome}!\n\n" +
+            $"Seu código para criar uma nova senha na Minha Perfumaria é: {codigo}\n\n" +
+            $"Ele vale por {MinutosDeValidadeDoCodigo} minutos e só pode ser usado uma vez.\n" +
+            "Se não foi você quem pediu, ignore este e-mail: sua senha continua a mesma.");
+    }
+
+    public async Task RedefinirSenhaAsync(RedefinirSenhaDto dto)
+    {
+        if (dto.NovaSenha.Length < TamanhoMinimoSenha)
+            throw new InvalidOperationException(
+                $"A senha deve ter pelo menos {TamanhoMinimoSenha} caracteres.");
+
+        var usuario = await _usuarios.ObterPorEmailAsync(dto.Email.Trim().ToLowerInvariant());
+        if (usuario is null || !usuario.Ativo)
+            throw new InvalidOperationException(MensagemCodigoInvalido);
+
+        var agora = DateTime.UtcNow;
+        var ativas = await _recuperacoes.ListarAtivasAsync(usuario.Id, agora);
+        var recuperacao = ativas.FirstOrDefault();
+        if (recuperacao is null)
+            throw new InvalidOperationException(MensagemCodigoInvalido);
+
+        var hashInformado = CalcularHashDoCodigo(usuario.Id, dto.Codigo);
+        var confere = CryptographicOperations.FixedTimeEquals(
+            Encoding.ASCII.GetBytes(hashInformado),
+            Encoding.ASCII.GetBytes(recuperacao.CodigoHash));
+
+        if (!confere)
+        {
+            recuperacao.Tentativas++;
+            if (recuperacao.Tentativas >= MaximoTentativasPorCodigo)
+                recuperacao.UsadoEm = agora;
+            await _unidadeDeTrabalho.SalvarAsync();
+            throw new InvalidOperationException(MensagemCodigoInvalido);
+        }
+
+        usuario.SenhaHash = _hashSenha.GerarHash(dto.NovaSenha);
+        foreach (var item in ativas)
+            item.UsadoEm = agora;
+        await _unidadeDeTrabalho.SalvarAsync();
+    }
+
+    public async Task AceitarPoliticaAsync(int usuarioId, string versaoPolitica)
+    {
+        if (versaoPolitica != PoliticaPrivacidade.VersaoAtual)
+            throw new InvalidOperationException(
+                "A Política de Privacidade foi atualizada. Recarregue a página e leia a nova versão antes de aceitar.");
+
+        var usuario = await _usuarios.ObterPorIdAsync(usuarioId)
+            ?? throw new UnauthorizedAccessException("Usuário não encontrado.");
+
+        usuario.AceitouPoliticaEm = DateTime.UtcNow;
+        usuario.VersaoPoliticaAceita = PoliticaPrivacidade.VersaoAtual;
+        await _unidadeDeTrabalho.SalvarAsync();
+    }
+
+    /// <summary>Resumo do código com a chave do servidor: o banco sozinho não permite descobrir o código.</summary>
+    private string CalcularHashDoCodigo(int usuarioId, string codigo)
+    {
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_jwt.Key));
+        return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes($"recuperacao:{usuarioId}:{codigo}")));
     }
 
     private LoginRespostaDto GerarResposta(Usuario usuario)
@@ -95,6 +213,9 @@ public class AuthService : IAuthService
             expires: expiraEm,
             signingCredentials: credenciais);
 
-        return new LoginRespostaDto(new JwtSecurityTokenHandler().WriteToken(token), expiraEm, usuario.Nome);
+        var politicaPendente = usuario.VersaoPoliticaAceita != PoliticaPrivacidade.VersaoAtual;
+
+        return new LoginRespostaDto(
+            new JwtSecurityTokenHandler().WriteToken(token), expiraEm, usuario.Nome, politicaPendente);
     }
 }

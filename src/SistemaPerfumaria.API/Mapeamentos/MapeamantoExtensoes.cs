@@ -12,14 +12,37 @@ public static class MapeamentoExtensoes
         new(produto.Id, produto.Nome, produto.Descricao, produto.CodigoCatalogo,
             produto.CategoriaId, produto.Categoria?.Nome, produto.MarcaId, produto.Marca?.Nome,
             produto.Medida, produto.Unidade, produto.PrecoCusto, produto.PrecoVenda,
-            produto.QuantidadeEstoque, produto.EstoqueMinimo, produto.QuantidadeDesejadaEstoque, produto.Ativo);
+            produto.QuantidadeEstoque, Produto.EstoqueMinimo, produto.QuantidadeDesejadaEstoque, produto.Ativo,
+            produto.CriadoEm, produto.ImagemAtualizadaEm?.Ticks);
 
     public static ClienteDto ParaDto(this Cliente cliente) =>
         new(cliente.Id, cliente.Nome, cliente.Telefone, cliente.Email, cliente.Nivel, cliente.Ativo,
-            cliente.DataCadastro, cliente.Observacao);
+            cliente.DataCadastro, cliente.Observacao, cliente.DataNascimento);
+
+    public static PedidoCompraDto ParaDto(this PedidoCompra pedido, DateOnly hoje)
+    {
+        var minimo = pedido.Marca?.PedidoMinimoPontos;
+
+        return new PedidoCompraDto(
+            pedido.Id, pedido.MarcaId, pedido.Marca?.Nome ?? string.Empty,
+            pedido.DataFaturamento, pedido.Modalidade, pedido.PercentualDesconto,
+            pedido.Pontos, minimo,
+            minimo.HasValue && pedido.Pontos.HasValue && pedido.Pontos.Value < minimo.Value,
+            pedido.DataVencimento, pedido.Situacao, pedido.EstaEmAtraso(hoje), pedido.DataPagamento,
+            pedido.ValorProdutos, pedido.ValorMulta, pedido.ValorJuros, pedido.ValorTotal,
+            pedido.Observacao,
+            pedido.Itens
+                .Select(i => new ItemPedidoCompraDto(
+                    i.ProdutoId, i.Produto?.Nome ?? string.Empty, i.Quantidade,
+                    i.PrecoRevista, i.CustoUnitario, i.Subtotal))
+                .ToList(),
+            pedido.CriadoEm);
+    }
 
     public static MarcaDto ParaDto(this Marca marca) =>
-        new(marca.Id, marca.Nome, marca.Ativa);
+        new(marca.Id, marca.Nome, marca.Ativa,
+            marca.PercentualDesconto, marca.PrazoPagamentoDias, marca.PedidoMinimoPontos,
+            marca.ImagemAtualizadaEm?.Ticks);
 
     public static MovimentacaoEstoqueDto ParaDto(this MovimentacaoEstoque movimentacao, string? nomeUsuario = null) =>
         new(movimentacao.Id, movimentacao.ProdutoId, movimentacao.Produto?.Nome ?? string.Empty,
@@ -29,7 +52,7 @@ public static class MapeamentoExtensoes
 
     public static AlertaEstoqueDto ParaAlertaDto(this Produto produto) =>
         new(produto.Id, produto.Nome, produto.Marca?.Nome, produto.Categoria?.Nome,
-            produto.QuantidadeEstoque, produto.EstoqueMinimo, produto.QuantidadeDesejadaEstoque,
+            produto.QuantidadeEstoque, Produto.EstoqueMinimo, produto.QuantidadeDesejadaEstoque,
             Math.Max(0, produto.QuantidadeDesejadaEstoque - produto.QuantidadeEstoque));
 
     public static PagamentoDto ParaDto(this Pagamento pagamento) =>

@@ -136,7 +136,9 @@ table {
   white-space: nowrap;
 }
 th {
-  padding: 12px 10px;
+  padding: 12px 8px;
+  white-space: normal;
+  line-height: 1.3;
   border-bottom: 1px solid var(--borda);
   color: var(--texto-fraco);
   font-size: 10px;
@@ -145,7 +147,7 @@ th {
   letter-spacing: 0.06em;
 }
 td {
-  padding: 14px 10px;
+  padding: 14px 8px;
   border-bottom: 1px solid var(--borda-suave);
   color: var(--texto-secundario);
   font-size: 12px;
@@ -369,3 +371,24 @@ td small {
     width: 100%;
   }
 }
+.field-hint {
+  margin: 0;
+  color: var(--texto-fraco);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cost-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--borda-forte);
+  border-radius: 10px;
+  background: var(--fundo-sutil);
+  color: var(--texto-medio);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.product-cell { display: flex; align-items: center; gap: 12px; }
+.thumb { display: grid; flex: none; place-items: center; width: 44px; height: 44px; overflow: hidden; border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo-sutil); color: var(--texto-fraco); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.registered-at { margin: 0; color: var(--texto-fraco); font-size: 12px; }

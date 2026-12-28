@@ -12,17 +12,20 @@ namespace SistemaPerfumaria.Aplicacao.Servicos;
 public class DespesaServico : IDespesaServico
 {
     private readonly IDespesaRepositorio _despesas;
+    private readonly IPedidoCompraRepositorio _pedidosCompra;
     private readonly IAuditoriaServico _auditoria;
     private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public DespesaServico(
         IDespesaRepositorio despesas,
+        IPedidoCompraRepositorio pedidosCompra,
         IAuditoriaServico auditoria,
         IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _despesas = despesas;
+        _pedidosCompra = pedidosCompra;
         _auditoria = auditoria;
         _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
@@ -90,6 +93,10 @@ public class DespesaServico : IDespesaServico
     public async Task ExcluirAsync(int id)
     {
         var despesa = await ObterOuFalharAsync(id);
+
+        if (await _pedidosCompra.DespesaVeioDePedidoAsync(id))
+            throw new InvalidOperationException(
+                "Esta despesa veio de um pedido de compra e não pode ser excluída.");
 
         _auditoria.Registrar(
             AcaoAuditoria.ExclusaoDespesa,

@@ -17,6 +17,9 @@ public class UsuarioRepositorio : IUsuarioRepositorio
     public async Task<Usuario?> ObterPorEmailAsync(string email) =>
         await _contexto.Usuarios.FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
 
+    public async Task<Usuario?> ObterPorIdAsync(int id) =>
+        await _contexto.Usuarios.FirstOrDefaultAsync(u => u.Id == id);
+
     public async Task<bool> NomeExisteAsync(string nome) =>
         await _contexto.Usuarios.AnyAsync(u => u.Nome.ToLower() == nome.ToLower());
 

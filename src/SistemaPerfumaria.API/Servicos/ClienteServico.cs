@@ -88,9 +88,24 @@ public class ClienteServico : IClienteServico
         cliente.Nome = dto.Nome.Trim();
         cliente.Telefone = TelefoneBrasil.Normalizar(dto.Telefone)!;
         cliente.Email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim().ToLowerInvariant();
+        cliente.DataNascimento = ValidarNascimento(dto.DataNascimento);
         cliente.Nivel = dto.Nivel;
         cliente.Ativo = dto.Ativo;
         cliente.Observacao = string.IsNullOrWhiteSpace(dto.Observacao) ? null : dto.Observacao.Trim();
+    }
+
+    private static DateOnly? ValidarNascimento(DateOnly? nascimento)
+    {
+        if (!nascimento.HasValue)
+            return null;
+
+        if (nascimento.Value > HorarioBrasil.Hoje(DateTime.UtcNow))
+            throw new InvalidOperationException("A data de nascimento não pode ser no futuro.");
+
+        if (nascimento.Value.Year < 1900)
+            throw new InvalidOperationException("Informe uma data de nascimento a partir de 1900.");
+
+        return nascimento;
     }
 
     private async Task<Cliente> ObterOuFalharAsync(int id) =>

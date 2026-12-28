@@ -22,7 +22,7 @@
   <div class="toolbar">
     <div>
       <h2>Lista de clientes</h2>
-      <p>{{ clientes().length }} registro(s) encontrado(s)</p>
+      <p>{{ clientesVisiveis().length }} registro(s) encontrado(s)</p>
     </div>
     <label class="search-field">
       <span class="visually-hidden">Pesquisar clientes</span>
@@ -42,8 +42,26 @@
     </label>
   </div>
 
+  <div class="chips" role="group" aria-label="Filtrar por aniversário">
+    @for (filtro of filtrosAniversario; track filtro.valor) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="filtroAniversario() === filtro.valor"
+        (click)="escolherFiltroAniversario(filtro.valor)"
+      >
+        {{ filtro.texto }}
+      </button>
+    }
+  </div>
+
   @if (carregando()) {
     <div class="empty-state">Carregando clientes...</div>
+  } @else if (clientesVisiveis().length === 0 && filtroAniversario() !== 'todos') {
+    <div class="empty-state">
+      <strong>Nenhum aniversariante neste filtro</strong>
+      <span>Só aparecem clientes com a data de nascimento preenchida no cadastro.</span>
+    </div>
   } @else if (clientes().length === 0) {
     <div class="empty-state">
       <strong>Nenhum cliente encontrado</strong>
@@ -57,13 +75,14 @@
             <th>Cliente</th>
             <th>Telefone</th>
             <th>E-mail</th>
+            <th>Aniversário</th>
             <th>Nível</th>
             <th>Situação</th>
             <th class="actions-heading">Ações</th>
           </tr>
         </thead>
         <tbody>
-          @for (cliente of clientes(); track cliente.id) {
+          @for (cliente of clientesVisiveis(); track cliente.id) {
             <tr>
               <td>
                 <strong>{{ cliente.nome }}</strong><small
@@ -73,6 +92,9 @@
               </td>
               <td>{{ telefoneParaTela(cliente.telefone) }}</td>
               <td>{{ cliente.email || '—' }}</td>
+              <td>
+                <span class="birthday" [class.today]="fazAniversarioHoje(cliente)">{{ textoAniversario(cliente) }}</span>
+              </td>
               <td>
                 <span class="level-tag">Nível {{ cliente.nivel }}</span>
               </td>
@@ -180,6 +202,11 @@
             ) {
               <small class="field-error">Informe um e-mail válido.</small>
             }
+          </label>
+          <label class="form-field">
+            Data de nascimento
+            <input type="date" formControlName="dataNascimento" [max]="hojeIso" min="1900-01-01" />
+            <small class="field-hint">Opcional. Serve para avisar quem faz aniversário.</small>
           </label>
           <label class="form-field">
             Nível do cliente

@@ -18,7 +18,9 @@ import {
   UnidadeMedida,
 } from '../../core/models/produto.model';
 import { obterMensagemErroApi } from '../../core/http/api-error-message';
+import { ImagensService } from '../../core/services/imagens.service';
 import { ProdutosService } from '../../core/services/produtos.service';
+import { CampoImagemComponent } from '../../shared/campo-imagem/campo-imagem.component';
 
 function validarDuasCasas(control: AbstractControl): ValidationErrors | null {
   const valor = control.value;
@@ -40,7 +42,7 @@ function validarInteiro(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-produtos',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, CampoImagemComponent],
   templateUrl: './produtos.component.html',
   styleUrl: './produtos.component.scss',
 })
@@ -95,10 +97,34 @@ export class ProdutosComponent implements OnInit {
         validarDuasCasas,
       ],
     ],
-    estoqueMinimo: [0, [Validators.required, Validators.min(0), validarInteiro]],
+    quantidadeInicial: [0, [Validators.required, Validators.min(0), validarInteiro]],
     quantidadeDesejadaEstoque: [0, [Validators.required, Validators.min(0), validarInteiro]],
     ativo: [true],
   });
+
+  /**
+   * Custo e lucro calculados pelo desconto de revendedora da marca escolhida, tomando o preço de
+   * venda como preço de revista. É só uma sugestão: o custo real vem do pedido de compra.
+   */
+  sugestaoCusto(): { desconto: number; custo: number; lucro: number } | null {
+    const { marcaId, precoVenda } = this.formulario.getRawValue();
+    const desconto = this.marcas().find((marca) => marca.id === marcaId)?.percentualDesconto;
+
+    if (!desconto || !(precoVenda > 0)) {
+      return null;
+    }
+
+    const custo = Math.round(precoVenda * (100 - desconto)) / 100;
+    return { desconto, custo, lucro: Math.round((precoVenda - custo) * 100) / 100 };
+  }
+
+  usarCustoSugerido(): void {
+    const sugestao = this.sugestaoCusto();
+    if (sugestao) {
+      this.formulario.controls.precoCusto.setValue(sugestao.custo);
+      this.formulario.controls.precoCusto.markAsDirty();
+    }
+  }
 
   ngOnInit(): void {
     this.carregarDadosIniciais();
@@ -163,7 +189,19 @@ export class ProdutosComponent implements OnInit {
     this.carregarProdutos();
   }
 
+  private readonly imagens = inject(ImagensService);
+
+  // Foto escolhida no formulário. Só é enviada depois que o produto é salvo.
+  fotoNova: Blob | null = null;
+  removerFoto = false;
+
+  urlFoto(produto: Produto): string | null {
+    return this.imagens.url('produto', produto.id, produto.imagemVersao);
+  }
+
   novoProduto(): void {
+    this.fotoNova = null;
+    this.removerFoto = false;
     this.produtoEmEdicao.set(null);
     this.formulario.reset(this.valoresIniciais());
     this.limparMensagens();
@@ -171,6 +209,8 @@ export class ProdutosComponent implements OnInit {
   }
 
   editarProduto(produto: Produto): void {
+    this.fotoNova = null;
+    this.removerFoto = false;
     this.produtoEmEdicao.set(produto);
     this.formulario.reset({
       nome: produto.nome,
@@ -182,7 +222,7 @@ export class ProdutosComponent implements OnInit {
       unidade: produto.unidade ?? 0,
       precoCusto: produto.precoCusto,
       precoVenda: produto.precoVenda,
-      estoqueMinimo: produto.estoqueMinimo,
+      quantidadeInicial: 0,
       quantidadeDesejadaEstoque: produto.quantidadeDesejadaEstoque,
       ativo: produto.ativo,
     });
@@ -222,12 +262,15 @@ export class ProdutosComponent implements OnInit {
       unidade: valores.unidade ? (valores.unidade as UnidadeMedida) : null,
       precoCusto: valores.precoCusto,
       precoVenda: valores.precoVenda,
-      estoqueMinimo: valores.estoqueMinimo,
       quantidadeDesejadaEstoque: valores.quantidadeDesejadaEstoque,
       ativo: valores.ativo,
     };
 
     const produtoAtual = this.produtoEmEdicao();
+    if (!produtoAtual) {
+      dados.quantidadeInicial = valores.quantidadeInicial;
+    }
+
     this.salvando.set(true);
     this.erro.set('');
 
@@ -236,15 +279,23 @@ export class ProdutosComponent implements OnInit {
       : this.produtosService.criar(dados);
 
     requisicao.subscribe({
-      next: () => {
-        this.salvando.set(false);
-        this.fecharFormulario();
-        this.mensagem.set(
-          produtoAtual
-            ? 'Produto atualizado com sucesso.'
-            : 'Produto cadastrado com sucesso.',
-        );
-        this.carregarProdutos();
+      next: (produtoSalvo) => {
+        const concluir = (aviso = ''): void => {
+          this.salvando.set(false);
+          this.fecharFormulario();
+          this.mensagem.set(
+            (produtoAtual
+              ? 'Produto atualizado com sucesso.'
+              : 'Produto cadastrado com sucesso.') + aviso,
+          );
+          this.carregarProdutos();
+        };
+
+        const removerFoto = this.removerFoto && !!produtoAtual?.imagemVersao;
+        this.imagens.aplicar('produto', produtoSalvo.id, this.fotoNova, removerFoto).subscribe({
+          next: () => concluir(),
+          error: () => concluir(' Mas a foto não foi enviada: abra o produto e tente de novo.'),
+        });
       },
       error: (erro: HttpErrorResponse) => {
         this.salvando.set(false);
@@ -282,7 +333,7 @@ export class ProdutosComponent implements OnInit {
       unidade: 0,
       precoCusto: 0,
       precoVenda: 0,
-      estoqueMinimo: 0,
+      quantidadeInicial: 0,
       quantidadeDesejadaEstoque: 0,
       ativo: true,
     };
