@@ -71,7 +71,8 @@
   <!-- Manequim: imagem da marca e névoa independente, sem filtros sobre o texto. -->
   <ng-template #mannequinTpl let-id="id" let-inverted="inverted"
     let-sizeClass="sizeClass" let-mist="mist" let-spirals="spirals">
-    <span [attr.class]="sizeClass + ' mp-mannequin-art relative inline-flex shrink-0 items-center justify-center'">
+    <span [attr.class]="sizeClass + ' mp-mannequin-art relative inline-flex shrink-0 items-center justify-center'"
+      [mpBorrifoManequim]="mist">
       <img src="assets/manequim.webp" alt="Manequim aplicando perfume" width="355" height="902" draggable="false"
         class="h-full w-full object-contain" />
       @if (mist) {

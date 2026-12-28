@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ApiErrorResponse } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { BorrifoManequimDirective } from './borrifo-manequim.directive';
 
 import type {
   ModalType, StepId, IntroPhase, NavItem, BrandSlide, CategorySlide, PillarItem,
@@ -28,7 +29,7 @@ import {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [NgTemplateOutlet, ReactiveFormsModule],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, BorrifoManequimDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',

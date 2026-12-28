@@ -282,3 +282,46 @@ body .aviso-servidor {
     animation: none;
   }
 }
+
+/* Combo Ideal da manequim (BorrifoManequimDirective): névoa dourada em canvas + reflexo de verniz.
+   O reflexo usa a própria imagem como máscara, então só brilha sobre o corpo da manequim.
+   Fica no estilo global porque a diretiva cria esses elementos por código, fora do CSS encapsulado do componente. */
+.mp-mannequin-art:has(> .mp-art-fx) { cursor: pointer; }
+.mp-art-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mp-art-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.mp-art-sheen::before,
+.mp-art-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(112deg, transparent 38%, rgba(253, 248, 245, 0.1) 44%,
+      rgba(253, 248, 245, 0.55) 50%, rgba(219, 180, 183, 0.26) 55%, transparent 62%);
+  filter: blur(6px);
+  opacity: 0;
+  transform: translateX(-75%) rotate(-6deg);
+  will-change: transform, opacity;
+}
+.mp-art-sheen::before { animation: mpVernizVarre 4s cubic-bezier(0.32, 0.04, 0.22, 1) infinite; }
+.mp-art-sheen.mp-art-sheen-flash::after { animation: mpVernizFlash 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes mpVernizVarre {
+  0% { transform: translateX(-75%) rotate(-6deg); opacity: 0; }
+  16%, 48% { opacity: 0.9; }
+  48% { transform: translateX(75%) rotate(-6deg); }
+  60%, 100% { transform: translateX(75%) rotate(-6deg); opacity: 0; }
+}
+@keyframes mpVernizFlash {
+  0% { transform: translateX(-80%) rotate(-6deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translateX(80%) rotate(-6deg); opacity: 0; }
+}
