@@ -9,7 +9,13 @@
     </div>
 
     <p class="menu-label">MENU PRINCIPAL</p>
-    <nav class="navigation" aria-label="Navegação principal">
+    <div class="navigation-area" [class.tem-mais]="temMaisOpcoes()">
+    <nav
+      #navegacao
+      class="navigation"
+      aria-label="Navegação principal"
+      (scroll)="verificarMaisOpcoes(navegacao)"
+    >
       <a
         routerLink="/painel/dashboard"
         routerLinkActive="active"
@@ -50,6 +56,12 @@
         <span class="nav-icon">▧</span> Notas
       </a>
     </nav>
+    @if (temMaisOpcoes()) {
+      <button type="button" class="mais-opcoes" (click)="rolarMenu(navegacao)">
+        Mais opções abaixo <span aria-hidden="true">▾</span>
+      </button>
+    }
+    </div>
 
     <div class="sidebar-bottom">
       <a routerLink="/painel/tutorial" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
@@ -99,12 +111,17 @@
       </div>
       <div class="topbar-acoes">
         <app-alternar-tema />
-        <div class="user-info">
+        <a
+          routerLink="/painel/configuracoes"
+          class="user-info"
+          title="Abrir configurações da conta"
+          aria-label="Abrir configurações da conta"
+        >
           <span class="user-avatar">{{
             (autenticacao.nomeUsuario() || 'U').charAt(0).toUpperCase()
           }}</span>
           <span>{{ autenticacao.nomeUsuario() }}</span>
-        </div>
+        </a>
       </div>
     </header>
 

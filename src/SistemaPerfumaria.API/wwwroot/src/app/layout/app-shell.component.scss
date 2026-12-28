@@ -99,9 +99,58 @@
   font-size: 17px;
   text-align: center;
 }
+/* O menu rola por dentro da barra; o rodapé (Como usar, Configurações, Sair) fica sempre visível */
+.navigation-area {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.navigation {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  align-content: start;
+}
+.navigation-area.tem-mais::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 30px;
+  left: 0;
+  height: 36px;
+  background: linear-gradient(to bottom, transparent, var(--fundo-card));
+  pointer-events: none;
+}
+.mais-opcoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--cor-primaria);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.mais-opcoes span {
+  animation: mais-opcoes-pulo 1.4s ease-in-out infinite;
+}
+@keyframes mais-opcoes-pulo {
+  50% {
+    transform: translateY(3px);
+  }
+}
 .sidebar-bottom {
-  margin-top: auto;
-  padding-top: 18px;
+  flex: 0 0 auto;
+  margin-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid var(--borda);
 }
 .main-area {
@@ -132,8 +181,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
   color: var(--texto-medio);
   font-size: 12px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.user-info:hover,
+.user-info:focus-visible {
+  background: var(--fundo-sutil);
+  color: var(--cor-primaria);
 }
 .user-avatar {
   display: grid;
@@ -229,6 +287,9 @@
   .sidebar,
   .sidebar.aberto {
     transition: none;
+  }
+  .mais-opcoes span {
+    animation: none;
   }
 }
 

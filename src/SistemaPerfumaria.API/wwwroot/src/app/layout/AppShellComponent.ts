@@ -1,4 +1,12 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, finalize } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -13,7 +21,7 @@ import { AlternarTemaComponent } from './alternar-tema/alternar-tema.component';
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })
-export class AppShellComponent {
+export class AppShellComponent implements AfterViewInit {
   readonly autenticacao = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -30,8 +38,33 @@ export class AppShellComponent {
       .subscribe(() => this.menuAberto.set(false));
   }
 
+  /** Avisa que o menu lateral tem mais itens abaixo da parte visível. */
+  readonly temMaisOpcoes = signal(false);
+  private readonly navegacao = viewChild<ElementRef<HTMLElement>>('navegacao');
+
+  ngAfterViewInit(): void {
+    this.atualizarMaisOpcoes();
+  }
+
+  @HostListener('window:resize')
+  atualizarMaisOpcoes(): void {
+    const elemento = this.navegacao()?.nativeElement;
+    if (elemento) this.verificarMaisOpcoes(elemento);
+  }
+
+  verificarMaisOpcoes(elemento: HTMLElement): void {
+    const faltaRolar = elemento.scrollHeight - elemento.scrollTop - elemento.clientHeight;
+    this.temMaisOpcoes.set(faltaRolar > 4);
+  }
+
+  rolarMenu(elemento: HTMLElement): void {
+    elemento.scrollBy({ top: elemento.clientHeight * 0.7, behavior: 'smooth' });
+  }
+
   alternarMenu(): void {
     this.menuAberto.update((aberto) => !aberto);
+    // A gaveta só tem altura depois de aberta: confere de novo no próximo quadro.
+    requestAnimationFrame(() => this.atualizarMaisOpcoes());
   }
 
   @HostListener('document:keydown.escape')
