@@ -95,7 +95,9 @@ public class AuthService : IAuthService
         var email = dto.Email.Trim().ToLowerInvariant();
         var usuario = await _usuarios.ObterPorEmailAsync(email);
 
-        if (usuario is null || !usuario.Ativo || !_hashSenha.Verificar(usuario.SenhaHash, dto.Senha))
+        // A senha é conferida sempre: responder mais rápido revelaria que o e-mail não tem conta.
+        var senhaConfere = _hashSenha.Verificar(usuario?.SenhaHash, dto.Senha);
+        if (usuario is null || !usuario.Ativo || !senhaConfere)
             throw new UnauthorizedAccessException(MensagemFalhaLogin);
 
         return GerarResposta(usuario);
@@ -129,7 +131,8 @@ public class AuthService : IAuthService
         });
         await _unidadeDeTrabalho.SalvarAsync();
 
-        await _email.EnviarAsync(
+        // Não espera o envio: a demora revelaria que o e-mail tem conta. As falhas ficam no log.
+        _ = _email.EnviarAsync(
             usuario.Email,
             "Seu código para criar uma nova senha",
             $"Olá, {usuario.Nome}!\n\n" +

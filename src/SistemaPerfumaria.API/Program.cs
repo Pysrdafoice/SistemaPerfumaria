@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SistemaPerfumaria.API.Configuracoes;
@@ -23,7 +24,10 @@ builder.Services.AddSingleton(
     builder.Configuration.GetSection("Email").Get<EmailConfiguracao>()
     ?? new EmailConfiguracao());
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    // Um tipo de dado errado no JSON não pode devolver nomes internos do código.
+    .AddJsonOptions(opcoes => opcoes.AllowInputFormatterExceptionMessages = false);
 builder.Services.AdicionarPersistencia(builder.Configuration);
 builder.Services.AdicionarServicosDaAplicacao();
 builder.Services
@@ -66,14 +70,37 @@ builder.Services.AddAuthorization(opcoes =>
 builder.Services.AddRateLimiter(opcoes =>
 {
     opcoes.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    opcoes.OnRejected = async (rejeicao, cancelamento) =>
+        await rejeicao.HttpContext.Response.WriteAsJsonAsync(new ProblemDetails
+        {
+            Status = StatusCodes.Status429TooManyRequests,
+            Title = "Muitas tentativas",
+            Detail = "Muitas tentativas em pouco tempo. Aguarde um minuto e tente de novo."
+        }, cancelamento);
+
     opcoes.AddPolicy(PoliticasDeLimite.Autenticacao, contexto =>
         RateLimitPartition.GetFixedWindowLimiter(
-            contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+            PoliticasDeLimite.IpDoVisitante(contexto),
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
+                PermitLimit = PoliticasDeLimite.TentativasDeAcessoPorMinuto,
                 Window = TimeSpan.FromMinutes(1)
             }));
+
+    // Vale para todas as rotas: por conta quando há login, por IP quando não há.
+    opcoes.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(contexto =>
+    {
+        var conta = contexto.User.FindFirst("sub")?.Value;
+        return RateLimitPartition.GetFixedWindowLimiter(
+            conta is null ? $"ip:{PoliticasDeLimite.IpDoVisitante(contexto)}" : $"conta:{conta}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = conta is null
+                    ? PoliticasDeLimite.RequisicoesSemLoginPorMinuto
+                    : PoliticasDeLimite.RequisicoesPorContaPorMinuto,
+                Window = TimeSpan.FromMinutes(1)
+            });
+    });
 });
 
 // Em produção a API roda atrás do proxy do Render, que termina o HTTPS.
@@ -84,6 +111,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(opcoes =>
     opcoes.KnownProxies.Clear();
 });
 
+builder.Services.AddHsts(opcoes => opcoes.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddHealthChecks();
 
 var origensPermitidas = builder.Configuration
@@ -136,6 +164,12 @@ using (var escopo = app.Services.CreateScope())
 }
 
 app.UseForwardedHeaders();
+app.Use((contexto, proximo) =>
+{
+    contexto.Response.Headers.XContentTypeOptions = "nosniff";
+    contexto.Response.Headers.XFrameOptions = "DENY";
+    return proximo(contexto);
+});
 app.UseMiddleware<TratamentoDeExcecoesMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -143,14 +177,19 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHsts();
+}
 
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("Frontend");
 app.UseAuthentication();
-app.UseAuthorization();
+// Antes da autorização, para contar também quem insiste sem login.
 app.UseRateLimiter();
-app.MapHealthChecks("/health").AllowAnonymous();
+app.UseAuthorization();
+app.MapHealthChecks("/health").AllowAnonymous().DisableRateLimiting();
 app.MapControllers();
 
 app.Run();

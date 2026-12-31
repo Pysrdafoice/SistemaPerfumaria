@@ -23,7 +23,8 @@
                 "glob": "**/*",
                 "input": "src/app/pages/landing-page/assets",
                 "output": "assets"
-              }
+              },
+              { "glob": "tema.js", "input": "src", "output": "/" }
             ],
             "styles": ["src/styles.generated.css"]
           },

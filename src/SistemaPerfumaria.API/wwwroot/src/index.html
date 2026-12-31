@@ -10,19 +10,7 @@
       body { margin: 0; background: #f6f1ec; }
       :root[data-tema="escuro"] body { background: #161215; }
     </style>
-    <script>
-      (function () {
-        try {
-          var salvo = localStorage.getItem('tema');
-          var escuro = salvo
-            ? salvo === 'escuro'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (escuro) {
-            document.documentElement.setAttribute('data-tema', 'escuro');
-          }
-        } catch (erro) {}
-      })();
-    </script>
+    <script src="tema.js"></script>
   </head>
   <body>
     <app-root>

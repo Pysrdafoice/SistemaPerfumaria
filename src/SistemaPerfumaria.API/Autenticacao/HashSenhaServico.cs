@@ -9,11 +9,17 @@ namespace SistemaPerfumaria.API.Autenticacao;
 /// </summary>
 public class HashSenhaServico : IHashSenhaServico
 {
+    private static readonly string HashDeContaInexistente =
+        new PasswordHasher<Usuario>().HashPassword(new Usuario(), Guid.NewGuid().ToString());
+
     private readonly PasswordHasher<Usuario> _hasher = new();
 
     public string GerarHash(string senha) =>
         _hasher.HashPassword(new Usuario(), senha);
 
-    public bool Verificar(string hash, string senha) =>
-        _hasher.VerifyHashedPassword(new Usuario(), hash, senha) != PasswordVerificationResult.Failed;
+    public bool Verificar(string? hash, string senha)
+    {
+        var resultado = _hasher.VerifyHashedPassword(new Usuario(), hash ?? HashDeContaInexistente, senha);
+        return hash is not null && resultado != PasswordVerificationResult.Failed;
+    }
 }

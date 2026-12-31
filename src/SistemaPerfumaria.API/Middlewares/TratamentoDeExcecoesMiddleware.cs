@@ -23,8 +23,14 @@ public class TratamentoDeExcecoesMiddleware
         }
         catch (Exception ex)
         {
+            // Só a mensagem escrita por este projeto vai para a tela. O mesmo tipo de erro lançado por uma
+            // biblioteca (o Entity Framework, por exemplo) traz nomes internos e é tratado como erro 500.
+            var nossa = ex.Source == typeof(TratamentoDeExcecoesMiddleware).Assembly.GetName().Name;
+
             var (status, titulo, detalhe) = ex switch
             {
+                _ when !nossa => (StatusCodes.Status500InternalServerError, "Erro interno",
+                      "Ocorreu um erro inesperado. Tente novamente mais tarde."),
                 UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autorizado", ex.Message),
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Não encontrado", ex.Message),
                 InvalidOperationException => (StatusCodes.Status400BadRequest, "Regra de negócio", ex.Message),

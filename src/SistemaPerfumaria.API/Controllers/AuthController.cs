@@ -32,7 +32,11 @@ public class AuthController : ControllerBase
     [HttpPost("esqueci-senha")]
     public async Task<ActionResult<MensagemDto>> EsqueciSenha([FromBody] EsqueciSenhaDto dto)
     {
+        // Tempo mínimo igual para todos: a demora também revelaria quem tem conta.
+        var tempoMinimo = Task.Delay(TimeSpan.FromSeconds(1));
         await _authService.SolicitarRecuperacaoSenhaAsync(dto);
+        await tempoMinimo;
+
         return Ok(new MensagemDto(
             "Se este e-mail estiver cadastrado, enviamos um código de 6 números. Ele vale por 15 minutos."));
     }
