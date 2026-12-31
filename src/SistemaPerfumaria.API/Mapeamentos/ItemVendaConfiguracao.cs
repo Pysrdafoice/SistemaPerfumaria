@@ -26,9 +26,8 @@ public class ItemVendaConfiguracao : IEntityTypeConfiguration<ItemVenda>
 
         builder.HasOne(i => i.Produto)
             .WithMany()
-            .HasForeignKey(i => i.ProdutoId)
+            .HasForeignKey(i => new { i.UsuarioId, i.ProdutoId })
+            .HasPrincipalKey(p => new { p.UsuarioId, p.Id })
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(i => i.ProdutoId);
     }
 }

@@ -7,7 +7,7 @@ namespace SistemaPerfumaria.API.Entidades;
 /// Ao ser criado, dá entrada no estoque; o dinheiro vira despesa quando o boleto é pago
 /// (ou na hora, no pré-pago).
 /// </summary>
-public class PedidoCompra : EntidadeBase
+public class PedidoCompra : EntidadeDeUsuarioBase
 {
     public int MarcaId { get; set; }
     public Marca Marca { get; set; } = null!;
@@ -35,9 +35,6 @@ public class PedidoCompra : EntidadeBase
     // Despesa criada quando o pedido foi pago.
     public int? DespesaId { get; set; }
     public Despesa? Despesa { get; set; }
-
-    public int UsuarioId { get; set; }
-    public Usuario? Usuario { get; set; }
 
     public ICollection<ItemPedidoCompra> Itens { get; set; } = new List<ItemPedidoCompra>();
 

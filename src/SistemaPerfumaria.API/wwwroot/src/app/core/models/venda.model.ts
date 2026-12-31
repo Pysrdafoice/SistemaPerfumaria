@@ -13,11 +13,6 @@ export enum FormaPagamento {
   CartaoDebito = 3,
   CartaoCredito = 4,
 }
-export enum DecisaoCreditoFiado {
-  Negar = 1,
-  Autorizar = 2,
-}
-
 export interface ItemVenda {
   produtoId: number;
   produtoNome: string;
@@ -60,8 +55,6 @@ export interface VendaResumo {
 export interface Venda extends VendaResumo {
   canceladaEm: string | null;
   motivoCancelamento: string | null;
-  decisaoCredito: DecisaoCreditoFiado | null;
-  justificativaCredito: string | null;
   itens: ItemVenda[];
   parcelas: ParcelaVenda[];
 }
@@ -76,21 +69,5 @@ export interface VendaCriar {
   formaPagamento: FormaPagamento | null;
   quantidadeParcelas: number | null;
   dataPrimeiroVencimento: string | null;
-  decisaoCredito: DecisaoCreditoFiado | null;
-  justificativaCredito: string | null;
   itens: ItemVendaCriar[];
-}
-export interface ContaReceber {
-  parcelaId: number;
-  vendaId: number;
-  clienteId: number | null;
-  clienteNome: string | null;
-  numero: number;
-  valor: number;
-  valorPago: number;
-  saldo: number;
-  dataVencimento: string;
-  situacao: number;
-  emAtraso: boolean;
-  diasEmAtraso: number;
 }

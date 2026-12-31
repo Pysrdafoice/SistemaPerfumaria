@@ -11,9 +11,8 @@ public class ConfiguracaoNegocioRepositorio : IConfiguracaoNegocioRepositorio
 
     public ConfiguracaoNegocioRepositorio(AppDbContext contexto) => _contexto = contexto;
 
-    public Task<ConfiguracaoNegocio?> ObterPorUsuarioAsync(int usuarioId) =>
-        _contexto.ConfiguracoesNegocio
-            .FirstOrDefaultAsync(c => c.UsuarioId == usuarioId);
+    public Task<ConfiguracaoNegocio?> ObterAsync() =>
+        _contexto.ConfiguracoesNegocio.FirstOrDefaultAsync();
 
     public void Adicionar(ConfiguracaoNegocio configuracao) =>
         _contexto.ConfiguracoesNegocio.Add(configuracao);

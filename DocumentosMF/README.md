@@ -42,7 +42,6 @@ src/app/
 └── pages/
     ├── cadastro/
     ├── dashboard/
-    ├── em-construcao/
     └── login/
 ```
 

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { AlertaEstoque } from '../models/estoque.model';
 
 export interface ResumoFinanceiro {
   faturamento: number;
@@ -42,16 +43,6 @@ export interface VendasPorGrupo {
   totalVendido: number;
   categorias: FatiaVendas[];
   marcas: FatiaVendas[];
-}
-
-export interface AlertaEstoque {
-  produtoId: number;
-  produtoNome: string;
-  marcaNome: string | null;
-  quantidadeEstoque: number;
-  estoqueMinimo: number;
-  quantidadeDesejadaEstoque: number;
-  quantidadeSugeridaReposicao: number;
 }
 
 export interface DashboardDados {

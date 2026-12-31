@@ -223,31 +223,14 @@
         @if (possuiAtraso()) {
           <div class="credit-warning">
             <strong>O cliente possui parcelas vencidas em aberto.</strong>
-            <p>
-              O backend exige uma decisão registrada para permitir uma nova
-              venda fiado.
-            </p>
-            <label
-              >Decisão<select
-                [value]="decisaoCredito() ?? ''"
-                (change)="alterarDecisaoCredito($any($event.target).value)"
-              >
-                <option value="">Selecione</option>
-                <option value="1">Negar venda fiado</option>
-                <option value="2">Autorizar excepcionalmente</option>
-              </select></label
-            >
-            @if (decisaoCredito() === 2) {
-              <label
-                >Justificativa<textarea
-                  rows="2"
-                  maxlength="500"
-                  [value]="justificativaCredito()"
-                  (input)="justificativaCredito.set($any($event.target).value)"
-                  placeholder="Explique o motivo da autorização"
-                ></textarea>
-              </label>
-            }
+            <label class="credit-confirm">
+              <input
+                type="checkbox"
+                [checked]="fiadoComAtrasoConfirmado()"
+                (change)="fiadoComAtrasoConfirmado.set($any($event.target).checked)"
+              />
+              Confirmo a venda fiado mesmo com parcelas vencidas
+            </label>
           </div>
         }
       }

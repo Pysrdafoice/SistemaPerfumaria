@@ -16,7 +16,8 @@ public class ImagemRepositorio : IImagemRepositorio
     }
 
     public async Task<ImagemArquivo?> ObterAsync(TipoImagem tipo, int registroId) =>
-        await _contexto.Imagens.FirstOrDefaultAsync(i => i.Tipo == tipo && i.RegistroId == registroId);
+        await _contexto.Imagens.FirstOrDefaultAsync(i =>
+            i.Tipo == tipo && (tipo == TipoImagem.Produto ? i.ProdutoId : i.MarcaId) == registroId);
 
     public void Adicionar(ImagemArquivo imagem) => _contexto.Imagens.Add(imagem);
 

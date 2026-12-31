@@ -36,12 +36,13 @@ public class ParcelaConfiguracao : IEntityTypeConfiguration<Parcela>
 
         builder.HasMany(p => p.Pagamentos)
             .WithOne(g => g.Parcela)
-            .HasForeignKey(g => g.ParcelaId)
+            .HasForeignKey(g => new { g.UsuarioId, g.ParcelaId })
+            .HasPrincipalKey(p => new { p.UsuarioId, p.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(p => new { p.VendaId, p.Numero })
+        builder.HasIndex(p => new { p.UsuarioId, p.VendaId, p.Numero })
             .IsUnique();
 
-        builder.HasIndex(p => new { p.DataVencimento, p.Situacao });
+        builder.HasIndex(p => new { p.UsuarioId, p.DataVencimento, p.Situacao });
     }
 }

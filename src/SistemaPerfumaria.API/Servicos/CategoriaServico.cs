@@ -70,5 +70,5 @@ public class CategoriaServico : ICategoriaServico
 
     private async Task<Categoria> ObterOuFalharAsync(int id) =>
         await _categorias.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Categoria {id} não encontrada.");
+        ?? throw new KeyNotFoundException($"Categoria {id} não encontrada.");
 }

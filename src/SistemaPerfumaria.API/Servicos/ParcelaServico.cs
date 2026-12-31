@@ -13,20 +13,17 @@ public class ParcelaServico : IParcelaServico
     private readonly IParcelaRepositorio _parcelas;
     private readonly IPagamentoRepositorio _pagamentos;
     private readonly IAuditoriaServico _auditoria;
-    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public ParcelaServico(
         IParcelaRepositorio parcelas,
         IPagamentoRepositorio pagamentos,
         IAuditoriaServico auditoria,
-        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _parcelas = parcelas;
         _pagamentos = pagamentos;
         _auditoria = auditoria;
-        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -56,9 +53,6 @@ public class ParcelaServico : IParcelaServico
     public async Task<ResultadoIdempotente<ParcelaDto>> RegistrarPagamentoAsync(
         int parcelaId, PagamentoCriarDto dto)
     {
-        var usuarioId = _usuarioAtual.Id
-            ?? throw new UnauthorizedAccessException("Usuário não identificado.");
-
         if (dto.ChaveIdempotencia == Guid.Empty)
             throw new InvalidOperationException(
                 "Informe a chave de idempotência (um GUID gerado para cada pagamento).");
@@ -87,8 +81,7 @@ public class ParcelaServico : IParcelaServico
             Valor = dto.Valor,
             Forma = dto.FormaPagamento,
             DataPagamento = dataPagamento,
-            ChaveIdempotencia = dto.ChaveIdempotencia,
-            UsuarioId = usuarioId
+            ChaveIdempotencia = dto.ChaveIdempotencia
         });
 
         parcela.Venda.AtualizarSituacao();
@@ -107,5 +100,5 @@ public class ParcelaServico : IParcelaServico
 
     private async Task<Parcela> ObterParcelaOuFalharAsync(int id) =>
         await _parcelas.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Parcela {id} não encontrada.");
+        ?? throw new KeyNotFoundException($"Parcela {id} não encontrada.");
 }

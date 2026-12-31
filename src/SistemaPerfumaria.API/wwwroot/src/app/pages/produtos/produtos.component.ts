@@ -18,7 +18,9 @@ import {
   UnidadeMedida,
 } from '../../core/models/produto.model';
 import { obterMensagemErroApi } from '../../core/http/api-error-message';
+import { ImagemAutenticadaDirective } from '../../core/http/imagem-autenticada.directive';
 import { ImagensService } from '../../core/services/imagens.service';
+import { CatalogosService } from '../../core/services/catalogos.service';
 import { ProdutosService } from '../../core/services/produtos.service';
 import { CampoImagemComponent } from '../../shared/campo-imagem/campo-imagem.component';
 
@@ -42,12 +44,13 @@ function validarInteiro(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-produtos',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CampoImagemComponent],
+  imports: [CommonModule, ReactiveFormsModule, CampoImagemComponent, ImagemAutenticadaDirective],
   templateUrl: './produtos.component.html',
   styleUrl: './produtos.component.scss',
 })
 export class ProdutosComponent implements OnInit {
   private readonly produtosService = inject(ProdutosService);
+  private readonly catalogosService = inject(CatalogosService);
   private readonly formBuilder = inject(FormBuilder);
 
   readonly produtos = signal<Produto[]>([]);
@@ -136,8 +139,8 @@ export class ProdutosComponent implements OnInit {
 
     forkJoin({
       produtos: this.produtosService.listar(),
-      categorias: this.produtosService.listarCategorias(),
-      marcas: this.produtosService.listarMarcas(),
+      categorias: this.catalogosService.listarCategorias(),
+      marcas: this.catalogosService.listarMarcas(),
     }).subscribe({
       next: (resultado) => {
         this.produtos.set(resultado.produtos);
@@ -348,9 +351,7 @@ export class ProdutosComponent implements OnInit {
     const alternativa =
       erro.status === 404
         ? 'O produto não foi encontrado.'
-        : erro.status === 409
-          ? 'Não foi possível concluir: existe um conflito com este produto.'
-          : 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
+        : 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
 
     return obterMensagemErroApi(erro, alternativa);
   }

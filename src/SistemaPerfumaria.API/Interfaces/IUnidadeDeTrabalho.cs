@@ -7,5 +7,4 @@ namespace SistemaPerfumaria.API.Interfaces;
 public interface IUnidadeDeTrabalho
 {
     Task<int> SalvarAsync();
-    Task ExecutarEmTransacaoAsync(Func<Task> operacao);
 }

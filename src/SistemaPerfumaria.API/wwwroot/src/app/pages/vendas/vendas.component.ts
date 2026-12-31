@@ -6,7 +6,6 @@ import { forkJoin } from 'rxjs';
 import { Cliente } from '../../core/models/cliente.model';
 import { Produto } from '../../core/models/produto.model';
 import {
-  DecisaoCreditoFiado,
   FormaPagamento,
   SituacaoVenda,
   TipoVenda,
@@ -57,8 +56,7 @@ export class VendasComponent implements OnInit {
   readonly quantidadeParcelas = signal(1);
   readonly primeiroVencimento = signal(this.dataHoje());
   readonly possuiAtraso = signal(false);
-  readonly decisaoCredito = signal<DecisaoCreditoFiado | null>(null);
-  readonly justificativaCredito = signal('');
+  readonly fiadoComAtrasoConfirmado = signal(false);
   readonly motivoCancelamento = signal('');
   readonly hoje = this.dataHoje();
 
@@ -109,8 +107,7 @@ export class VendasComponent implements OnInit {
     this.quantidadeParcelas.set(1);
     this.primeiroVencimento.set(this.dataHoje());
     this.possuiAtraso.set(false);
-    this.decisaoCredito.set(null);
-    this.justificativaCredito.set('');
+    this.fiadoComAtrasoConfirmado.set(false);
     this.erro.set('');
     this.mostrarFormulario.set(true);
   }
@@ -126,11 +123,6 @@ export class VendasComponent implements OnInit {
   alterarFormaPagamento(valor: string): void {
     this.formaPagamento.set(Number(valor) as FormaPagamento);
   }
-  alterarDecisaoCredito(valor: string): void {
-    this.decisaoCredito.set(
-      valor ? (Number(valor) as DecisaoCreditoFiado) : null,
-    );
-  }
   alterarCliente(valor: string): void {
     this.clienteId.set(valor ? Number(valor) : null);
     this.verificarCredito();
@@ -139,8 +131,7 @@ export class VendasComponent implements OnInit {
   verificarCredito(): void {
     this.erro.set('');
     this.possuiAtraso.set(false);
-    this.decisaoCredito.set(null);
-    this.justificativaCredito.set('');
+    this.fiadoComAtrasoConfirmado.set(false);
     const clienteId = this.clienteId();
     if (this.tipo() !== TipoVenda.Fiado || !clienteId) return;
     const cliente = this.clientes().find((c) => c.id === clienteId);
@@ -234,22 +225,10 @@ export class VendasComponent implements OnInit {
     if (
       this.tipo() === TipoVenda.Fiado &&
       this.possuiAtraso() &&
-      this.decisaoCredito() === DecisaoCreditoFiado.Negar
+      !this.fiadoComAtrasoConfirmado()
     ) {
       this.erro.set(
-        'Venda fiado negada. Altere para venda à vista se desejar continuar.',
-      );
-      return;
-    }
-    if (
-      this.tipo() === TipoVenda.Fiado &&
-      this.possuiAtraso() &&
-      (!this.decisaoCredito() ||
-        (this.decisaoCredito() === DecisaoCreditoFiado.Autorizar &&
-          !this.justificativaCredito().trim()))
-    ) {
-      this.erro.set(
-        'O cliente possui parcelas vencidas. Escolha uma decisão e, se autorizar, informe a justificativa.',
+        'O cliente possui parcelas vencidas. Confirme a venda fiado ou altere para venda à vista.',
       );
       return;
     }
@@ -272,12 +251,6 @@ export class VendasComponent implements OnInit {
           : null,
       dataPrimeiroVencimento:
         this.tipo() === TipoVenda.Fiado ? this.primeiroVencimento() : null,
-      decisaoCredito: this.possuiAtraso() ? this.decisaoCredito() : null,
-      justificativaCredito:
-        this.possuiAtraso() &&
-        this.decisaoCredito() === DecisaoCreditoFiado.Autorizar
-          ? this.justificativaCredito().trim()
-          : null,
       itens: this.carrinho().map((i) => ({
         produtoId: i.produto.id,
         quantidade: i.quantidade,

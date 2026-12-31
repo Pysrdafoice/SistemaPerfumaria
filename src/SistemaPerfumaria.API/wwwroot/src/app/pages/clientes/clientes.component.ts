@@ -252,9 +252,7 @@ export class ClientesComponent implements OnInit {
     const alternativa =
       erro.status === 404
         ? 'O cliente não foi encontrado.'
-        : erro.status === 409
-          ? 'Não foi possível concluir: existe um conflito com este cadastro.'
-          : 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
+        : 'Ocorreu um erro ao comunicar com a API. Tente novamente.';
 
     return obterMensagemErroApi(erro, alternativa);
   }

@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
 import { obterMensagemErroApi } from '../../core/http/api-error-message';
+import { ImagemAutenticadaDirective } from '../../core/http/imagem-autenticada.directive';
 import { Categoria, Marca, MarcaSalvar } from '../../core/models/produto.model';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { ImagensService } from '../../core/services/imagens.service';
@@ -15,7 +16,7 @@ type TipoCadastro = 'marca' | 'categoria';
 @Component({
   selector: 'app-catalogos',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CampoImagemComponent],
+  imports: [CommonModule, ReactiveFormsModule, CampoImagemComponent, ImagemAutenticadaDirective],
   templateUrl: './catalogos.component.html',
   styleUrl: './catalogos.component.scss',
 })

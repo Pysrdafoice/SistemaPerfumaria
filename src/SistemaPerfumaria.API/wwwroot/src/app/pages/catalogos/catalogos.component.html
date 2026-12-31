@@ -100,7 +100,7 @@
               <div class="brand-cell">
                 <span class="thumb" [class.empty]="!marca.imagemVersao">
                   @if (urlFoto(marca); as foto) {
-                    <img [src]="foto" [alt]="'Foto da marca ' + marca.nome" loading="lazy" draggable="false" />
+                    <img [appImagemAutenticada]="foto" [alt]="'Foto da marca ' + marca.nome" draggable="false" />
                   } @else {
                     <span aria-hidden="true">✦</span>
                   }

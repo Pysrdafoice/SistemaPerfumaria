@@ -11,12 +11,12 @@ public class NotaRepositorio : INotaRepositorio
 
     public NotaRepositorio(AppDbContext contexto) => _contexto = contexto;
 
-    public async Task<IReadOnlyList<Nota>> ListarAsync(int usuarioId, int? clienteId)
+    public async Task<IReadOnlyList<Nota>> ListarAsync(int? clienteId)
     {
         var consulta = _contexto.Notas
             .AsNoTracking()
             .Include(n => n.Cliente)
-            .Where(n => n.UsuarioId == usuarioId);
+            .AsQueryable();
 
         if (clienteId.HasValue)
             consulta = consulta.Where(n => n.ClienteId == clienteId.Value);
@@ -27,8 +27,8 @@ public class NotaRepositorio : INotaRepositorio
             .ToListAsync();
     }
 
-    public Task<Nota?> ObterPorIdAsync(int id, int usuarioId) =>
-        _contexto.Notas.FirstOrDefaultAsync(n => n.Id == id && n.UsuarioId == usuarioId);
+    public Task<Nota?> ObterPorIdAsync(int id) =>
+        _contexto.Notas.FirstOrDefaultAsync(n => n.Id == id);
 
     public void Adicionar(Nota nota) => _contexto.Notas.Add(nota);
 

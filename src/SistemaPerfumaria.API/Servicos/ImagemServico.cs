@@ -50,7 +50,12 @@ public class ImagemServico : IImagemServico
         var imagem = await _imagens.ObterAsync(tipo, registroId);
         if (imagem is null)
         {
-            imagem = new ImagemArquivo { Tipo = tipo, RegistroId = registroId };
+            imagem = new ImagemArquivo
+            {
+                Tipo = tipo,
+                ProdutoId = tipo == TipoImagem.Produto ? registroId : null,
+                MarcaId = tipo == TipoImagem.Marca ? registroId : null
+            };
             _imagens.Adicionar(imagem);
         }
 
@@ -81,12 +86,12 @@ public class ImagemServico : IImagemServico
         if (tipo == TipoImagem.Produto)
         {
             var produto = await _produtos.ObterPorIdAsync(registroId)
-                ?? throw new InvalidOperationException($"Produto {registroId} não encontrado.");
+                ?? throw new KeyNotFoundException($"Produto {registroId} não encontrado.");
             return momento => produto.ImagemAtualizadaEm = momento;
         }
 
         var marca = await _marcas.ObterPorIdAsync(registroId)
-            ?? throw new InvalidOperationException($"Marca {registroId} não encontrada.");
+            ?? throw new KeyNotFoundException($"Marca {registroId} não encontrada.");
         return momento => marca.ImagemAtualizadaEm = momento;
     }
 

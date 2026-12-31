@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 export function mascararTelefone(valor: string): string {
   const digitos = valor.replace(/\D/g, '').slice(0, 11);

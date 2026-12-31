@@ -15,7 +15,6 @@ public class ProdutoServico : IProdutoServico
     private readonly IMovimentacaoEstoqueRepositorio _movimentacoes;
     private readonly IImagemRepositorio _imagens;
     private readonly IAuditoriaServico _auditoria;
-    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public ProdutoServico(
@@ -25,7 +24,6 @@ public class ProdutoServico : IProdutoServico
         IMovimentacaoEstoqueRepositorio movimentacoes,
         IImagemRepositorio imagens,
         IAuditoriaServico auditoria,
-        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _produtos = produtos;
@@ -34,7 +32,6 @@ public class ProdutoServico : IProdutoServico
         _movimentacoes = movimentacoes;
         _imagens = imagens;
         _auditoria = auditoria;
-        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -65,9 +62,6 @@ public class ProdutoServico : IProdutoServico
         // gravada junto com o cadastro: ou salva os dois, ou nenhum.
         if (dto.QuantidadeInicial > 0)
         {
-            var usuarioId = _usuarioAtual.Id
-                ?? throw new InvalidOperationException("Usuário não identificado.");
-
             produto.QuantidadeEstoque = dto.QuantidadeInicial;
 
             _movimentacoes.Adicionar(new MovimentacaoEstoque
@@ -77,8 +71,7 @@ public class ProdutoServico : IProdutoServico
                 Quantidade = dto.QuantidadeInicial,
                 QuantidadeAnterior = 0,
                 QuantidadePosterior = dto.QuantidadeInicial,
-                Observacao = "Estoque inicial informado no cadastro do produto.",
-                UsuarioId = usuarioId
+                Observacao = "Estoque inicial informado no cadastro do produto."
             });
         }
 
@@ -179,7 +172,7 @@ public class ProdutoServico : IProdutoServico
 
     private async Task<Produto> ObterOuFalharAsync(int id) =>
         await _produtos.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Produto {id} não encontrado.");
+        ?? throw new KeyNotFoundException($"Produto {id} não encontrado.");
 
     private async Task<Marca?> ObterMarcaAsync(int? marcaId)
     {
@@ -187,7 +180,7 @@ public class ProdutoServico : IProdutoServico
             return null;
 
         return await _marcas.ObterPorIdAsync(marcaId.Value)
-            ?? throw new InvalidOperationException("A marca informada não existe.");
+            ?? throw new KeyNotFoundException("A marca informada não existe.");
     }
 
     private async Task<Categoria?> ObterCategoriaAsync(int? categoriaId)
@@ -196,6 +189,6 @@ public class ProdutoServico : IProdutoServico
             return null;
 
         return await _categorias.ObterPorIdAsync(categoriaId.Value)
-            ?? throw new InvalidOperationException("A categoria informada não existe.");
+            ?? throw new KeyNotFoundException("A categoria informada não existe.");
     }
 }

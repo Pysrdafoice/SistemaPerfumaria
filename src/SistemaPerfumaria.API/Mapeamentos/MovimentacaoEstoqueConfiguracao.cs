@@ -32,20 +32,17 @@ public class MovimentacaoEstoqueConfiguracao : IEntityTypeConfiguration<Moviment
 
         builder.HasOne(m => m.Produto)
             .WithMany()
-            .HasForeignKey(m => m.ProdutoId)
+            .HasForeignKey(m => new { m.UsuarioId, m.ProdutoId })
+            .HasPrincipalKey(p => new { p.UsuarioId, p.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(m => m.Venda)
             .WithMany()
-            .HasForeignKey(m => m.VendaId)
+            .HasForeignKey(m => new { m.UsuarioId, m.VendaId })
+            .HasPrincipalKey(v => new { v.UsuarioId, v.Id })
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(m => m.Usuario)
-            .WithMany()
-            .HasForeignKey(m => m.UsuarioId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(m => new { m.ProdutoId, m.CriadoEm });
+        builder.HasIndex(m => new { m.UsuarioId, m.ProdutoId, m.CriadoEm });
     }
 }

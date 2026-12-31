@@ -3,12 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import {
-  Categoria,
-  Marca,
-  Produto,
-  ProdutoSalvar,
-} from '../models/produto.model';
+import { Produto, ProdutoSalvar } from '../models/produto.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProdutosService {
@@ -26,14 +21,6 @@ export class ProdutosService {
     if (marcaId) params = params.set('marcaId', marcaId);
 
     return this.http.get<Produto[]>(`${this.apiUrl}/Produtos`, { params });
-  }
-
-  listarCategorias(): Observable<Categoria[]> {
-    return this.http.get<Categoria[]>(`${this.apiUrl}/Categorias`);
-  }
-
-  listarMarcas(): Observable<Marca[]> {
-    return this.http.get<Marca[]>(`${this.apiUrl}/Marcas`);
   }
 
   criar(produto: ProdutoSalvar): Observable<Produto> {

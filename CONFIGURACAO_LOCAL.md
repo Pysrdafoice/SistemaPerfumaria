@@ -71,7 +71,7 @@ O perfil usa `Development` e define:
 - API HTTP: `http://localhost:62674` (a API redireciona para HTTPS)
 - Swagger: `https://localhost:62673/swagger`
 
-A chamada inicial do semeador cria o usuário administrativo configurado em User Secrets, se ele ainda não existir. O cadastro público fica desligado (`Autenticacao:PermitirCadastroPublico`); todos os usuários enxergam os mesmos dados da loja.
+A chamada inicial do semeador cria o usuário administrativo configurado em User Secrets, se ele ainda não existir. O cadastro público fica desligado (`Autenticacao:PermitirCadastroPublico`); cada conta enxerga só os próprios dados e começa vazia, sem marcas nem categorias.
 
 ## 5. Iniciar o Angular (desenvolvimento)
 
@@ -103,7 +103,13 @@ Em produção use `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha
 
 ## 6. Testes e verificações
 
-A solução `SistemaPerfumaria.sln` deste checkout contém somente `SistemaPerfumaria.API`; não há projeto de testes de regras de negócio versionado no repositório atual. Portanto, não existe atualmente um comando de testes de regras que possa ser executado aqui. Quando um projeto de testes for incluído na solução, execute-o pela raiz com:
+O projeto `src/SistemaPerfumaria.Tests` sobe a API sobre um PostgreSQL real e prova que um usuário não acessa nem referencia dados de outro. Informe um servidor **local** cujo usuário possa criar bancos:
+
+```powershell
+$env:PERFUMARIA_TESTES_PG = "Host=localhost;Port=5432;Username=<USUARIO_POSTGRES>;Password=<SENHA_POSTGRES>"
+```
+
+Cada execução cria três bancos novos chamados `perfumaria_teste_<código>` e não usa nem apaga nenhum outro. Os testes recusam servidores que não sejam locais. Os bancos ficam no servidor depois da execução; apague-os quando quiser. Execute pela raiz com:
 
 ```powershell
 dotnet test .\SistemaPerfumaria.sln
@@ -132,5 +138,26 @@ npm run build
 | Banco | Supabase (PostgreSQL 17, `us-east-1`) | A API conecta com o role `perfumaria_api` pelo pooler em modo session (porta `5432`). RLS está ligado em todas as tabelas, então a API REST do Supabase não expõe dados. |
 | API | Render (Docker, `src/SistemaPerfumaria.API/Dockerfile`) | Variáveis: `ConnectionStrings__ConexaoPadrao`, `Jwt__Key`, `Cors__OrigensPermitidas__0`, `UsuariosIniciais__0__*`. Health check em `/health`. |
 | Frontend | Vercel (raiz `src/SistemaPerfumaria.API/wwwroot`) | Configurado por `vercel.json`. |
+
+### Recriar o banco do zero
+
+O `SistemaPerfumaria.sql`, na raiz, cria a estrutura completa em um banco **vazio**, com o histórico de migrations do EF. Ele não apaga nada. Equivale a rodar `dotnet ef database update` em um banco vazio.
+
+- **Use a credencial do `perfumaria_api`** nos dois casos. O RLS fica ligado sem políticas, e só o dono das tabelas passa por ele. Pelo SQL Editor do Supabase as tabelas pertenceriam ao `postgres`, e a API não conseguiria ler nem gravar.
+- **Troque a `Jwt__Key`.** Os ids recomeçam em 1, e um token antigo ainda válido abriria a conta de outra pessoa.
+- **Aplique o banco antes de publicar a API.** O Render publica a cada push no branch `final`.
+
+### Recriar as contas de usuário
+
+As senhas antigas não são recuperáveis: cada conta nasce de novo, com senha nova.
+
+1. Com a estrutura já criada, defina no Render uma sequência por pessoa: `UsuariosIniciais__0__Nome`, `UsuariosIniciais__0__Email` e `UsuariosIniciais__0__Senha`; para a segunda pessoa, `UsuariosIniciais__1__...`, e assim por diante. Nome e e-mail não podem se repetir. A senha precisa ter de 10 a 200 caracteres.
+2. Reinicie a API. Ela cria as contas que ainda não existem e não altera as que já existem. Se houver migration pendente, ela não inicia.
+3. Cada pessoa entra, aceita a Política de Privacidade e pode trocar a senha em "Esqueci minha senha" (exige o e-mail configurado).
+4. Depois de conferir os acessos, remova do Render as variáveis `UsuariosIniciais__*`, para as senhas não ficarem guardadas.
+
+Localmente é igual, com `dotnet user-secrets set "UsuariosIniciais:0:Nome" ...`.
+
+### Nova migration
 
 Para aplicar uma nova migration no Supabase, rode `dotnet ef database update` com `--connection` apontando para a connection string de produção, antes de publicar a API.

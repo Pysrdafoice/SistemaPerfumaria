@@ -14,20 +14,17 @@ public class DespesaServico : IDespesaServico
     private readonly IDespesaRepositorio _despesas;
     private readonly IPedidoCompraRepositorio _pedidosCompra;
     private readonly IAuditoriaServico _auditoria;
-    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public DespesaServico(
         IDespesaRepositorio despesas,
         IPedidoCompraRepositorio pedidosCompra,
         IAuditoriaServico auditoria,
-        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _despesas = despesas;
         _pedidosCompra = pedidosCompra;
         _auditoria = auditoria;
-        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -48,10 +45,7 @@ public class DespesaServico : IDespesaServico
 
     public async Task<DespesaDto> CriarAsync(DespesaSalvarDto dto)
     {
-        var usuarioId = _usuarioAtual.Id
-            ?? throw new UnauthorizedAccessException("Usuário não identificado.");
-
-        var despesa = new Despesa { UsuarioId = usuarioId };
+        var despesa = new Despesa();
         Preencher(despesa, dto);
 
         _despesas.Adicionar(despesa);
@@ -130,5 +124,5 @@ public class DespesaServico : IDespesaServico
 
     private async Task<Despesa> ObterOuFalharAsync(int id) =>
         await _despesas.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Despesa {id} não encontrada.");
+        ?? throw new KeyNotFoundException($"Despesa {id} não encontrada.");
 }

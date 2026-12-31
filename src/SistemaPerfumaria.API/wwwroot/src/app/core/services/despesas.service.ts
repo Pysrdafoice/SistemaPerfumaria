@@ -25,10 +25,6 @@ export class DespesasService {
     return this.http.get<Despesa[]>(this.apiUrl, { params });
   }
 
-  obter(id: number): Observable<Despesa> {
-    return this.http.get<Despesa>(`${this.apiUrl}/${id}`);
-  }
-
   criar(despesa: DespesaSalvar): Observable<Despesa> {
     return this.http.post<Despesa>(this.apiUrl, despesa);
   }

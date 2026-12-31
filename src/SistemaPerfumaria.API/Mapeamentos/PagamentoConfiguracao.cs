@@ -26,14 +26,9 @@ public class PagamentoConfiguracao : IEntityTypeConfiguration<Pagamento>
             .IsRequired();
 
         // Várias chaves nulas são permitidas (pagamentos gerados pela venda à vista).
-        builder.HasIndex(p => p.ChaveIdempotencia)
+        builder.HasIndex(p => new { p.UsuarioId, p.ChaveIdempotencia })
             .IsUnique();
 
-        builder.HasOne(p => p.Usuario)
-            .WithMany()
-            .HasForeignKey(p => p.UsuarioId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(p => p.DataPagamento);
+        builder.HasIndex(p => new { p.UsuarioId, p.DataPagamento });
     }
 }

@@ -4,6 +4,6 @@ namespace SistemaPerfumaria.API.Interfaces;
 
 public interface IConfiguracaoNegocioRepositorio
 {
-    Task<ConfiguracaoNegocio?> ObterPorUsuarioAsync(int usuarioId);
+    Task<ConfiguracaoNegocio?> ObterAsync();
     void Adicionar(ConfiguracaoNegocio configuracao);
 }

@@ -110,5 +110,5 @@ public class ClienteServico : IClienteServico
 
     private async Task<Cliente> ObterOuFalharAsync(int id) =>
         await _clientes.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Cliente {id} não encontrado.");
+        ?? throw new KeyNotFoundException($"Cliente {id} não encontrado.");
 }

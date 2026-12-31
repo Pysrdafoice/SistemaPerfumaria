@@ -33,26 +33,24 @@ public class PedidoCompraConfiguracao : IEntityTypeConfiguration<PedidoCompra>
 
         builder.HasOne(p => p.Marca)
             .WithMany()
-            .HasForeignKey(p => p.MarcaId)
+            .HasForeignKey(p => new { p.UsuarioId, p.MarcaId })
+            .HasPrincipalKey(m => new { m.UsuarioId, m.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(p => p.Despesa)
             .WithMany()
-            .HasForeignKey(p => p.DespesaId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(p => p.Usuario)
-            .WithMany()
-            .HasForeignKey(p => p.UsuarioId)
+            .HasForeignKey(p => new { p.UsuarioId, p.DespesaId })
+            .HasPrincipalKey(d => new { d.UsuarioId, d.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(p => p.Itens)
             .WithOne(i => i.PedidoCompra)
-            .HasForeignKey(i => i.PedidoCompraId)
+            .HasForeignKey(i => new { i.UsuarioId, i.PedidoCompraId })
+            .HasPrincipalKey(p => new { p.UsuarioId, p.Id })
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(p => new { p.Situacao, p.DataVencimento });
-        builder.HasIndex(p => p.DataFaturamento);
+        builder.HasIndex(p => new { p.UsuarioId, p.Situacao, p.DataVencimento });
+        builder.HasIndex(p => new { p.UsuarioId, p.DataFaturamento });
     }
 }
 
@@ -71,9 +69,8 @@ public class ItemPedidoCompraConfiguracao : IEntityTypeConfiguration<ItemPedidoC
 
         builder.HasOne(i => i.Produto)
             .WithMany()
-            .HasForeignKey(i => i.ProdutoId)
+            .HasForeignKey(i => new { i.UsuarioId, i.ProdutoId })
+            .HasPrincipalKey(p => new { p.UsuarioId, p.Id })
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(i => i.ProdutoId);
     }
 }

@@ -1,6 +1,6 @@
 namespace SistemaPerfumaria.API.Entidades;
 
-public class ItemPedidoCompra : EntidadeBase
+public class ItemPedidoCompra : EntidadeDeUsuarioBase
 {
     public int PedidoCompraId { get; set; }
     public PedidoCompra PedidoCompra { get; set; } = null!;

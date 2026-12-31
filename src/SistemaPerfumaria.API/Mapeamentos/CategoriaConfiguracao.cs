@@ -16,7 +16,7 @@ public class CategoriaConfiguracao : IEntityTypeConfiguration<Categoria>
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.HasIndex(c => c.Nome)
+        builder.HasIndex(c => new { c.UsuarioId, c.Nome })
             .IsUnique();
 
         builder.Property(c => c.Ativa)

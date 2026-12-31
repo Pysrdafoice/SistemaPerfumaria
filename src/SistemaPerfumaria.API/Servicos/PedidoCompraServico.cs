@@ -15,7 +15,6 @@ public class PedidoCompraServico : IPedidoCompraServico
     private readonly IProdutoRepositorio _produtos;
     private readonly IMovimentacaoEstoqueRepositorio _movimentacoes;
     private readonly IAuditoriaServico _auditoria;
-    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public PedidoCompraServico(
@@ -24,7 +23,6 @@ public class PedidoCompraServico : IPedidoCompraServico
         IProdutoRepositorio produtos,
         IMovimentacaoEstoqueRepositorio movimentacoes,
         IAuditoriaServico auditoria,
-        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _pedidos = pedidos;
@@ -32,7 +30,6 @@ public class PedidoCompraServico : IPedidoCompraServico
         _produtos = produtos;
         _movimentacoes = movimentacoes;
         _auditoria = auditoria;
-        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -55,12 +52,10 @@ public class PedidoCompraServico : IPedidoCompraServico
     // Ou salva tudo, ou nada.
     public async Task<PedidoCompraDto> CriarAsync(PedidoCompraCriarDto dto)
     {
-        var usuarioId = _usuarioAtual.Id
-            ?? throw new UnauthorizedAccessException("Usuário não identificado.");
         var hoje = HorarioBrasil.Hoje(DateTime.UtcNow);
 
         var marca = await _marcas.ObterPorIdAsync(dto.MarcaId)
-            ?? throw new InvalidOperationException("A marca informada não existe.");
+            ?? throw new KeyNotFoundException("A marca informada não existe.");
 
         if (!marca.Ativa)
             throw new InvalidOperationException("A marca está inativa. Ative-a para fazer pedidos.");
@@ -86,8 +81,7 @@ public class PedidoCompraServico : IPedidoCompraServico
             PercentualDesconto = Math.Round(desconto, 2),
             Pontos = dto.Pontos,
             DataVencimento = dataVencimento,
-            Observacao = string.IsNullOrWhiteSpace(dto.Observacao) ? null : dto.Observacao.Trim(),
-            UsuarioId = usuarioId
+            Observacao = string.IsNullOrWhiteSpace(dto.Observacao) ? null : dto.Observacao.Trim()
         };
 
         foreach (var linha in dto.Itens)
@@ -104,11 +98,11 @@ public class PedidoCompraServico : IPedidoCompraServico
                 CustoUnitario = custo
             });
 
-            DarEntradaNoEstoque(produto, linha.Quantidade, custo, marca, dataFaturamento, usuarioId);
+            DarEntradaNoEstoque(produto, linha.Quantidade, custo, marca, dataFaturamento);
         }
 
         if (dto.Modalidade == ModalidadePagamentoCompra.PrePago)
-            MarcarComoPago(pedido, dataFaturamento, 0m, 0m, usuarioId);
+            MarcarComoPago(pedido, dataFaturamento, 0m, 0m);
 
         _pedidos.Adicionar(pedido);
         await _unidadeDeTrabalho.SalvarAsync();
@@ -118,8 +112,6 @@ public class PedidoCompraServico : IPedidoCompraServico
 
     public async Task<PedidoCompraDto> PagarAsync(int id, PagarPedidoCompraDto dto)
     {
-        var usuarioId = _usuarioAtual.Id
-            ?? throw new UnauthorizedAccessException("Usuário não identificado.");
         var hoje = HorarioBrasil.Hoje(DateTime.UtcNow);
 
         var pedido = await ObterOuFalharAsync(id);
@@ -138,7 +130,7 @@ public class PedidoCompraServico : IPedidoCompraServico
         var multa = Math.Round(dto.ValorMulta, 2);
         var juros = Math.Round(dto.ValorJuros, 2);
 
-        MarcarComoPago(pedido, dataPagamento, multa, juros, usuarioId);
+        MarcarComoPago(pedido, dataPagamento, multa, juros);
 
         _auditoria.Registrar(
             AcaoAuditoria.PagamentoPedidoCompra,
@@ -188,7 +180,7 @@ public class PedidoCompraServico : IPedidoCompraServico
         foreach (var linha in dto.Itens)
         {
             if (!produtos.TryGetValue(linha.ProdutoId, out var produto))
-                throw new InvalidOperationException($"Produto {linha.ProdutoId} não encontrado.");
+                throw new KeyNotFoundException($"Produto {linha.ProdutoId} não encontrado.");
 
             if (!produto.Ativo)
                 throw new InvalidOperationException($"O produto '{produto.Nome}' está inativo.");
@@ -208,7 +200,7 @@ public class PedidoCompraServico : IPedidoCompraServico
 
     private void DarEntradaNoEstoque(
         Produto produto, int quantidade, decimal custoUnitario,
-        Marca marca, DateOnly dataFaturamento, int usuarioId)
+        Marca marca, DateOnly dataFaturamento)
     {
         var anterior = produto.QuantidadeEstoque;
 
@@ -225,8 +217,7 @@ public class PedidoCompraServico : IPedidoCompraServico
             Quantidade = quantidade,
             QuantidadeAnterior = anterior,
             QuantidadePosterior = anterior + quantidade,
-            Observacao = $"Pedido de compra de {marca.Nome}, faturado em {Data(dataFaturamento)}.",
-            UsuarioId = usuarioId
+            Observacao = $"Pedido de compra de {marca.Nome}, faturado em {Data(dataFaturamento)}."
         });
 
         // O custo cadastrado do produto acompanha a compra mais recente.
@@ -243,7 +234,7 @@ public class PedidoCompraServico : IPedidoCompraServico
     }
 
     private static void MarcarComoPago(
-        PedidoCompra pedido, DateOnly dataPagamento, decimal multa, decimal juros, int usuarioId)
+        PedidoCompra pedido, DateOnly dataPagamento, decimal multa, decimal juros)
     {
         pedido.Situacao = SituacaoPedidoCompra.Pago;
         pedido.DataPagamento = dataPagamento;
@@ -252,21 +243,22 @@ public class PedidoCompraServico : IPedidoCompraServico
 
         var descricao = $"Compra {pedido.Marca.Nome}, faturada em {Data(pedido.DataFaturamento)}";
 
+        // A FK composta copia o dono da despesa para o pedido, por isso ela já nasce com o dono dele.
         pedido.Despesa = new Despesa
         {
+            UsuarioId = pedido.UsuarioId,
             Descricao = descricao.Length > 200 ? descricao[..200] : descricao,
             Valor = pedido.ValorTotal,
             DataDespesa = dataPagamento,
             Observacao = multa > 0 || juros > 0
                 ? $"Produtos {Valor(pedido.ValorProdutos)}, multa {Valor(multa)}, juros {Valor(juros)}."
-                : null,
-            UsuarioId = usuarioId
+                : null
         };
     }
 
     private async Task<PedidoCompra> ObterOuFalharAsync(int id) =>
         await _pedidos.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Pedido de compra {id} não encontrado.");
+        ?? throw new KeyNotFoundException($"Pedido de compra {id} não encontrado.");
 
     private static string Valor(decimal valor) => valor.ToString("0.00", CultureInfo.InvariantCulture);
 

@@ -32,18 +32,6 @@ public class UnidadeDeTrabalho : IUnidadeDeTrabalho
         }
     }
 
-    public async Task ExecutarEmTransacaoAsync(Func<Task> operacao)
-    {
-        var estrategia = _contexto.Database.CreateExecutionStrategy();
-
-        await estrategia.ExecuteAsync(async () =>
-        {
-            await using var transacao = await _contexto.Database.BeginTransactionAsync();
-            await operacao();
-            await transacao.CommitAsync();
-        });
-    }
-
     private static bool EhChaveDuplicada(DbUpdateException ex) =>
         ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 }

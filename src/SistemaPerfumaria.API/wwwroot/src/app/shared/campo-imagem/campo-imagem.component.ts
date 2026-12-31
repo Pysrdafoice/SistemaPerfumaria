@@ -1,6 +1,7 @@
 import { Component, OnDestroy, input, output, signal } from '@angular/core';
 
 import { reduzirImagem } from '../../core/forms/reduzir-imagem';
+import { ImagemAutenticadaDirective } from '../../core/http/imagem-autenticada.directive';
 
 /**
  * Escolha de foto para produto ou marca. Não envia nada sozinho: avisa a tela quando há
@@ -9,11 +10,12 @@ import { reduzirImagem } from '../../core/forms/reduzir-imagem';
 @Component({
   selector: 'app-campo-imagem',
   standalone: true,
+  imports: [ImagemAutenticadaDirective],
   template: `
     <div class="campo-imagem">
       <div class="moldura" [class.vazia]="!previa()">
         @if (previa(); as endereco) {
-          <img [src]="endereco" [alt]="rotulo()" draggable="false" />
+          <img [appImagemAutenticada]="endereco" [alt]="rotulo()" draggable="false" />
         } @else {
           <span aria-hidden="true">{{ icone() }}</span>
         }

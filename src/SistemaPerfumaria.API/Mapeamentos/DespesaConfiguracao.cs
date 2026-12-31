@@ -29,11 +29,6 @@ public class DespesaConfiguracao : IEntityTypeConfiguration<Despesa>
         builder.Property(d => d.CriadoEm)
             .IsRequired();
 
-        builder.HasOne(d => d.Usuario)
-            .WithMany()
-            .HasForeignKey(d => d.UsuarioId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(d => d.DataDespesa);
+        builder.HasIndex(d => new { d.UsuarioId, d.DataDespesa });
     }
 }

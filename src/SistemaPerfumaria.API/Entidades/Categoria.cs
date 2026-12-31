@@ -2,7 +2,7 @@ using SistemaPerfumaria.API.Entidades;
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Categoria : EntidadeBase
+public class Categoria : EntidadeDeUsuarioBase
 {
     public string Nome { get; set; } = string.Empty;
     public bool Ativa { get; set; } = true;

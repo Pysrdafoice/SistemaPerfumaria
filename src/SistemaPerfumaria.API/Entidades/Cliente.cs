@@ -2,7 +2,7 @@ using SistemaPerfumaria.API.Enumeracoes;
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Cliente : EntidadeBase
+public class Cliente : EntidadeDeUsuarioBase
 {
     public string Nome { get; set; } = string.Empty;
     public string Telefone { get; set; } = string.Empty;

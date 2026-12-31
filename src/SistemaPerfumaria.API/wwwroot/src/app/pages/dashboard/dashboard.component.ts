@@ -2,8 +2,8 @@ import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AlertaEstoque } from '../../core/models/estoque.model';
 import {
-  AlertaEstoque,
   DashboardService,
   ExtratoPeriodo,
   FatiaVendas,

@@ -1,7 +1,7 @@
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Marca : EntidadeBase
+public class Marca : EntidadeDeUsuarioBase
 {
     public string Nome { get; set; } = string.Empty;
     public bool Ativa { get; set; } = true;

@@ -31,7 +31,6 @@ public class EstoqueServico : IEstoqueServico
 
     public async Task<MovimentacaoEstoqueDto> RegistrarEntradaAsync(MovimentarEstoqueDto dto)
     {
-        var usuarioId = ObterUsuarioId();
         var produto = await ObterProdutoOuFalharAsync(dto.ProdutoId);
 
         var anterior = produto.QuantidadeEstoque;
@@ -41,12 +40,11 @@ public class EstoqueServico : IEstoqueServico
 
         return await GravarAsync(
             produto, TipoMovimentacaoEstoque.Entrada, dto.Quantidade,
-            anterior, anterior + dto.Quantidade, dto.Observacao, usuarioId);
+            anterior, anterior + dto.Quantidade, dto.Observacao);
     }
 
     public async Task<MovimentacaoEstoqueDto> RegistrarSaidaAsync(MovimentarEstoqueDto dto)
     {
-        var usuarioId = ObterUsuarioId();
         var produto = await ObterProdutoOuFalharAsync(dto.ProdutoId);
 
         var anterior = produto.QuantidadeEstoque;
@@ -56,12 +54,11 @@ public class EstoqueServico : IEstoqueServico
 
         return await GravarAsync(
             produto, TipoMovimentacaoEstoque.Saida, dto.Quantidade,
-            anterior, anterior - dto.Quantidade, dto.Observacao, usuarioId);
+            anterior, anterior - dto.Quantidade, dto.Observacao);
     }
 
     public async Task<MovimentacaoEstoqueDto> RegistrarAjusteAsync(AjusteEstoqueDto dto)
     {
-        var usuarioId = ObterUsuarioId();
         var produto = await ObterProdutoOuFalharAsync(dto.ProdutoId);
 
         var anterior = produto.QuantidadeEstoque;
@@ -80,7 +77,7 @@ public class EstoqueServico : IEstoqueServico
 
         return await GravarAsync(
             produto, TipoMovimentacaoEstoque.Ajuste, diferenca,
-            anterior, dto.QuantidadeContada, observacao, usuarioId);
+            anterior, dto.QuantidadeContada, observacao);
     }
 
     public async Task<List<MovimentacaoEstoqueDto>> ListarMovimentacoesAsync(
@@ -98,7 +95,7 @@ public class EstoqueServico : IEstoqueServico
     public async Task<MovimentacaoEstoqueDto> ObterMovimentacaoAsync(int id)
     {
         var movimentacao = await _movimentacoes.ObterPorIdAsync(id)
-            ?? throw new InvalidOperationException($"Movimentação {id} não encontrada.");
+            ?? throw new KeyNotFoundException($"Movimentação {id} não encontrada.");
 
         return movimentacao.ParaDto();
     }
@@ -116,8 +113,7 @@ public class EstoqueServico : IEstoqueServico
         int quantidade,
         int anterior,
         int posterior,
-        string? observacao,
-        int usuarioId)
+        string? observacao)
     {
         produto.QuantidadeEstoque = posterior;
 
@@ -129,8 +125,7 @@ public class EstoqueServico : IEstoqueServico
             Quantidade = quantidade,
             QuantidadeAnterior = anterior,
             QuantidadePosterior = posterior,
-            Observacao = string.IsNullOrWhiteSpace(observacao) ? null : observacao.Trim(),
-            UsuarioId = usuarioId
+            Observacao = string.IsNullOrWhiteSpace(observacao) ? null : observacao.Trim()
         };
 
         _movimentacoes.Adicionar(movimentacao);
@@ -139,10 +134,7 @@ public class EstoqueServico : IEstoqueServico
         return movimentacao.ParaDto(_usuarioAtual.Nome);
     }
 
-    private int ObterUsuarioId() =>
-        _usuarioAtual.Id ?? throw new InvalidOperationException("Usuário não identificado.");
-
     private async Task<Produto> ObterProdutoOuFalharAsync(int produtoId) =>
         await _produtos.ObterPorIdAsync(produtoId)
-        ?? throw new InvalidOperationException($"Produto {produtoId} não encontrado.");
+        ?? throw new KeyNotFoundException($"Produto {produtoId} não encontrado.");
 }

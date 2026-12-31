@@ -2,7 +2,7 @@ using SistemaPerfumaria.API.Enumeracoes;
 
 namespace SistemaPerfumaria.API.Entidades;
 
-public class Venda : EntidadeBase
+public class Venda : EntidadeDeUsuarioBase
 {
     // GUID gerado pelo cliente (Angular) para cada venda. Evita registrar a mesma venda duas vezes.
     public Guid ChaveIdempotencia { get; set; }
@@ -19,9 +19,6 @@ public class Venda : EntidadeBase
 
     public DateTime? CanceladaEm { get; set; }
     public string? MotivoCancelamento { get; set; }
-
-    public int UsuarioId { get; set; }
-    public Usuario? Usuario { get; set; }
 
     public ICollection<ItemVenda> Itens { get; set; } = new List<ItemVenda>();
     public ICollection<Parcela> Parcelas { get; set; } = new List<Parcela>();

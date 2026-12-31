@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Servicos;
 
 namespace SistemaPerfumaria.API.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class ImagensController : ControllerBase
@@ -17,9 +19,6 @@ public class ImagensController : ControllerBase
         _servico = servico;
     }
 
-    // Aberta de propósito: a tag de imagem do navegador não envia o token de login.
-    // As fotos de produtos e marcas não têm dados pessoais, e o endereço leva o número da versão.
-    [AllowAnonymous]
     [HttpGet("{tipo}/{id:int}")]
     public async Task<IActionResult> Obter(string tipo, int id)
     {
@@ -30,11 +29,17 @@ public class ImagensController : ControllerBase
         if (imagem is null)
             return NotFound();
 
-        Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-        return File(imagem.Dados, imagem.TipoConteudo);
+        // O navegador pode guardar a foto, mas confere com a API antes de cada uso: assim, se outra
+        // pessoa entrar no mesmo computador, recebe 404 em vez da cópia guardada.
+        Response.Headers.CacheControl = "private, no-cache";
+        Response.Headers.Append(HeaderNames.Vary, HeaderNames.Authorization);
+        return File(
+            imagem.Dados,
+            imagem.TipoConteudo,
+            lastModified: null,
+            entityTag: new EntityTagHeaderValue($"\"{imagem.AtualizadaEm.Ticks}\""));
     }
 
-    [Authorize]
     [HttpPut("{tipo}/{id:int}")]
     [RequestSizeLimit(ImagemServico.TamanhoMaximoBytes + 100_000)]
     public async Task<IActionResult> Enviar(string tipo, int id, IFormFile arquivo)
@@ -52,7 +57,6 @@ public class ImagensController : ControllerBase
         return Ok(new { imagemVersao = versao });
     }
 
-    [Authorize]
     [HttpDelete("{tipo}/{id:int}")]
     public async Task<IActionResult> Remover(string tipo, int id)
     {

@@ -18,7 +18,6 @@ public class VendaServico : IVendaServico
     private readonly IClienteRepositorio _clientes;
     private readonly IMovimentacaoEstoqueRepositorio _movimentacoes;
     private readonly IAuditoriaServico _auditoria;
-    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public VendaServico(
@@ -27,7 +26,6 @@ public class VendaServico : IVendaServico
         IClienteRepositorio clientes,
         IMovimentacaoEstoqueRepositorio movimentacoes,
         IAuditoriaServico auditoria,
-        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _vendas = vendas;
@@ -35,7 +33,6 @@ public class VendaServico : IVendaServico
         _clientes = clientes;
         _movimentacoes = movimentacoes;
         _auditoria = auditoria;
-        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
@@ -59,8 +56,6 @@ public class VendaServico : IVendaServico
 
     public async Task<ResultadoIdempotente<VendaDto>> CriarAsync(VendaCriarDto dto)
     {
-        var usuarioId = ObterUsuarioId();
-
         if (dto.ChaveIdempotencia == Guid.Empty)
             throw new InvalidOperationException(
                 "Informe a chave de idempotência (um GUID gerado para cada venda).");
@@ -79,8 +74,7 @@ public class VendaServico : IVendaServico
             ChaveIdempotencia = dto.ChaveIdempotencia,
             Cliente = cliente,
             ClienteId = cliente?.Id,
-            Tipo = dto.Tipo,
-            UsuarioId = usuarioId
+            Tipo = dto.Tipo
         };
 
         var itensPreparados = await ValidarItensAsync(dto);
@@ -90,11 +84,11 @@ public class VendaServico : IVendaServico
             throw new InvalidOperationException("O valor total da venda deve ser maior que zero.");
 
         if (dto.Tipo == TipoVenda.AVista)
-            MontarVendaAVista(venda, dto, hoje, usuarioId);
+            MontarVendaAVista(venda, dto, hoje);
         else
             MontarVendaFiado(venda, dto, hoje);
 
-        BaixarEstoqueEAdicionarItens(venda, itensPreparados, usuarioId);
+        BaixarEstoqueEAdicionarItens(venda, itensPreparados);
 
         // Venda, itens, parcelas, pagamento, baixa do estoque e movimentações: tudo ou nada.
         _vendas.Adicionar(venda);
@@ -105,7 +99,6 @@ public class VendaServico : IVendaServico
 
     public async Task<VendaDto> CancelarAsync(int id, VendaCancelarDto dto)
     {
-        var usuarioId = ObterUsuarioId();
         var venda = await ObterVendaOuFalharAsync(id);
         var motivo = dto.Motivo.Trim();
 
@@ -128,8 +121,7 @@ public class VendaServico : IVendaServico
                 Quantidade = item.Quantidade,
                 QuantidadeAnterior = anterior,
                 QuantidadePosterior = produto.QuantidadeEstoque,
-                Observacao = $"Cancelamento da venda {venda.Id}",
-                UsuarioId = usuarioId
+                Observacao = $"Cancelamento da venda {venda.Id}"
             });
         }
 
@@ -151,7 +143,7 @@ public class VendaServico : IVendaServico
         if (dto.ClienteId.HasValue)
         {
             cliente = await _clientes.ObterPorIdAsync(dto.ClienteId.Value)
-                ?? throw new InvalidOperationException("O cliente informado não existe.");
+                ?? throw new KeyNotFoundException("O cliente informado não existe.");
 
             if (!cliente.Ativo)
                 throw new InvalidOperationException("O cliente informado está inativo.");
@@ -184,7 +176,7 @@ public class VendaServico : IVendaServico
         foreach (var item in itens)
         {
             var produto = produtos.FirstOrDefault(p => p.Id == item.ProdutoId)
-                ?? throw new InvalidOperationException($"O produto {item.ProdutoId} não existe.");
+                ?? throw new KeyNotFoundException($"O produto {item.ProdutoId} não existe.");
 
             if (!produto.Ativo)
                 throw new InvalidOperationException($"O produto '{produto.Nome}' está inativo.");
@@ -200,7 +192,7 @@ public class VendaServico : IVendaServico
     }
 
     private void BaixarEstoqueEAdicionarItens(
-        Venda venda, IReadOnlyList<ItemVendaPreparado> itens, int usuarioId)
+        Venda venda, IReadOnlyList<ItemVendaPreparado> itens)
     {
         foreach (var item in itens)
         {
@@ -226,14 +218,13 @@ public class VendaServico : IVendaServico
                 Quantidade = item.Quantidade,
                 QuantidadeAnterior = anterior,
                 QuantidadePosterior = produto.QuantidadeEstoque,
-                Observacao = "Venda",
-                UsuarioId = usuarioId
+                Observacao = "Venda"
             });
         }
     }
 
     // Venda à vista: uma parcela única, vencida hoje e já paga, com o pagamento registrado na hora.
-    private static void MontarVendaAVista(Venda venda, VendaCriarDto dto, DateOnly hoje, int usuarioId)
+    private static void MontarVendaAVista(Venda venda, VendaCriarDto dto, DateOnly hoje)
     {
         if (dto.FormaPagamento is null)
             throw new InvalidOperationException("Informe a forma de pagamento da venda à vista.");
@@ -251,8 +242,7 @@ public class VendaServico : IVendaServico
         {
             Valor = venda.ValorTotal,
             Forma = dto.FormaPagamento.Value,
-            DataPagamento = hoje,
-            UsuarioId = usuarioId
+            DataPagamento = hoje
         });
 
         venda.Parcelas.Add(parcela);
@@ -303,10 +293,7 @@ public class VendaServico : IVendaServico
         return valores;
     }
 
-    private int ObterUsuarioId() =>
-        _usuarioAtual.Id ?? throw new InvalidOperationException("Usuário não identificado.");
-
     private async Task<Venda> ObterVendaOuFalharAsync(int id) =>
         await _vendas.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Venda {id} não encontrada.");
+        ?? throw new KeyNotFoundException($"Venda {id} não encontrada.");
 }

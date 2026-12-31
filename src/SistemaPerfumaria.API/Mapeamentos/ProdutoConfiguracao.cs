@@ -48,13 +48,15 @@ public class ProdutoConfiguracao : IEntityTypeConfiguration<Produto>
 
         builder.HasOne(p => p.Marca)
             .WithMany(m => m.Produtos)
-            .HasForeignKey(p => p.MarcaId)
+            .HasForeignKey(p => new { p.UsuarioId, p.MarcaId })
+            .HasPrincipalKey(m => new { m.UsuarioId, m.Id })
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(p => p.Categoria)
             .WithMany(c => c.Produtos)
-            .HasForeignKey(p => p.CategoriaId)
+            .HasForeignKey(p => new { p.UsuarioId, p.CategoriaId })
+            .HasPrincipalKey(c => new { c.UsuarioId, c.Id })
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
     }

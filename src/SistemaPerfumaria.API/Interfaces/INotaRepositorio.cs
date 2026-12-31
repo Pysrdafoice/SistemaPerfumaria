@@ -4,8 +4,8 @@ namespace SistemaPerfumaria.API.Interfaces;
 
 public interface INotaRepositorio
 {
-    Task<IReadOnlyList<Nota>> ListarAsync(int usuarioId, int? clienteId);
-    Task<Nota?> ObterPorIdAsync(int id, int usuarioId);
+    Task<IReadOnlyList<Nota>> ListarAsync(int? clienteId);
+    Task<Nota?> ObterPorIdAsync(int id);
     void Adicionar(Nota nota);
     void Remover(Nota nota);
 }

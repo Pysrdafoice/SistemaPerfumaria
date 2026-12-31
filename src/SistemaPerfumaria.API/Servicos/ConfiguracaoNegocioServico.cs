@@ -8,33 +8,29 @@ namespace SistemaPerfumaria.API.Servicos;
 public class ConfiguracaoNegocioServico : IConfiguracaoNegocioServico
 {
     private readonly IConfiguracaoNegocioRepositorio _repositorio;
-    private readonly IUsuarioAtual _usuarioAtual;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
     public ConfiguracaoNegocioServico(
         IConfiguracaoNegocioRepositorio repositorio,
-        IUsuarioAtual usuarioAtual,
         IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _repositorio = repositorio;
-        _usuarioAtual = usuarioAtual;
         _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
     public async Task<ConfiguracaoNegocioDto?> ObterAsync()
     {
-        var configuracao = await _repositorio.ObterPorUsuarioAsync(ObterUsuarioId());
+        var configuracao = await _repositorio.ObterAsync();
         return configuracao is null ? null : ParaDto(configuracao);
     }
 
     public async Task<ConfiguracaoNegocioDto> AtualizarAsync(ConfiguracaoNegocioAtualizarDto dto)
     {
-        var usuarioId = ObterUsuarioId();
-        var configuracao = await _repositorio.ObterPorUsuarioAsync(usuarioId);
+        var configuracao = await _repositorio.ObterAsync();
 
         if (configuracao is null)
         {
-            configuracao = new ConfiguracaoNegocio { UsuarioId = usuarioId };
+            configuracao = new ConfiguracaoNegocio();
             _repositorio.Adicionar(configuracao);
         }
 
@@ -47,9 +43,6 @@ public class ConfiguracaoNegocioServico : IConfiguracaoNegocioServico
         await _unidadeDeTrabalho.SalvarAsync();
         return ParaDto(configuracao);
     }
-
-    private int ObterUsuarioId() => _usuarioAtual.Id
-        ?? throw new UnauthorizedAccessException("Usuário não identificado.");
 
     private static string? Normalizar(string? valor) =>
         string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();

@@ -91,5 +91,5 @@ public class MarcaServico : IMarcaServico
 
     private async Task<Marca> ObterOuFalharAsync(int id) =>
         await _marcas.ObterPorIdAsync(id)
-        ?? throw new InvalidOperationException($"Marca {id} não encontrada.");
+        ?? throw new KeyNotFoundException($"Marca {id} não encontrada.");
 }

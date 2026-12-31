@@ -90,7 +90,7 @@
                 <div class="product-cell">
                   <span class="thumb" [class.empty]="!produto.imagemVersao">
                     @if (urlFoto(produto); as foto) {
-                      <img [src]="foto" [alt]="'Foto de ' + produto.nome" loading="lazy" draggable="false" />
+                      <img [appImagemAutenticada]="foto" [alt]="'Foto de ' + produto.nome" draggable="false" />
                     } @else {
                       <span aria-hidden="true">▣</span>
                     }

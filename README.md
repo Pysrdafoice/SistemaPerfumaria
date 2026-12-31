@@ -105,9 +105,10 @@ No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvim
 
 ## Segurança
 
-- **Rotas da API:** todas exigem token JWT, exceto login, cadastro e `/health`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
+- **Rotas da API:** todas exigem token JWT, exceto login, cadastro, recuperação de senha e `/health`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
+- **Dados por usuário:** cada conta só vê, altera e referencia os próprios registros, inclusive fotos e auditoria. O dono vem do token, a API filtra todas as consultas, e o banco recusa referências cruzadas com chaves estrangeiras compostas. Registro de outra conta responde 404.
 - **Login e cadastro:** limitados a 10 tentativas por minuto por IP.
-- **Cadastro público:** desligado por padrão, porque todos os usuários enxergam os mesmos dados da loja. Ligue só quando quiser permitir novas contas.
+- **Cadastro público:** desligado por padrão: só o administrador cria contas. Ligue só quando quiser permitir novas contas.
 - **Frontend:** o painel (`/painel/**`) exige sessão válida. Token expirado encerra a sessão e leva ao login.
 - **Banco:** a API usa um usuário próprio, e todas as tabelas têm Row Level Security ligado. Assim, a API REST pública do Supabase não expõe dados.
 - **Segredos:** nenhum segredo fica versionado. Em produção eles ficam nas variáveis de ambiente do Render.
@@ -122,7 +123,7 @@ No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvim
 
 ## Verificações
 
-Ainda não há projeto de testes automatizados. Para validar uma alteração:
+Os testes automatizados precisam de um PostgreSQL local; veja [CONFIGURACAO_LOCAL.md](CONFIGURACAO_LOCAL.md#6-testes-e-verificações). Para validar uma alteração:
 
 ```powershell
 dotnet build .\src\SistemaPerfumaria.API\SistemaPerfumaria.API.csproj

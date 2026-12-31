@@ -76,5 +76,3 @@ public class RedefinirSenhaDto
 }
 
 public record MensagemDto(string Mensagem);
-
-public record TokenGerado(string Token, DateTime ExpiraEmUtc);

@@ -5,7 +5,7 @@ using SistemaPerfumaria.API.Entidades;
 namespace SistemaPerfumaria.API.Mapeamentos;
 
 /// <summary>
-/// Só configura os campos de fornecedora. O restante da marca (tabela, nome, índice) segue
+/// Só configura o desconto e o nome único por usuário. O restante da marca (tabela, colunas) segue
 /// as convenções do EF, como já estava, para não alterar o que existe no banco.
 /// </summary>
 public class MarcaConfiguracao : IEntityTypeConfiguration<Marca>
@@ -14,5 +14,8 @@ public class MarcaConfiguracao : IEntityTypeConfiguration<Marca>
     {
         builder.Property(m => m.PercentualDesconto)
             .HasPrecision(5, 2);
+
+        builder.HasIndex(m => new { m.UsuarioId, m.Nome })
+            .IsUnique();
     }
 }

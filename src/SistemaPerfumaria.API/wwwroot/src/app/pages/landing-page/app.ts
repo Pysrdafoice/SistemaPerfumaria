@@ -18,8 +18,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { BorrifoManequimDirective } from './borrifo-manequim.directive';
 
 import type {
-  ModalType, StepId, IntroPhase, NavItem, BrandSlide, CategorySlide, PillarItem,
-  FeatureItem, StepData, PlanItem,
+  ModalType, StepId, IntroPhase, BrandSlide, StepData, PlanItem,
 } from './landing.models';
 import {
   NAV_ITEMS, BRANDS, CATEGORIES, PILLARS, PLANS, FEATURES, STEPS,

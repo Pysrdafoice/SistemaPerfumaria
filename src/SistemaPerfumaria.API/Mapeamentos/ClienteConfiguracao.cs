@@ -20,7 +20,7 @@ public class ClienteConfiguracao : IEntityTypeConfiguration<Cliente>
             .IsRequired()
             .HasMaxLength(20);
 
-        builder.HasIndex(c => c.Telefone);
+        builder.HasIndex(c => new { c.UsuarioId, c.Telefone });
 
         builder.Property(c => c.Email)
             .HasMaxLength(150);

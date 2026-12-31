@@ -6,7 +6,7 @@ namespace SistemaPerfumaria.API.Entidades;
 /// Registro imutável de uma alteração no estoque. Erros são corrigidos com um novo ajuste,
 /// nunca editando ou apagando a movimentação.
 /// </summary>
-public class MovimentacaoEstoque : EntidadeBase 
+public class MovimentacaoEstoque : EntidadeDeUsuarioBase 
 {
     public int ProdutoId { get; set; }
     public Produto Produto { get; set; } = null!;
@@ -23,7 +23,4 @@ public class MovimentacaoEstoque : EntidadeBase
     // Preenchido quando a movimentação nasce de uma venda (saída) ou de um cancelamento (entrada).
     public int? VendaId { get; set; }
     public Venda? Venda { get; set; }
-
-    public int UsuarioId { get; set; }
-    public Usuario? Usuario { get; set; }
 }

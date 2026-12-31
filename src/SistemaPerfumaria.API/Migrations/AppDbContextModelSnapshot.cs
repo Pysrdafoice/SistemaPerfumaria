@@ -41,9 +41,13 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Nome")
+                    b.HasIndex("UsuarioId", "Nome")
                         .IsUnique();
 
                     b.ToTable("categorias", (string)null);
@@ -90,9 +94,13 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Telefone");
+                    b.HasIndex("UsuarioId", "Telefone");
 
                     b.ToTable("clientes", (string)null);
                 });
@@ -125,11 +133,13 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UsuarioId");
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
 
                     b.ToTable("ConfiguracoesNegocio");
                 });
@@ -158,6 +168,7 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("character varying(300)");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<decimal>("Valor")
@@ -166,9 +177,7 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DataDespesa");
-
-                    b.HasIndex("UsuarioId");
+                    b.HasIndex("UsuarioId", "DataDespesa");
 
                     b.ToTable("despesas", (string)null);
                 });
@@ -191,7 +200,10 @@ namespace SistemaPerfumaria.API.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
-                    b.Property<int>("RegistroId")
+                    b.Property<int?>("MarcaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ProdutoId")
                         .HasColumnType("integer");
 
                     b.Property<int>("Tipo")
@@ -202,12 +214,22 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Tipo", "RegistroId")
+                    b.HasIndex("UsuarioId", "MarcaId")
                         .IsUnique();
 
-                    b.ToTable("imagens", (string)null);
+                    b.HasIndex("UsuarioId", "ProdutoId")
+                        .IsUnique();
+
+                    b.ToTable("imagens", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_imagens_dono", "(\"Tipo\" = 1 AND \"ProdutoId\" IS NOT NULL AND \"MarcaId\" IS NULL) OR (\"Tipo\" = 2 AND \"MarcaId\" IS NOT NULL AND \"ProdutoId\" IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemPedidoCompra", b =>
@@ -238,11 +260,15 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<int>("Quantidade")
                         .HasColumnType("integer");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("PedidoCompraId");
+                    b.HasIndex("UsuarioId", "PedidoCompraId");
 
-                    b.HasIndex("ProdutoId");
+                    b.HasIndex("UsuarioId", "ProdutoId");
 
                     b.ToTable("itens_pedido_compra", (string)null);
                 });
@@ -272,14 +298,18 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<int>("Quantidade")
                         .HasColumnType("integer");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.Property<int>("VendaId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProdutoId");
+                    b.HasIndex("UsuarioId", "ProdutoId");
 
-                    b.HasIndex("VendaId");
+                    b.HasIndex("UsuarioId", "VendaId");
 
                     b.ToTable("itens_venda", (string)null);
                 });
@@ -315,7 +345,14 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<int?>("PrazoPagamentoDias")
                         .HasColumnType("integer");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Nome")
+                        .IsUnique();
 
                     b.ToTable("Marcas");
                 });
@@ -351,6 +388,7 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<int?>("VendaId")
@@ -358,11 +396,9 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UsuarioId");
+                    b.HasIndex("UsuarioId", "VendaId");
 
-                    b.HasIndex("VendaId");
-
-                    b.HasIndex("ProdutoId", "CriadoEm");
+                    b.HasIndex("UsuarioId", "ProdutoId", "CriadoEm");
 
                     b.ToTable("movimentacoes_estoque", (string)null);
                 });
@@ -388,13 +424,12 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClienteId");
-
-                    b.HasIndex("UsuarioId");
+                    b.HasIndex("UsuarioId", "ClienteId");
 
                     b.ToTable("Notas");
                 });
@@ -423,6 +458,7 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<decimal>("Valor")
@@ -431,14 +467,12 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChaveIdempotencia")
+                    b.HasIndex("UsuarioId", "ChaveIdempotencia")
                         .IsUnique();
 
-                    b.HasIndex("DataPagamento");
+                    b.HasIndex("UsuarioId", "DataPagamento");
 
-                    b.HasIndex("ParcelaId");
-
-                    b.HasIndex("UsuarioId");
+                    b.HasIndex("UsuarioId", "ParcelaId");
 
                     b.ToTable("pagamentos", (string)null);
                 });
@@ -463,6 +497,10 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<int>("Situacao")
                         .HasColumnType("integer");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("Valor")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
@@ -477,9 +515,9 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DataVencimento", "Situacao");
+                    b.HasIndex("UsuarioId", "DataVencimento", "Situacao");
 
-                    b.HasIndex("VendaId", "Numero")
+                    b.HasIndex("UsuarioId", "VendaId", "Numero")
                         .IsUnique();
 
                     b.ToTable("parcelas", (string)null);
@@ -530,6 +568,7 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<decimal>("ValorJuros")
@@ -542,15 +581,13 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DataFaturamento");
+                    b.HasIndex("UsuarioId", "DataFaturamento");
 
-                    b.HasIndex("DespesaId");
+                    b.HasIndex("UsuarioId", "DespesaId");
 
-                    b.HasIndex("MarcaId");
+                    b.HasIndex("UsuarioId", "MarcaId");
 
-                    b.HasIndex("UsuarioId");
-
-                    b.HasIndex("Situacao", "DataVencimento");
+                    b.HasIndex("UsuarioId", "Situacao", "DataVencimento");
 
                     b.ToTable("pedidos_compra", (string)null);
                 });
@@ -613,11 +650,15 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<int?>("Unidade")
                         .HasColumnType("integer");
 
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoriaId");
+                    b.HasIndex("UsuarioId", "CategoriaId");
 
-                    b.HasIndex("MarcaId");
+                    b.HasIndex("UsuarioId", "MarcaId");
 
                     b.ToTable("produtos", (string)null);
                 });
@@ -778,6 +819,7 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<decimal>("ValorTotal")
@@ -786,16 +828,36 @@ namespace SistemaPerfumaria.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChaveIdempotencia")
+                    b.HasIndex("UsuarioId", "ChaveIdempotencia")
                         .IsUnique();
 
-                    b.HasIndex("CriadoEm");
+                    b.HasIndex("UsuarioId", "CriadoEm");
 
-                    b.HasIndex("UsuarioId");
-
-                    b.HasIndex("ClienteId", "Situacao");
+                    b.HasIndex("UsuarioId", "ClienteId", "Situacao");
 
                     b.ToTable("vendas", (string)null);
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Categoria", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Cliente", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ConfiguracaoNegocio", b =>
@@ -803,7 +865,7 @@ namespace SistemaPerfumaria.API.Migrations
                     b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Usuario");
@@ -820,61 +882,117 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemPedidoCompra", b =>
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ImagemArquivo", b =>
                 {
-                    b.HasOne("SistemaPerfumaria.API.Entidades.PedidoCompra", "PedidoCompra")
-                        .WithMany("Itens")
-                        .HasForeignKey("PedidoCompraId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
-                        .WithMany()
-                        .HasForeignKey("ProdutoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("PedidoCompra");
-
-                    b.Navigation("Produto");
-                });
-
-            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemVenda", b =>
-                {
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
-                        .WithMany()
-                        .HasForeignKey("ProdutoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Venda", "Venda")
-                        .WithMany("Itens")
-                        .HasForeignKey("VendaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Produto");
-
-                    b.Navigation("Venda");
-                });
-
-            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.MovimentacaoEstoque", b =>
-                {
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
-                        .WithMany()
-                        .HasForeignKey("ProdutoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Marca", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "MarcaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "ProdutoId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemPedidoCompra", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.PedidoCompra", "PedidoCompra")
+                        .WithMany("Itens")
+                        .HasForeignKey("UsuarioId", "PedidoCompraId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "ProdutoId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PedidoCompra");
+
+                    b.Navigation("Produto");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ItemVenda", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "ProdutoId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Venda", "Venda")
+                        .WithMany("Itens")
+                        .HasForeignKey("UsuarioId", "VendaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Produto");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("Venda");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Marca", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.MovimentacaoEstoque", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Produto", "Produto")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "ProdutoId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SistemaPerfumaria.API.Entidades.Venda", "Venda")
                         .WithMany()
-                        .HasForeignKey("VendaId")
+                        .HasForeignKey("UsuarioId", "VendaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Produto");
@@ -886,15 +1004,17 @@ namespace SistemaPerfumaria.API.Migrations
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Nota", b =>
                 {
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Cliente", "Cliente")
-                        .WithMany()
-                        .HasForeignKey("ClienteId");
-
                     b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Cliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "ClienteId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Cliente");
 
@@ -903,15 +1023,16 @@ namespace SistemaPerfumaria.API.Migrations
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Pagamento", b =>
                 {
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Parcela", "Parcela")
-                        .WithMany("Pagamentos")
-                        .HasForeignKey("ParcelaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Parcela", "Parcela")
+                        .WithMany("Pagamentos")
+                        .HasForeignKey("UsuarioId", "ParcelaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -922,31 +1043,42 @@ namespace SistemaPerfumaria.API.Migrations
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Parcela", b =>
                 {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SistemaPerfumaria.API.Entidades.Venda", "Venda")
                         .WithMany("Parcelas")
-                        .HasForeignKey("VendaId")
+                        .HasForeignKey("UsuarioId", "VendaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Usuario");
 
                     b.Navigation("Venda");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.PedidoCompra", b =>
                 {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SistemaPerfumaria.API.Entidades.Despesa", "Despesa")
                         .WithMany()
-                        .HasForeignKey("DespesaId")
+                        .HasForeignKey("UsuarioId", "DespesaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SistemaPerfumaria.API.Entidades.Marca", "Marca")
                         .WithMany()
-                        .HasForeignKey("MarcaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("UsuarioId")
+                        .HasForeignKey("UsuarioId", "MarcaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -959,19 +1091,29 @@ namespace SistemaPerfumaria.API.Migrations
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Produto", b =>
                 {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SistemaPerfumaria.API.Entidades.Categoria", "Categoria")
                         .WithMany("Produtos")
-                        .HasForeignKey("CategoriaId")
+                        .HasForeignKey("UsuarioId", "CategoriaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SistemaPerfumaria.API.Entidades.Marca", "Marca")
                         .WithMany("Produtos")
-                        .HasForeignKey("MarcaId")
+                        .HasForeignKey("UsuarioId", "MarcaId")
+                        .HasPrincipalKey("UsuarioId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Categoria");
 
                     b.Navigation("Marca");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.RecuperacaoSenha", b =>
@@ -997,16 +1139,17 @@ namespace SistemaPerfumaria.API.Migrations
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Venda", b =>
                 {
-                    b.HasOne("SistemaPerfumaria.API.Entidades.Cliente", "Cliente")
-                        .WithMany()
-                        .HasForeignKey("ClienteId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Cliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId", "ClienteId")
+                        .HasPrincipalKey("UsuarioId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Cliente");
 
