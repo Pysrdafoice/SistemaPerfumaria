@@ -10,7 +10,7 @@
   margin-bottom: 24px;
 }
 .eyebrow {
-  color: #98756e;
+  color: var(--detalhe-ouro);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -84,7 +84,7 @@ textarea:focus {
   box-shadow: 0 0 0 3px var(--anel-foco);
 }
 input.invalid {
-  border-color: #a4423d;
+  border-color: var(--texto-perigo);
 }
 label small {
   color: var(--texto-suave);
@@ -92,7 +92,7 @@ label small {
   font-weight: 400;
 }
 .field-error {
-  color: #a4423d;
+  color: var(--texto-perigo);
 }
 .form-footer {
   display: flex;

@@ -16,7 +16,7 @@ import {
 const CHAVE_PASSOS_OCULTOS = 'minha_perfumaria_passos_ocultos';
 
 /** Cores das fatias, na ordem. Combinam com o tema e têm contraste entre si. */
-const CORES_FATIAS = ['#7a4558', '#d4a24c', '#b98a9b', '#6f8f86', '#9a86b3', '#b9aea9'];
+const CORES_FATIAS = ['var(--grafico-1)', 'var(--grafico-2)', 'var(--grafico-3)', '#6f8f86', '#9a86b3', '#b9aea9'];
 
 type AgrupamentoGanhos = 'semana' | 'mes';
 type PeriodoVendas = 'mes' | 'trimestre' | 'ano' | 'tudo';

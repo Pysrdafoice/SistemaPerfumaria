@@ -11,7 +11,7 @@
 }
 .eyebrow {
   margin: 0 0 7px;
-  color: #a1848c;
+  color: var(--detalhe-ouro);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -144,7 +144,7 @@ button:disabled {
 .text-button {
   padding: 5px 0;
   background: transparent;
-  color: #895e6b;
+  color: var(--cor-primaria);
   white-space: nowrap;
 }
 .danger-action {
@@ -152,7 +152,7 @@ button:disabled {
 }
 .icon-button {
   background: var(--fundo-suave);
-  color: #6e6064;
+  color: var(--texto-secundario);
   padding: 8px 10px;
 }
 .table-wrapper {

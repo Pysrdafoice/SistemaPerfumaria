@@ -89,8 +89,8 @@
   color: var(--cor-primaria);
 }
 .navigation-item.active {
-  background: var(--fundo-suave);
-  color: var(--cor-primaria);
+  background: var(--selecao-fundo);
+  color: var(--selecao-texto);
   font-weight: 600;
 }
 .nav-icon {
@@ -98,6 +98,9 @@
   color: var(--texto-suave);
   font-size: 17px;
   text-align: center;
+}
+.navigation-item.active .nav-icon {
+  color: inherit;
 }
 /* O menu rola por dentro da barra; o rodapé (Como usar, Configurações, Sair) fica sempre visível */
 .navigation-area {
@@ -200,7 +203,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--fundo-suave);
-  color: var(--texto-inverso);
+  color: var(--texto-marca);
   font-weight: 700;
 }
 .page-content {

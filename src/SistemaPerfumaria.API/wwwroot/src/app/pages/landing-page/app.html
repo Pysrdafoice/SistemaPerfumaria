@@ -307,7 +307,7 @@
           <a
             [href]="'#' + item.id"
             (click)="scrollToSection(item.id, $event)"
-            class="mp-focusable mp-text-secondary rounded-lg px-2 py-1 text-sm font-medium transition hover:text-[#8D5365]"
+            class="mp-focusable mp-text-secondary rounded-lg px-2 py-1 text-sm font-medium transition hover:text-[var(--rose-base)]"
           >
             {{ item.label }}
           </a>
@@ -517,7 +517,7 @@
                 <p
                   [class]="
                     isDarkMode()
-                      ? 'text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8D5365]'
+                      ? 'text-[10px] font-semibold uppercase tracking-[0.26em] text-[var(--rose-base)]'
                       : 'text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E6CB97]'
                   "
                 >
@@ -552,7 +552,7 @@
                   (click)="replayIntro()"
                   [class]="
                     isDarkMode()
-                      ? 'mp-focusable mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#8D5365]/40 bg-white/70 px-3.5 py-1 text-[11px] font-semibold text-[#44343A] transition hover:border-[#8D5365]'
+                      ? 'mp-focusable mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#8D5365]/40 bg-white/70 px-3.5 py-1 text-[11px] font-semibold text-[#44343A] transition hover:border-[var(--rose-base)]'
                       : 'mp-focusable mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#EADBD3]/40 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-[#F8F3EF] transition hover:border-[#E6CB97] hover:text-[#E6CB97]'
                   "
                 >
@@ -761,7 +761,7 @@
                     [class]="
                       activeCategoryIndex() === i
                         ? 'mp-focusable h-2.5 w-7 rounded-full bg-[#B99A69] transition-all'
-                        : 'mp-focusable h-2.5 w-2.5 rounded-full bg-[#C99A9C]/50 transition-all hover:bg-[#8D5365]'
+                        : 'mp-focusable h-2.5 w-2.5 rounded-full bg-[#C99A9C]/50 transition-all hover:bg-[var(--rose-base)]'
                     "
                   ></button>
                 }
@@ -854,7 +854,7 @@
               "
               data-reveal
             >
-              <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#B99A69]/45 bg-[#8D5365]/12 text-[#8D5365]">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#B99A69]/45 bg-[#8D5365]/12 text-[var(--rose-base)]">
                 @switch (pillar.icon) {
                   @case ('sparkles') {
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1112,7 +1112,7 @@
                             row.tone === 'gold'
                               ? 'shrink-0 rounded-full border border-[#B99A69]/50 bg-[#B99A69]/15 px-2.5 py-0.5 text-[10px] font-semibold'
                               : row.tone === 'rose'
-                                ? 'shrink-0 rounded-full border border-[#8D5365]/40 bg-[#8D5365]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#8D5365]'
+                                ? 'shrink-0 rounded-full border border-[#8D5365]/40 bg-[#8D5365]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[var(--rose-base)]'
                                 : 'shrink-0 rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-[10px] font-semibold'
                           "
                         >
@@ -1163,7 +1163,7 @@
                   <span
                     [class]="
                       plan.id === 'mp-vip'
-                        ? 'shrink-0 rounded-full border border-[#D4B47E] bg-[#8D5365]/15 px-3 py-1 text-[11px] font-semibold text-[#8D5365]'
+                        ? 'shrink-0 rounded-full border border-[#D4B47E] bg-[#8D5365]/15 px-3 py-1 text-[11px] font-semibold text-[var(--rose-base)]'
                         : plan.id === 'master-mp'
                           ? 'shrink-0 rounded-full border border-[#3B66C7]/55 bg-[#DBE8FF]/70 px-3 py-1 text-[11px] font-semibold text-[#1E3A8A]'
                           : 'mp-badge shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold'
@@ -1341,7 +1341,7 @@
             <a
               [href]="'#' + item.id"
               (click)="scrollToSection(item.id, $event)"
-              class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
+              class="mp-focusable mp-text-secondary transition hover:text-[var(--rose-base)]"
             >
               {{ item.label }}
             </a>
@@ -1349,14 +1349,14 @@
           <button
             type="button"
             (click)="openPrivacy()"
-            class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
+            class="mp-focusable mp-text-secondary transition hover:text-[var(--rose-base)]"
           >
             Política de Privacidade
           </button>
           <button
             type="button"
             (click)="openPrivacy('direitos')"
-            class="mp-focusable mp-text-secondary transition hover:text-[#8D5365]"
+            class="mp-focusable mp-text-secondary transition hover:text-[var(--rose-base)]"
           >
             LGPD e seus direitos
           </button>
@@ -1480,7 +1480,7 @@
               <button
                 type="button"
                 (click)="openModal('register')"
-                class="mp-focusable font-semibold text-[#8D5365] underline"
+                class="mp-focusable font-semibold text-[var(--rose-base)] underline"
               >
                 Criar conta
               </button>
@@ -1564,14 +1564,14 @@
                     id="mp-reg-privacy"
                     type="checkbox"
                     formControlName="privacyAccepted"
-                    class="mp-focusable mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#8D5365]"
+                    class="mp-focusable mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--rose-base)]"
                   />
                   <span>
                     Li e aceito a
                     <button
                       type="button"
                       (click)="openPrivacy()"
-                      class="mp-focusable font-semibold text-[#8D5365] underline"
+                      class="mp-focusable font-semibold text-[var(--rose-base)] underline"
                     >
                       Política de Privacidade
                     </button>
@@ -1579,7 +1579,7 @@
                     <button
                       type="button"
                       (click)="openPrivacy('direitos')"
-                      class="mp-focusable font-semibold text-[#8D5365] underline"
+                      class="mp-focusable font-semibold text-[var(--rose-base)] underline"
                     >
                       Ver meus direitos
                     </button>
@@ -1612,7 +1612,7 @@
               <button
                 type="button"
                 (click)="navigateToLogin()"
-                class="mp-focusable font-semibold text-[#8D5365] underline"
+                class="mp-focusable font-semibold text-[var(--rose-base)] underline"
               >
                 Entrar
               </button>
@@ -1678,7 +1678,7 @@
                       @if (privacyContact.name) {
                         {{ privacyContact.name }} &bull;
                       }
-                      <a class="mp-focusable text-[#8D5365] underline" [href]="'mailto:' + privacyContact.email">{{ privacyContact.email }}</a>
+                      <a class="mp-focusable text-[var(--rose-base)] underline" [href]="'mailto:' + privacyContact.email">{{ privacyContact.email }}</a>
                     </p>
                   } @else {
                     <p class="mp-text-secondary mt-2">

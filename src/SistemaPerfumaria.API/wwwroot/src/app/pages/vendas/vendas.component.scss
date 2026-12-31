@@ -12,7 +12,7 @@
 }
 .eyebrow {
   display: block;
-  color: #8b6b46;
+  color: var(--detalhe-ouro);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -27,7 +27,7 @@ h1 {
 .panel-title p,
 .section-divider p {
   margin: 6px 0 0;
-  color: #7d8490;
+  color: var(--texto-secundario);
   font-size: 14px;
 }
 button,
@@ -86,7 +86,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #555e6b;
+  color: var(--texto-secundario);
   font-size: 14px;
   font-weight: 650;
 }
@@ -106,8 +106,8 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: #9a795c;
-  box-shadow: 0 0 0 3px #9a795c18;
+  border-color: var(--borda-destaque);
+  box-shadow: 0 0 0 3px var(--anel-foco);
 }
 .filters label {
   min-width: 135px;
@@ -137,7 +137,7 @@ h2 {
   height: 34px;
   border: 1px solid var(--borda);
   border-radius: 8px;
-  color: #59616c;
+  color: var(--texto-secundario);
   background: var(--fundo-card);
 }
 .table-scroll {
@@ -179,7 +179,7 @@ td {
   background: var(--fundo-sucesso);
 }
 .status.cancelled {
-  color: #a43c3c;
+  color: var(--texto-perigo);
   background: var(--fundo-perigo);
 }
 .text-button {
@@ -345,7 +345,7 @@ h3 {
 }
 .total-row strong {
   font-size: 21px;
-  color: #684a34;
+  color: var(--cor-primaria);
 }
 .modal-actions {
   display: flex;

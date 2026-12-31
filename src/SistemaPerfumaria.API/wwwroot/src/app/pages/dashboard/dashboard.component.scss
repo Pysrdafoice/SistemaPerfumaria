@@ -11,7 +11,7 @@
 }
 .eyebrow {
   margin: 0 0 8px;
-  color: #a1848c;
+  color: var(--detalhe-ouro);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -424,7 +424,7 @@ h1 {
 .earnings-panel { margin-top: 18px; min-height: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { min-height: 34px; padding: 0 12px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--fundo-card); color: var(--texto-medio); font: inherit; font-size: 14px; cursor: pointer; }
-.chip.active { border-color: var(--cor-primaria); background: var(--fundo-suave); color: var(--cor-primaria); font-weight: 600; }
+.chip.active { border-color: var(--cor-primaria); background: var(--selecao-fundo); color: var(--selecao-texto); font-weight: 600; }
 .link-button { padding: 0; border: 0; background: transparent; color: var(--cor-primaria); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
 .earnings-detail { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 6px; font-size: 14px; color: var(--texto-medio); }
 .earnings-detail strong { color: var(--texto-forte); }
@@ -436,7 +436,7 @@ h1 {
 .bar-pair { display: flex; flex: 1; align-items: flex-end; justify-content: center; gap: 3px; min-height: 0; }
 .bar { display: block; width: min(16px, 42%); min-height: 2px; border-radius: 4px 4px 0 0; }
 .bar.received, .dot.received { background: var(--cor-primaria); }
-.bar.spent, .dot.spent { background: #d4a24c; }
+.bar.spent, .dot.spent { background: var(--grafico-2); }
 .bar-label { color: var(--texto-fraco); font-size: 14px; text-align: center; text-transform: capitalize; }
 .legend-inline { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--texto-suave); font-size: 14px; }
 .dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
@@ -496,7 +496,7 @@ h1 {
 .metric-card,
 .receivables-panel,
 .summary-strip > div {
-  border-top: 3px solid #b99a69;
+  border-top: 3px solid var(--detalhe-ouro);
 }
 .metric-card strong::after {
   content: '';
@@ -505,11 +505,14 @@ h1 {
   height: 2px;
   margin-top: 8px;
   border-radius: 2px;
-  background: #b99a69;
+  background: var(--detalhe-ouro);
 }
 .metric-card.featured {
-  border-top-color: #b99a69;
+  border-top-color: var(--detalhe-ouro);
 }
 .metric-card.featured small {
   color: var(--texto-inverso-suave);
+}
+.metric-card.featured strong::after {
+  background: var(--texto-inverso-suave);
 }

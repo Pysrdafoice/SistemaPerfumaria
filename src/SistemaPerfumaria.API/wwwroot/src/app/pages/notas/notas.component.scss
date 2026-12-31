@@ -11,7 +11,7 @@
 }
 .eyebrow {
   display: block;
-  color: #98756e;
+  color: var(--detalhe-ouro);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -40,7 +40,7 @@ button:disabled {
 }
 .button-primary {
   background: var(--cor-primaria);
-  color: white;
+  color: var(--texto-inverso);
 }
 .button-primary:hover {
   background: var(--cor-primaria-forte);
@@ -121,14 +121,14 @@ textarea:focus {
 .icon-button {
   padding: 6px 8px;
   background: transparent;
-  color: #776966;
+  color: var(--texto-secundario);
   font-size: 14px;
 }
 .icon-button:hover {
   background: var(--fundo-suave);
 }
 .danger-text {
-  color: #a64c48;
+  color: var(--texto-perigo);
 }
 .note-card h2 {
   margin: 13px 0 7px;
@@ -156,7 +156,7 @@ textarea:focus {
   color: var(--texto-suave);
 }
 .note-client strong {
-  color: #6f504a;
+  color: var(--texto-marca);
 }
 .empty-state {
   padding: 48px 20px;
@@ -166,7 +166,7 @@ textarea:focus {
   background: var(--fundo-card);
 }
 .empty-icon {
-  color: #a98780;
+  color: var(--texto-marca);
   font-size: 30px;
 }
 .empty-state h2 {
@@ -227,7 +227,7 @@ textarea:focus {
   gap: 16px;
 }
 .modal label small {
-  color: #9a8e8a;
+  color: var(--texto-secundario);
   font-size: 14px;
   font-weight: 400;
 }
@@ -238,7 +238,7 @@ textarea {
 }
 .form-hint {
   margin: -5px 0 0;
-  color: #8a7e7a;
+  color: var(--texto-secundario);
   font-size: 14px;
 }
 .modal-actions {
