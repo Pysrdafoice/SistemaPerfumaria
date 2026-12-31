@@ -16,6 +16,11 @@ public sealed class EmailConfiguracao
     public string NomeRemetente { get; set; } = "Minha Perfumaria";
     public bool UsarSsl { get; set; } = true;
 
+    /// <summary>Chave da API do Brevo (Email__ChaveApiBrevo). Se preenchida, o envio usa HTTPS em vez de SMTP.</summary>
+    public string ChaveApiBrevo { get; set; } = string.Empty;
+
+    public bool UsaBrevo => !string.IsNullOrWhiteSpace(ChaveApiBrevo);
+
     public bool Configurado =>
-        !string.IsNullOrWhiteSpace(Host) && !string.IsNullOrWhiteSpace(Remetente);
+        !string.IsNullOrWhiteSpace(Remetente) && (UsaBrevo || !string.IsNullOrWhiteSpace(Host));
 }

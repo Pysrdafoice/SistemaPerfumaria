@@ -85,6 +85,13 @@ export class DashboardService {
     );
   }
 
+  /** Totais de um período (datas no formato AAAA-MM-DD). */
+  obterResumo(de: string, ate: string): Observable<ResumoFinanceiro> {
+    return this.http.get<ResumoFinanceiro>(`${this.apiUrl}/Financeiro/resumo`, {
+      params: this.periodo(de, ate),
+    });
+  }
+
   /** Recebido e despesas por semana (últimas 8) ou por mês (últimos 6). */
   obterExtrato(agrupamento: 'semana' | 'mes'): Observable<ExtratoPeriodo[]> {
     const params = new HttpParams().set('agrupamento', agrupamento === 'semana' ? 1 : 2);

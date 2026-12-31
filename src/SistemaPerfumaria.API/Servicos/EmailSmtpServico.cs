@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Net.Mail;
 using System.Text;
 using SistemaPerfumaria.API.Configuracoes;
@@ -22,6 +23,28 @@ public class EmailSmtpServico : IEmailServico
         _logger = logger;
     }
 
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
+
+    private async Task EnviarPeloBrevoAsync(string para, string assunto, string corpo)
+    {
+        using var pedido = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email")
+        {
+            Content = JsonContent.Create(new
+            {
+                sender = new { email = _configuracao.Remetente, name = _configuracao.NomeRemetente },
+                to = new[] { new { email = para } },
+                subject = assunto,
+                textContent = corpo
+            })
+        };
+        pedido.Headers.Add("api-key", _configuracao.ChaveApiBrevo);
+
+        using var resposta = await Http.SendAsync(pedido);
+        if (!resposta.IsSuccessStatusCode)
+            throw new HttpRequestException(
+                $"Brevo recusou o envio ({(int)resposta.StatusCode}): {await resposta.Content.ReadAsStringAsync()}");
+    }
+
     public async Task<bool> EnviarAsync(string para, string assunto, string corpo)
     {
         if (!_configuracao.Configurado)
@@ -39,6 +62,12 @@ public class EmailSmtpServico : IEmailServico
 
         try
         {
+            if (_configuracao.UsaBrevo)
+            {
+                await EnviarPeloBrevoAsync(para, assunto, corpo);
+                return true;
+            }
+
             using var mensagem = new MailMessage
             {
                 From = new MailAddress(_configuracao.Remetente, _configuracao.NomeRemetente, Encoding.UTF8),

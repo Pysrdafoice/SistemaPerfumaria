@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { AlertaEstoque } from '../../core/models/estoque.model';
 import {
@@ -45,6 +46,12 @@ export class DashboardComponent implements OnInit {
   readonly erro = signal('');
   readonly resumo = signal<ResumoFinanceiro | null>(null);
   readonly alertasEstoque = signal<AlertaEstoque[]>([]);
+  readonly mesAtual = dataIso(new Date()).slice(0, 7);
+  readonly mesSelecionado = signal(this.mesAtual);
+  readonly resumoCarregando = signal(false);
+  readonly resumoErro = signal(false);
+  private readonly vendasDoMesAtual = signal(0);
+  private pedidoResumo?: Subscription;
   readonly quantidadeClientes = signal(0);
   readonly quantidadeProdutos = signal(0);
   readonly quantidadeMarcas = signal(0);
@@ -53,7 +60,7 @@ export class DashboardComponent implements OnInit {
 
   /** Passo a passo de primeiros passos: cada etapa vira "feita" quando o dado existe no sistema. */
   readonly passos = computed(() => {
-    const vendas = this.resumo()?.quantidadeVendas ?? 0;
+    const vendas = this.vendasDoMesAtual();
     const lista = [
       {
         titulo: 'Cadastre a marca que você revende',
@@ -163,6 +170,32 @@ export class DashboardComponent implements OnInit {
 
   escolherGanho(indice: number): void {
     this.ganhoSelecionado.set(indice);
+    // No gráfico por meses, tocar num mês também atualiza os cartões do topo.
+    if (this.agrupamentoGanhos() === 'mes') {
+      this.escolherMes(this.ganhos()[indice].inicio.slice(0, 7));
+    }
+  }
+
+  escolherMes(mes: string): void {
+    if (!mes || mes > this.mesAtual) return;
+    this.mesSelecionado.set(mes);
+
+    const [ano, numero] = mes.split('-').map(Number);
+    const ate = mes === this.mesAtual ? dataIso(new Date()) : dataIso(new Date(ano, numero, 0));
+
+    this.pedidoResumo?.unsubscribe();
+    this.resumoCarregando.set(true);
+    this.resumoErro.set(false);
+    this.pedidoResumo = this.dashboardService.obterResumo(`${mes}-01`, ate).subscribe({
+      next: (resumo) => {
+        this.resumo.set(resumo);
+        this.resumoCarregando.set(false);
+      },
+      error: () => {
+        this.resumoErro.set(true);
+        this.resumoCarregando.set(false);
+      },
+    });
   }
 
   carregarGanhos(): void {
@@ -262,6 +295,8 @@ export class DashboardComponent implements OnInit {
     this.dashboardService.obterDados().subscribe({
       next: (dados) => {
         this.resumo.set(dados.financeiro);
+        this.vendasDoMesAtual.set(dados.financeiro.quantidadeVendas);
+        this.mesSelecionado.set(this.mesAtual);
         this.alertasEstoque.set(dados.alertasEstoque);
         this.quantidadeClientes.set(dados.quantidadeClientes);
         this.quantidadeProdutos.set(dados.quantidadeProdutos);

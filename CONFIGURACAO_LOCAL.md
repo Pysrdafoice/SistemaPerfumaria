@@ -101,6 +101,8 @@ dotnet user-secrets set "Email:Remetente" "nao-responda@seudominio.com.br" --pro
 
 Em produção use `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha` e `Email__Remetente`. Sem essas configurações a API não envia o e-mail: em desenvolvimento o texto (com o código) aparece no log do console, e em produção só um aviso é registrado.
 
+O plano gratuito do Render bloqueia as portas de SMTP. Nesse caso, use a API do Brevo, que envia por HTTPS: defina `Email__ChaveApiBrevo` (chave da API, não a senha SMTP) e `Email__Remetente` (endereço verificado no Brevo). Com a chave preenchida, os campos de SMTP são ignorados.
+
 ## 6. Testes e verificações
 
 O projeto `src/SistemaPerfumaria.Tests` sobe a API sobre um PostgreSQL real e prova que um usuário não acessa nem referencia dados de outro. Informe um servidor **local** cujo usuário possa criar bancos:

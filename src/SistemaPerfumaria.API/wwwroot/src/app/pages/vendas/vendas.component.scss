@@ -13,7 +13,7 @@
 .eyebrow {
   display: block;
   color: #8b6b46;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 1.4px;
   margin-bottom: 7px;
@@ -28,7 +28,7 @@ h1 {
 .section-divider p {
   margin: 6px 0 0;
   color: #7d8490;
-  font-size: 13px;
+  font-size: 14px;
 }
 button,
 input,
@@ -130,7 +130,7 @@ h2 {
   font-size: 17px;
 }
 .panel-title p {
-  font-size: 12px;
+  font-size: 14px;
 }
 .icon-button {
   width: 34px;
@@ -171,7 +171,7 @@ td {
   border-radius: 20px;
   background: var(--fundo-aviso);
   color: var(--texto-aviso);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 .status.paid {
@@ -187,14 +187,14 @@ td {
   border: 0;
   color: var(--cor-aviso);
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
 }
 .empty {
   padding: 28px 12px;
   text-align: center;
   color: var(--texto-suave);
-  font-size: 13px;
+  font-size: 14px;
 }
 .compact {
   padding: 18px 8px;
@@ -203,15 +203,15 @@ td {
   padding: 11px 13px;
   margin: 0 0 14px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .notice.success {
   color: var(--texto-sucesso-forte);
-  background: #eaf6ee;
+  background: var(--fundo-sucesso);
 }
 .notice.error {
   color: var(--texto-perigo);
-  background: #fbeeee;
+  background: var(--fundo-perigo);
 }
 .overlay {
   position: fixed;
@@ -269,11 +269,11 @@ td {
   gap: 10px;
   padding: 13px;
   margin: 12px 0;
-  border: 1px solid #f0d9a8;
+  border: 1px solid var(--borda-aviso);
   border-radius: 10px;
   background: var(--fundo-aviso);
   color: var(--texto-aviso-forte);
-  font-size: 12px;
+  font-size: 14px;
 }
 .credit-warning .credit-confirm {
   flex-direction: row;
@@ -296,7 +296,7 @@ h3 {
   font-size: 14px;
 }
 .section-divider p {
-  font-size: 12px;
+  font-size: 14px;
 }
 .add-product {
   display: grid;
@@ -320,7 +320,7 @@ h3 {
   gap: 15px;
   padding: 11px 13px;
   border-bottom: 1px solid var(--borda-suave);
-  font-size: 12px;
+  font-size: 14px;
 }
 .cart-row:last-child {
   border-bottom: 0;
@@ -334,7 +334,7 @@ h3 {
   border: 0;
   color: var(--texto-perigo);
   background: transparent;
-  font-size: 11px;
+  font-size: 14px;
 }
 .total-row {
   display: flex;
@@ -361,16 +361,16 @@ h3 {
   padding: 14px;
   margin-bottom: 20px;
   border-radius: 10px;
-  background: #f8f8f7;
+  background: var(--fundo-sutil);
 }
 .detail-grid small {
   display: block;
   margin-bottom: 5px;
   color: var(--texto-suave);
-  font-size: 11px;
+  font-size: 14px;
 }
 .detail-grid strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 .detail-lines {
   margin: 10px 0 19px;
@@ -383,7 +383,7 @@ h3 {
   gap: 12px;
   padding: 11px 12px;
   border-bottom: 1px solid var(--borda-suave);
-  font-size: 12px;
+  font-size: 14px;
 }
 .detail-lines > div:last-child {
   border-bottom: 0;
@@ -404,7 +404,7 @@ h3 {
 }
 .muted {
   color: var(--texto-suave);
-  font-size: 12px;
+  font-size: 14px;
 }
 .eyebrow,
 .page-heading p,

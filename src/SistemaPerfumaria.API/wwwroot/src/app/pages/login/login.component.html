@@ -46,7 +46,7 @@
         <small>Informe sua senha.</small>
       }
 
-      <a class="forgot" routerLink="/recuperar-senha">Esqueci minha senha</a>
+      <a class="forgot" routerLink="/recuperar-senha" [state]="{ email: form.controls.email.value.trim() }">Esqueci minha senha</a>
 
       @if (erro()) {
         <p class="error" role="alert">{{ erro() }}</p>

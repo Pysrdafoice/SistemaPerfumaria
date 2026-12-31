@@ -34,7 +34,7 @@
 .eyebrow {
   margin: 22px 0 8px;
   color: var(--texto-suave);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 2px;
 }
@@ -59,7 +59,7 @@ form {
 label {
   margin-top: 8px;
   color: var(--texto-forte);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -78,18 +78,18 @@ input {
   border-radius: 10px;
   background: var(--fundo-sucesso);
   color: var(--texto-sucesso-forte);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .forgot {
   justify-self: end;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 small,
 .error {
   color: var(--texto-perigo-forte);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .error {
@@ -116,7 +116,7 @@ button:disabled {
 .foot {
   margin: 24px 0 0;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 a {

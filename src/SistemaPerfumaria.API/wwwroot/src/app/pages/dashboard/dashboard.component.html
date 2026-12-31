@@ -58,7 +58,22 @@
   }
 
   @if (resumo(); as dados) {
-    <section class="metrics-grid" aria-label="Indicadores financeiros">
+    <div class="month-filter">
+      <label for="mes">Mês</label>
+      <input
+        id="mes"
+        type="month"
+        [max]="mesAtual"
+        [value]="mesSelecionado()"
+        (change)="escolherMes($any($event.target).value)"
+      />
+      @if (resumoErro()) {
+        <span role="alert">Não foi possível carregar este mês.
+          <button type="button" class="link-button" (click)="escolherMes(mesSelecionado())">Tentar de novo</button></span>
+      }
+    </div>
+
+    <section class="metrics-grid" [class.loading]="resumoCarregando() || resumoErro()" aria-label="Indicadores financeiros">
       <article class="metric-card featured">
         <span class="metric-label">Saldo do período</span>
         <strong>{{

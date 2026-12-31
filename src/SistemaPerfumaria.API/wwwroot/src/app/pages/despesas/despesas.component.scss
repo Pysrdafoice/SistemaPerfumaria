@@ -12,7 +12,7 @@
 .eyebrow {
   margin: 0 0 7px;
   color: #a1848c;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
@@ -24,7 +24,7 @@ h1 {
 .subtitle {
   margin: 7px 0 0;
   color: var(--texto-suave);
-  font-size: 13px;
+  font-size: 14px;
 }
 .summary-grid {
   display: grid;
@@ -46,7 +46,7 @@ h1 {
 }
 .summary-label {
   color: var(--texto-suave);
-  font-size: 12px;
+  font-size: 14px;
 }
 .summary-card strong {
   font-size: 25px;
@@ -54,7 +54,7 @@ h1 {
 }
 .summary-card small {
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
 }
 .content-card {
   padding: 20px;
@@ -74,7 +74,7 @@ h2 {
 .section-heading p {
   margin: 5px 0 0;
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
 }
 .filters {
   display: grid;
@@ -87,7 +87,7 @@ label {
   flex-direction: column;
   gap: 6px;
   color: var(--texto-secundario);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
 }
 input,
@@ -100,7 +100,7 @@ textarea {
   padding: 9px 10px;
   color: var(--texto-forte);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   outline: none;
 }
 input {
@@ -112,7 +112,7 @@ textarea {
 input:focus,
 textarea:focus {
   border-color: var(--borda-destaque);
-  box-shadow: 0 0 0 3px var(--borda-destaque)1a;
+  box-shadow: 0 0 0 3px var(--anel-foco);
 }
 .filter-actions,
 .actions {
@@ -126,7 +126,7 @@ button {
   padding: 10px 13px;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 button:disabled {
@@ -168,14 +168,14 @@ th {
   padding: 11px 10px;
   background: var(--fundo-sutil);
   color: var(--texto-fraco);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 td {
   padding: 13px 10px;
   border-bottom: 1px solid var(--borda-suave);
   color: var(--texto-secundario);
-  font-size: 11px;
+  font-size: 14px;
 }
 td strong {
   color: var(--texto-forte);
@@ -190,7 +190,7 @@ td strong {
   gap: 7px;
   padding: 38px 12px;
   color: var(--texto-fraco);
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
 }
 .empty-state strong {
@@ -200,7 +200,7 @@ td strong {
   margin-bottom: 14px;
   border-radius: 9px;
   padding: 11px 13px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .notice.success {
   background: var(--fundo-sucesso);
@@ -251,7 +251,7 @@ td strong {
 .helper-text {
   margin: 14px 0;
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .modal-actions {

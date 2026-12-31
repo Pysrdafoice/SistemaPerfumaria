@@ -12,7 +12,7 @@
 .eyebrow {
   margin: 0 0 7px;
   color: #a1848c;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -24,7 +24,7 @@ h1 {
 .subtitle {
   margin: 8px 0 0;
   color: var(--texto-suave);
-  font-size: 13px;
+  font-size: 14px;
 }
 .primary-button,
 .secondary-button {
@@ -33,7 +33,7 @@ h1 {
   border: 0;
   border-radius: 8px;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -73,7 +73,7 @@ h1 {
 .toolbar p {
   margin: 5px 0 0;
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
 }
 .filters {
   display: flex;
@@ -99,7 +99,7 @@ h1 {
   background: var(--fundo-card);
   color: var(--texto-forte);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 .search-field input {
   width: 100%;
@@ -122,7 +122,7 @@ h1 {
   background: var(--fundo-suave);
   color: var(--cor-primaria);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -141,7 +141,7 @@ th {
   line-height: 1.3;
   border-bottom: 1px solid var(--borda);
   color: var(--texto-fraco);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -150,7 +150,7 @@ td {
   padding: 14px 8px;
   border-bottom: 1px solid var(--borda-suave);
   color: var(--texto-secundario);
-  font-size: 12px;
+  font-size: 14px;
 }
 td strong,
 td small {
@@ -158,12 +158,12 @@ td small {
 }
 td strong {
   color: var(--texto-forte);
-  font-size: 12px;
+  font-size: 14px;
 }
 td small {
   margin-top: 4px;
   color: var(--texto-fraco);
-  font-size: 10px;
+  font-size: 14px;
 }
 .actions-heading,
 .actions {
@@ -175,7 +175,7 @@ td small {
   background: transparent;
   color: var(--cor-primaria);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -189,7 +189,7 @@ td small {
   border-radius: 20px;
   background: var(--fundo-sucesso);
   color: var(--texto-sucesso);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
 }
 .status-tag.inactive {
@@ -197,11 +197,11 @@ td small {
   color: #8c8083;
 }
 .stock-tag {
-  background: #f2f5f2;
-  color: #56735b;
+  background: var(--fundo-sucesso);
+  color: var(--texto-sucesso-forte);
 }
 .stock-tag.low-stock {
-  background: var(--fundo-card)3e8;
+  background: var(--fundo-aviso);
   color: var(--texto-aviso);
 }
 .empty-state {
@@ -212,7 +212,7 @@ td small {
   justify-content: center;
   gap: 8px;
   color: var(--texto-fraco);
-  font-size: 12px;
+  font-size: 14px;
 }
 .empty-state strong {
   color: var(--texto-medio);
@@ -223,7 +223,7 @@ td small {
   padding: 12px 14px;
   border: 1px solid;
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .notice.success {
   border-color: #d7eadb;
@@ -231,8 +231,8 @@ td small {
   color: var(--texto-sucesso);
 }
 .notice.error {
-  border-color: #efd5d5;
-  background: var(--fundo-card)afa;
+  border-color: var(--borda-perigo);
+  background: var(--fundo-perigo);
   color: var(--texto-perigo);
 }
 .modal-backdrop {
@@ -284,7 +284,7 @@ td small {
   flex-direction: column;
   gap: 7px;
   color: var(--texto-medio);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 .full-width {
@@ -309,13 +309,13 @@ td small {
 }
 .field-error {
   color: var(--texto-perigo);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 400;
 }
 .form-hint {
   margin: 16px 0 0;
   color: var(--texto-suave);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .form-actions {
@@ -374,7 +374,7 @@ td small {
 .field-hint {
   margin: 0;
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .cost-hint {
@@ -384,11 +384,11 @@ td small {
   border-radius: 10px;
   background: var(--fundo-sutil);
   color: var(--texto-medio);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .product-cell { display: flex; align-items: center; gap: 12px; }
 .thumb { display: grid; flex: none; place-items: center; width: 44px; height: 44px; overflow: hidden; border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo-sutil); color: var(--texto-fraco); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
-.registered-at { margin: 0; color: var(--texto-fraco); font-size: 12px; }
+.registered-at { margin: 0; color: var(--texto-fraco); font-size: 14px; }

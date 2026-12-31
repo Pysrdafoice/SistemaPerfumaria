@@ -1433,7 +1433,7 @@
 
             <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" class="mt-6 space-y-4">
               <div>
-                <label for="mp-login-email" class="mb-1.5 block text-xs font-semibold">
+                <label for="mp-login-email" class="mb-1.5 block text-sm font-semibold">
                   E-mail
                 </label>
                 <input
@@ -1447,7 +1447,7 @@
               </div>
 
               <div>
-                <label for="mp-login-password" class="mb-1.5 block text-xs font-semibold">
+                <label for="mp-login-password" class="mb-1.5 block text-sm font-semibold">
                   Senha
                 </label>
                 <input
@@ -1461,7 +1461,7 @@
               </div>
 
               @if (feedbackMessage()) {
-                <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-xs font-medium">
+                <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-sm font-medium">
                   {{ feedbackMessage() }}
                 </div>
               }
@@ -1475,7 +1475,7 @@
               </button>
             </form>
 
-            <p class="mp-text-secondary mt-5 text-center text-xs">
+            <p class="mp-text-secondary mt-5 text-center text-sm">
               Ainda não possui acesso?
               <button
                 type="button"
@@ -1491,7 +1491,7 @@
             <button
               type="button"
               (click)="closeModal()"
-              class="mp-btn-outline absolute left-4 top-4 inline-flex h-9 items-center gap-1 rounded-full pl-2.5 pr-3.5 text-xs font-semibold"
+              class="mp-btn-outline absolute left-4 top-4 inline-flex h-9 items-center gap-1 rounded-full pl-2.5 pr-3.5 text-sm font-semibold"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M15 18l-6-6 6-6" />
@@ -1509,7 +1509,7 @@
                 Cadastre-se para organizar sua revenda.
               </p>
               @if (selectedPlan(); as plan) {
-                <span class="mp-badge mt-3 inline-flex rounded-full px-3.5 py-1 text-xs font-semibold">
+                <span class="mp-badge mt-3 inline-flex rounded-full px-3.5 py-1 text-sm font-semibold">
                   Plano selecionado: {{ plan.name }}
                 </span>
               }
@@ -1517,7 +1517,7 @@
 
             <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()" class="mt-6 space-y-4">
               <div>
-                <label for="mp-reg-name" class="mb-1.5 block text-xs font-semibold">
+                <label for="mp-reg-name" class="mb-1.5 block text-sm font-semibold">
                   Nome
                 </label>
                 <input
@@ -1531,7 +1531,7 @@
               </div>
 
               <div>
-                <label for="mp-reg-email" class="mb-1.5 block text-xs font-semibold">
+                <label for="mp-reg-email" class="mb-1.5 block text-sm font-semibold">
                   E-mail
                 </label>
                 <input
@@ -1545,7 +1545,7 @@
               </div>
 
               <div>
-                <label for="mp-reg-password" class="mb-1.5 block text-xs font-semibold">
+                <label for="mp-reg-password" class="mb-1.5 block text-sm font-semibold">
                   Senha
                 </label>
                 <input
@@ -1559,7 +1559,7 @@
               </div>
 
               <div>
-                <label for="mp-reg-privacy" class="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed">
+                <label for="mp-reg-privacy" class="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed">
                   <input
                     id="mp-reg-privacy"
                     type="checkbox"
@@ -1586,14 +1586,14 @@
                   </span>
                 </label>
                 @if (registerForm.controls.privacyAccepted.touched && registerForm.controls.privacyAccepted.invalid) {
-                  <p class="mt-1.5 text-[11px] font-medium text-[#B33E3E]" role="alert">
+                  <p class="mt-1.5 text-sm font-medium text-[#B33E3E]" role="alert">
                     O aceite é obrigatório para criar a conta.
                   </p>
                 }
               </div>
 
               @if (feedbackMessage()) {
-                <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-xs font-medium">
+                <div class="rounded-xl border border-[#B99A69]/50 bg-[#B99A69]/12 px-3.5 py-2.5 text-sm font-medium">
                   {{ feedbackMessage() }}
                 </div>
               }
@@ -1607,7 +1607,7 @@
               </button>
             </form>
 
-            <p class="mp-text-secondary mt-5 text-center text-xs">
+            <p class="mp-text-secondary mt-5 text-center text-sm">
               Já possui uma conta?
               <button
                 type="button"

@@ -132,6 +132,18 @@
   transition: border-color 0.2s ease;
 }
 
+/* O estilo global pinta os campos com o tema do painel; aqui vale o tema desta página. */
+.mp-theme { color-scheme: light; }
+.mp-theme.dark { color-scheme: dark; }
+.mp-theme input.mp-input {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+.mp-theme input.mp-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+
 .mp-input:hover {
   border-color: rgba(141, 83, 101, 0.5);
 }

@@ -12,7 +12,7 @@
 .eyebrow {
   margin: 0 0 7px;
   color: #a1848c;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -24,7 +24,7 @@ h1 {
 .subtitle {
   margin: 8px 0 0;
   color: var(--texto-suave);
-  font-size: 13px;
+  font-size: 14px;
 }
 .header-actions,
 .filter-actions {
@@ -39,7 +39,7 @@ h1 {
   border: 0;
   border-radius: 8px;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -78,7 +78,7 @@ h1 {
 }
 .summary-label {
   color: var(--texto-suave);
-  font-size: 11px;
+  font-size: 14px;
 }
 .summary-card strong {
   color: var(--texto-forte);
@@ -87,7 +87,7 @@ h1 {
 }
 .summary-card small {
   color: var(--texto-fraco);
-  font-size: 10px;
+  font-size: 14px;
 }
 .content-card {
   margin-bottom: 18px;
@@ -110,14 +110,14 @@ h1 {
 .section-heading p {
   margin: 5px 0 0;
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
 }
 .counter {
   padding: 6px 9px;
   border-radius: 20px;
   background: var(--fundo-aviso);
   color: var(--texto-aviso);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
 }
 .table-wrapper {
@@ -133,7 +133,7 @@ th {
   padding: 11px 9px;
   border-bottom: 1px solid var(--borda);
   color: var(--texto-fraco);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -142,7 +142,7 @@ td {
   padding: 13px 9px;
   border-bottom: 1px solid var(--borda-suave);
   color: var(--texto-secundario);
-  font-size: 11px;
+  font-size: 14px;
 }
 td strong,
 td small {
@@ -150,12 +150,12 @@ td small {
 }
 td strong {
   color: var(--texto-forte);
-  font-size: 11px;
+  font-size: 14px;
 }
 td small {
   margin-top: 4px;
   color: var(--texto-fraco);
-  font-size: 9px;
+  font-size: 14px;
 }
 .actions {
   text-align: right;
@@ -166,7 +166,7 @@ td small {
   background: transparent;
   color: var(--cor-primaria);
   font: inherit;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -186,7 +186,7 @@ td small {
   display: inline-block;
   padding: 5px 8px;
   border-radius: 20px;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 700;
 }
 .movement-tag.entrada {
@@ -217,7 +217,7 @@ td small {
   flex-direction: column;
   gap: 6px;
   color: var(--texto-secundario);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
 }
 .filters select,
@@ -231,7 +231,7 @@ td small {
   background: var(--fundo-card);
   color: var(--texto-forte);
   font: inherit;
-  font-size: 10px;
+  font-size: 14px;
 }
 .filter-actions .primary-button,
 .filter-actions .secondary-button {
@@ -245,11 +245,11 @@ td small {
   justify-content: center;
   gap: 7px;
   color: var(--texto-fraco);
-  font-size: 11px;
+  font-size: 14px;
 }
 .empty-state strong {
   color: var(--texto-medio);
-  font-size: 13px;
+  font-size: 14px;
 }
 .compact-empty {
   padding: 20px;
@@ -257,14 +257,14 @@ td small {
   background: var(--fundo-sutil);
   color: var(--texto-suave);
   text-align: center;
-  font-size: 11px;
+  font-size: 14px;
 }
 .notice {
   margin-bottom: 14px;
   padding: 12px 14px;
   border: 1px solid;
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .notice.success {
   border-color: #d7eadb;
@@ -272,7 +272,7 @@ td small {
   color: var(--texto-sucesso);
 }
 .notice.error {
-  border-color: #efd5d5;
+  border-color: var(--borda-perigo);
   background: var(--fundo-card);
   color: var(--texto-perigo);
 }
@@ -325,7 +325,7 @@ td small {
   flex-direction: column;
   gap: 7px;
   color: var(--texto-medio);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 .full-width {
@@ -343,7 +343,7 @@ td small {
   background: var(--fundo-card);
   color: var(--texto-forte);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 .form-field input:focus,
 .form-field select:focus,
@@ -357,7 +357,7 @@ td small {
 .field-hint {
   margin: -7px 0 0;
   color: var(--texto-fraco);
-  font-size: 10px;
+  font-size: 14px;
 }
 .form-actions {
   display: flex;

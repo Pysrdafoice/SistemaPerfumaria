@@ -54,6 +54,17 @@ export class RecuperarSenhaComponent {
     { validators: senhasIguais },
   );
 
+  constructor() {
+    // Se o e-mail já foi digitado no login, envia o código sem pedir de novo.
+    const email = (history.state?.email as string | undefined) ?? '';
+    if (email) {
+      // Esquece o e-mail guardado no histórico: atualizar a página não pode mandar outro código.
+      history.replaceState({ ...history.state, email: undefined }, '');
+      this.formEmail.controls.email.setValue(email);
+      if (this.formEmail.valid) this.enviarEmail();
+    }
+  }
+
   /** Pede o código (ou pede outro, na etapa do código). */
   enviarEmail(): void {
     this.erro.set('');
