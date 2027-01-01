@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -113,6 +114,24 @@ public class ProtecoesDaApiTests : IClassFixture<AmbienteDeTeste>
         await middleware.InvokeAsync(contexto);
 
         Assert.Equal(erros, log.Erros);
+    }
+
+    [Fact]
+    public async Task Queda_do_banco_aparece_so_no_health_do_banco_e_sem_detalhes()
+    {
+        var banco = await _api.CreateClient().GetAsync("/health/banco");
+        Assert.Equal(HttpStatusCode.OK, banco.StatusCode);
+        Assert.Equal("Healthy", await banco.Content.ReadAsStringAsync());
+
+        using var semBanco = _api.WithWebHostBuilder(b => b.UseSetting(
+            "ConnectionStrings:ConexaoPadrao", "Host=localhost;Port=1;Database=x;Username=usuario-x;Password=senha-x;Timeout=2"));
+        var cliente = semBanco.CreateClient();
+
+        var fora = await cliente.GetAsync("/health/banco");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, fora.StatusCode);
+        Assert.Equal("Unhealthy", await fora.Content.ReadAsStringAsync());
+        // Continua de pé: o Render não deve reiniciar a API por causa do banco.
+        Assert.Equal(HttpStatusCode.OK, (await cliente.GetAsync("/health")).StatusCode);
     }
 
     [Fact]

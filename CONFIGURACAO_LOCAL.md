@@ -172,7 +172,7 @@ npm run build
 | Parte | Serviço | Observações |
 | --- | --- | --- |
 | Banco | Supabase (PostgreSQL 17, `us-east-1`) | A API conecta com o role `perfumaria_api` pelo pooler em modo session (porta `5432`). RLS está ligado em todas as tabelas, então a API REST do Supabase não expõe dados. |
-| API | Render (Docker, `src/SistemaPerfumaria.API/Dockerfile`) | Variáveis: `ConnectionStrings__ConexaoPadrao`, `Jwt__Key`, `Cors__OrigensPermitidas__0`, `UsuariosIniciais__0__*`. Health check em `/health`. |
+| API | Render (Docker, `src/SistemaPerfumaria.API/Dockerfile`) | Variáveis e passo a passo em [DEPLOY_NOTIFICACOES.md](DEPLOY_NOTIFICACOES.md). Health check em `/health`. |
 | Frontend | Vercel (raiz `src/SistemaPerfumaria.API/wwwroot`) | Configurado por `vercel.json`. |
 
 ### Recriar o banco do zero

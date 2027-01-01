@@ -112,7 +112,7 @@ No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvim
 
 ## Segurança
 
-- **Rotas da API:** todas exigem token JWT, exceto login, cadastro, recuperação de senha e `/health`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
+- **Rotas da API:** todas exigem token JWT, exceto login, cadastro, recuperação de senha, `/health` e `/health/banco`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
 - **Dados por usuário:** cada conta só vê, altera e referencia os próprios registros, inclusive fotos e auditoria. O dono vem do token, a API filtra todas as consultas, e o banco recusa referências cruzadas com chaves estrangeiras compostas. Registro de outra conta responde 404.
 - **Login e cadastro:** limitados a 10 tentativas por minuto por IP.
 - **Cadastro público:** desligado por padrão: só o administrador cria contas. Ligue só quando quiser permitir novas contas.
@@ -127,6 +127,8 @@ No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvim
 | Banco | Supabase (`us-east-1`) | Migrations aplicadas manualmente com `dotnet ef database update --connection "..."`, antes de publicar a API. |
 | API | Render, Docker, raiz `src/SistemaPerfumaria.API` | Deploy automático a cada push no branch `final`. |
 | Frontend | Vercel, raiz `src/SistemaPerfumaria.API/wwwroot` | Produção a partir do branch `master`; outros branches geram previews. |
+
+Passo a passo de publicação, monitoramento e rollback: [DEPLOY_NOTIFICACOES.md](DEPLOY_NOTIFICACOES.md).
 
 ## Verificações
 

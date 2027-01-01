@@ -416,7 +416,11 @@ public class EnvioPeloBrevoTests
         Assert.Equal("123456", corpo.GetProperty("textContent").GetString());
         Assert.False(corpo.TryGetProperty("htmlContent", out _));
 
-        Assert.False(await Servico(new Brevo(_ => Resposta(401, "{}"))).EnviarAsync("ana@teste.local", "Código", "123456"));
+        Assert.False(await Servico(new Brevo(_ => Resposta(401,
+            """{"code":"unauthorized","message":"ana@teste.local do IP 1.2.3.4"}"""))).EnviarAsync("ana@teste.local", "Código", "123456"));
+        Assert.Contains("O Brevo respondeu 401 (unauthorized).", _log.Texto);
+        Assert.DoesNotContain("1.2.3.4", _log.Texto);
+        Assert.DoesNotContain("ana@teste.local", _log.Texto);
         Assert.Contains("401", _log.Texto);
         Assert.DoesNotContain("chave-secreta", _log.Texto);
         Assert.DoesNotContain("123456", _log.Texto);

@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -125,7 +126,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(opcoes =>
 });
 
 builder.Services.AddHsts(opcoes => opcoes.MaxAge = TimeSpan.FromDays(365));
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<BancoHealthCheck>("banco", timeout: TimeSpan.FromSeconds(5));
 
 var origensPermitidas = builder.Configuration
     .GetSection("Cors:OrigensPermitidas")
@@ -204,7 +206,11 @@ app.UseAuthentication();
 // Antes da autorização, para contar também quem insiste sem login.
 app.UseRateLimiter();
 app.UseAuthorization();
-app.MapHealthChecks("/health").AllowAnonymous().DisableRateLimiting();
+// O Render reinicia a API quando /health falha. Uma queda do banco não pode causar isso, por isso fica separada.
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })
+    .AllowAnonymous()
+    .DisableRateLimiting();
+app.MapHealthChecks("/health/banco").AllowAnonymous();
 app.MapControllers();
 
 app.Run();

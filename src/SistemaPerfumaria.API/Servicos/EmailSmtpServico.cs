@@ -59,8 +59,7 @@ public class EmailSmtpServico : IEmailServico
     {
         using var resposta = await PostarNoBrevoAsync(para, assunto, corpo);
         if (!resposta.IsSuccessStatusCode)
-            throw new HttpRequestException(
-                $"Brevo recusou o envio ({(int)resposta.StatusCode}): {await resposta.Content.ReadAsStringAsync()}");
+            throw new HttpRequestException((await InterpretarAsync(resposta)).Erro);
     }
 
     public async Task<ResultadoEnvioEmail> EnviarHtmlAsync(MensagemEmail mensagem)

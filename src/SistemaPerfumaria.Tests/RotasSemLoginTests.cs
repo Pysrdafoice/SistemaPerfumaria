@@ -23,7 +23,7 @@ public class RotasSemLoginTests : IClassFixture<AmbienteDeTeste>
 
         var abertas = rotas.Where(r => r.Metadata.GetMetadata<IAllowAnonymous>() is not null)
             .Select(r => r.RoutePattern.RawText!.TrimStart('/').ToLowerInvariant()).Order();
-        Assert.Equal(new[] { "api/auth/cadastrar", "api/auth/esqueci-senha", "api/auth/login", "api/auth/redefinir-senha", "health" }, abertas);
+        Assert.Equal(new[] { "api/auth/cadastrar", "api/auth/esqueci-senha", "api/auth/login", "api/auth/redefinir-senha", "health", "health/banco" }, abertas);
 
         foreach (var rota in rotas.Where(r => r.Metadata.GetMetadata<IAllowAnonymous>() is null))
         {

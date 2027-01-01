@@ -504,6 +504,11 @@ public class NotificacoesTests : IClassFixture<AmbienteDeTeste>
 
         Assert.Equal(HttpStatusCode.MethodNotAllowed,
             (await intruso.PostAsJsonAsync("/api/notificacoes", new { titulo = "falsa" })).StatusCode);
+
+        // Não há exclusão pela API, nem para quem é dono.
+        foreach (var cliente in new[] { intruso, _api.ClienteCom(u) })
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, (await cliente.DeleteAsync($"/api/notificacoes/{id}")).StatusCode);
+        Assert.Single(await ListarAsync(u));
     }
 
     private const string RotaConfiguracoes = "/api/configuracoes-notificacoes";
