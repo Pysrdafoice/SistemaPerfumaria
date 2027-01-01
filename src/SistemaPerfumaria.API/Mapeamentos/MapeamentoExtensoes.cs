@@ -5,6 +5,32 @@ namespace SistemaPerfumaria.API.Mapeamentos;
 
 public static class MapeamentoExtensoes
 {
+    public static NotificacaoDto ParaDto(this Notificacao notificacao) =>
+        new(notificacao.Id, notificacao.Titulo, notificacao.Mensagem, notificacao.Tipo, notificacao.Prioridade,
+            notificacao.Lida, notificacao.CriadoEm, notificacao.DataLeitura, notificacao.ReferenciaId,
+            notificacao.ModuloOrigem, notificacao.Resolvida, notificacao.DataResolucao);
+
+    public static ConfiguracaoNotificacaoDto ParaDto(this ConfiguracaoNotificacao c) =>
+        new(c.NotificarBoletos, c.DiasAntecedenciaBoletos, c.NotificarBoletosVencidos,
+            c.NotificarContasReceber, c.DiasAntecedenciaContasReceber, c.NotificarPagamentosAtrasados,
+            c.NotificarEstoqueBaixo, c.NotificarProdutosEsgotados, c.NotificarAniversarios, c.ReceberResumoEmail,
+            c.AtualizadoEm);
+
+    /// <summary>Supõe o DTO já validado: nenhum campo nulo.</summary>
+    public static ConfiguracaoNotificacao ParaEntidade(this ConfiguracaoNotificacaoAtualizarDto dto) => new()
+    {
+        NotificarBoletos = dto.NotificarBoletos!.Value,
+        DiasAntecedenciaBoletos = dto.DiasAntecedenciaBoletos!.Value,
+        NotificarBoletosVencidos = dto.NotificarBoletosVencidos!.Value,
+        NotificarContasReceber = dto.NotificarContasReceber!.Value,
+        DiasAntecedenciaContasReceber = dto.DiasAntecedenciaContasReceber!.Value,
+        NotificarPagamentosAtrasados = dto.NotificarPagamentosAtrasados!.Value,
+        NotificarEstoqueBaixo = dto.NotificarEstoqueBaixo!.Value,
+        NotificarProdutosEsgotados = dto.NotificarProdutosEsgotados!.Value,
+        NotificarAniversarios = dto.NotificarAniversarios!.Value,
+        ReceberResumoEmail = dto.ReceberResumoEmail!.Value
+    };
+
     public static CategoriaDto ParaDto(this Categoria categoria) =>
         new(categoria.Id, categoria.Nome, categoria.Ativa);
 

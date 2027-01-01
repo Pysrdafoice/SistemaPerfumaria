@@ -18,6 +18,7 @@ Sistema de gestão para revenda de perfumes: produtos, estoque, clientes, vendas
 | Despesas | Lançamento e consulta de despesas por período. |
 | Financeiro | Resumo, extrato diário e lançamentos de entradas e saídas. |
 | Notas e configurações | Anotações da loja e parâmetros do negócio. |
+| Notificações | API de avisos de boletos, pagamentos, estoque e aniversários, com leitura e histórico. A verificação roda sozinha ao iniciar a API e a cada 15 minutos. O sino do cabeçalho mostra as não lidas e a Central de Notificações (`/painel/notificacoes`) lista todo o histórico, com filtros e páginas. Em Configurações, cada conta escolhe quais avisos recebe e com quantos dias de antecedência. Um resumo diário opcional sai por e-mail, pelo Brevo. |
 | Auditoria | Registro de quem alterou o quê. |
 
 ## Tecnologias
@@ -100,6 +101,12 @@ A API lê as configurações do `appsettings.json`, de User Secrets (local) e de
 | `Cors:OrigensPermitidas:0` | Sim | Origem do frontend autorizada a chamar a API. |
 | `UsuariosIniciais:0:Nome` / `Email` / `Senha` | Não | Usuário criado na inicialização, se ainda não existir. |
 | `Autenticacao:PermitirCadastroPublico` | Não | Libera `POST /api/Auth/cadastrar`. Padrão: `false`. |
+| `Notificacoes:Habilitado` | Não | Liga a verificação automática de notificações. Padrão: `true`. |
+| `Notificacoes:IntervaloMinutos` | Não | Minutos entre as verificações, de 1 a 1440. Padrão: `15`. |
+| `Notificacoes:EmailHabilitado` | Não | Liga o resumo diário por e-mail. Padrão: `false`. |
+| `Notificacoes:HorarioEnvio` | Não | Hora (Bahia) a partir da qual o resumo sai. Padrão: `08:00`. |
+| `Frontend:BaseUrl` | Para o resumo | Endereço público do site, com `https://`, usado nos links do e-mail. |
+| `Email:ChaveApiBrevo` / `Email:Remetente` | Para o resumo | Chave da API e remetente verificado no Brevo. Os mesmos da recuperação de senha. |
 
 No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvimento) e `environment.production.ts` (build de produção).
 

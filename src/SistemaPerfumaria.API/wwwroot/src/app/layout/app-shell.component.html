@@ -55,6 +55,9 @@
       <a routerLink="/painel/notas" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
         <span class="nav-icon">▧</span> Notas
       </a>
+      <a routerLink="/painel/notificacoes" routerLinkActive="active" ariaCurrentWhenActive="page" class="navigation-item">
+        <span class="nav-icon">◉</span> Notificações
+      </a>
     </nav>
     @if (temMaisOpcoes()) {
       <button type="button" class="mais-opcoes" (click)="rolarMenu(navegacao)">
@@ -111,6 +114,7 @@
       </div>
       <div class="topbar-acoes">
         <app-alternar-tema />
+        <app-notificacoes />
         <a
           routerLink="/painel/configuracoes"
           class="user-info"

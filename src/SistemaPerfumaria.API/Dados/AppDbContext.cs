@@ -34,6 +34,9 @@ public class AppDbContext : DbContext
     public DbSet<ImagemArquivo> Imagens => Set<ImagemArquivo>();
     public DbSet<Nota> Notas => Set<Nota>();
     public DbSet<ConfiguracaoNegocio> ConfiguracoesNegocio => Set<ConfiguracaoNegocio>();
+    public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
+    public DbSet<ConfiguracaoNotificacao> ConfiguracoesNotificacao => Set<ConfiguracaoNotificacao>();
+    public DbSet<EnvioEmail> EnviosEmail => Set<EnvioEmail>();
     public DbSet<RecuperacaoSenha> RecuperacoesSenha => Set<RecuperacaoSenha>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

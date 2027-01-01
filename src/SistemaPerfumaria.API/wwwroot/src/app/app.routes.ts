@@ -112,6 +112,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'notificacoes',
+        loadComponent: () =>
+          import('./pages/notificacoes/notificacoes-page.component').then(
+            (module) => module.NotificacoesPageComponent,
+          ),
+      },
+      {
         path: 'tutorial',
         loadComponent: () =>
           import('./pages/tutorial/tutorial.component').then(
@@ -125,7 +132,21 @@ export const routes: Routes = [
             (module) => module.ConfiguracoesComponent,
           ),
       },
+      {
+        path: 'configuracoes/notificacoes',
+        loadComponent: () =>
+          import('./pages/configuracoes/configuracoes-notificacoes.component').then(
+            (module) => module.ConfiguracoesNotificacoesComponent,
+          ),
+      },
     ],
+  },
+  // Atalhos: as telas ficam dentro do painel, com o mesmo cabeçalho, menu e proteção de login.
+  { path: 'notificacoes', pathMatch: 'full', redirectTo: 'painel/notificacoes' },
+  {
+    path: 'configuracoes/notificacoes',
+    pathMatch: 'full',
+    redirectTo: 'painel/configuracoes/notificacoes',
   },
   { path: '**', redirectTo: '' },
 ];

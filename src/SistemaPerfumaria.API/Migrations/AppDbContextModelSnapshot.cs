@@ -144,6 +144,67 @@ namespace SistemaPerfumaria.API.Migrations
                     b.ToTable("ConfiguracoesNegocio");
                 });
 
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ConfiguracaoNotificacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DiasAntecedenciaBoletos")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DiasAntecedenciaContasReceber")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("NotificarAniversarios")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotificarBoletos")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotificarBoletosVencidos")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotificarContasReceber")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotificarEstoqueBaixo")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotificarPagamentosAtrasados")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotificarProdutosEsgotados")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReceberResumoEmail")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("configuracoes_notificacao", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_configuracoes_notificacao_DiasAntecedenciaBoletos", "\"DiasAntecedenciaBoletos\" BETWEEN 0 AND 30");
+
+                            t.HasCheckConstraint("CK_configuracoes_notificacao_DiasAntecedenciaContasReceber", "\"DiasAntecedenciaContasReceber\" BETWEEN 0 AND 30");
+                        });
+                });
+
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Despesa", b =>
                 {
                     b.Property<int>("Id")
@@ -180,6 +241,59 @@ namespace SistemaPerfumaria.API.Migrations
                     b.HasIndex("UsuarioId", "DataDespesa");
 
                     b.ToTable("despesas", (string)null);
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.EnvioEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DataReferencia")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("EnviadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Erro")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("IdentificadorProvedor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ProximaTentativaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tentativas")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UltimaTentativaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Tipo", "DataReferencia")
+                        .IsUnique();
+
+                    b.ToTable("envios_email", (string)null);
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ImagemArquivo", b =>
@@ -432,6 +546,76 @@ namespace SistemaPerfumaria.API.Migrations
                     b.HasIndex("UsuarioId", "ClienteId");
 
                     b.ToTable("Notas");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Notificacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChaveEvento")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DataLeitura")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DataResolucao")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Lida")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Mensagem")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ModuloOrigem")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Prioridade")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ReferenciaId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Resolvida")
+                        .IsConcurrencyToken()
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("UsuarioId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "ChaveEvento")
+                        .IsUnique()
+                        .HasFilter("NOT \"Resolvida\"");
+
+                    b.HasIndex("UsuarioId", "CriadoEm");
+
+                    b.HasIndex("UsuarioId", "Lida", "CriadoEm");
+
+                    b.ToTable("notificacoes", (string)null);
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Pagamento", b =>
@@ -871,7 +1055,29 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ConfiguracaoNotificacao", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Despesa", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.EnvioEmail", b =>
                 {
                     b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
                         .WithMany()
@@ -1017,6 +1223,17 @@ namespace SistemaPerfumaria.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Cliente");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Notificacao", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Usuario");
                 });

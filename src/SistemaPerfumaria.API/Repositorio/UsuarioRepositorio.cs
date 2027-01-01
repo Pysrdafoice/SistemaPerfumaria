@@ -23,5 +23,12 @@ public class UsuarioRepositorio : IUsuarioRepositorio
     public async Task<bool> NomeExisteAsync(string nome) =>
         await _contexto.Usuarios.AnyAsync(u => u.Nome.ToLower() == nome.ToLower());
 
+    public async Task<IReadOnlyList<int>> ListarIdsAtivosAsync(CancellationToken cancelamento = default) =>
+        await _contexto.Usuarios
+            .Where(u => u.Ativo)
+            .OrderBy(u => u.Id)
+            .Select(u => u.Id)
+            .ToListAsync(cancelamento);
+
     public void Adicionar(Usuario usuario) => _contexto.Usuarios.Add(usuario);
 }

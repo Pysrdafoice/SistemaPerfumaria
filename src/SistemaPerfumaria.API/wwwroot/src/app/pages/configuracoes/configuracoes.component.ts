@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { ConfiguracoesService } from '../../core/services/configuracoes.service';
 import { ConfiguracaoNegocioAtualizar } from '../../core/models/configuracao-negocio.model';
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'app-configuracoes',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './configuracoes.component.html',
   styleUrl: './configuracoes.component.scss',
 })

@@ -93,7 +93,8 @@ export class TutorialComponent {
     { icone: '◷', nome: 'Contas a receber', rota: '/painel/recebimentos', texto: 'Parcelas e fiados que ainda faltam receber.' },
     { icone: '↗', nome: 'Despesas', rota: '/painel/despesas', texto: 'Gastos do negócio, como compras de material e taxas.' },
     { icone: '▧', nome: 'Notas', rota: '/painel/notas', texto: 'Anotações livres para lembretes do dia a dia.' },
-    { icone: '⚙', nome: 'Configurações', rota: '/painel/configuracoes', texto: 'Dados do negócio e da sua conta.' },
+    { icone: '◉', nome: 'Notificações', rota: '/painel/notificacoes', texto: 'Avisos de boletos, pagamentos, estoque e aniversários, com histórico. O sino no topo mostra quantos faltam ler.' },
+    { icone: '⚙', nome: 'Configurações', rota: '/painel/configuracoes', texto: 'Dados do negócio e escolha dos avisos que você quer receber.' },
   ];
 
   readonly perguntas: PerguntaTutorial[] = [

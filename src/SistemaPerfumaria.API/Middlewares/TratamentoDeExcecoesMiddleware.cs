@@ -21,6 +21,10 @@ public class TratamentoDeExcecoesMiddleware
         {
             await _proximo(contexto);
         }
+        catch (OperationCanceledException) when (contexto.RequestAborted.IsCancellationRequested)
+        {
+            // O navegador desistiu da consulta (trocou de filtro ou de tela): não há a quem responder nem erro.
+        }
         catch (Exception ex)
         {
             // Só a mensagem escrita por este projeto vai para a tela. O mesmo tipo de erro lançado por uma

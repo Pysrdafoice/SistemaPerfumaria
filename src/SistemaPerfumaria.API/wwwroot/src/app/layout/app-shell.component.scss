@@ -160,6 +160,7 @@
   min-width: 0;
 }
 .topbar {
+  position: relative;
   display: flex;
   min-height: 82px;
   align-items: center;
@@ -284,6 +285,13 @@
   }
   .topbar-acoes {
     gap: 10px;
+  }
+  /* Com o sino, não cabem a legenda e as ações na mesma linha. */
+  .topbar-caption {
+    display: none;
+  }
+  .user-info {
+    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

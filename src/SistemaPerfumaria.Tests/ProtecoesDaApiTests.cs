@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Middlewares;
@@ -85,6 +86,33 @@ public class ProtecoesDaApiTests : IClassFixture<AmbienteDeTeste>
         var texto = await new StreamReader(contexto.Response.Body).ReadToEndAsync();
         Assert.Equal(StatusCodes.Status500InternalServerError, contexto.Response.StatusCode);
         Assert.DoesNotContain("Sequence", texto);
+    }
+
+    private class ContadorDeErros : ILogger<TratamentoDeExcecoesMiddleware>
+    {
+        public int Erros;
+        public IDisposable? BeginScope<T>(T state) where T : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<T>(LogLevel nivel, EventId id, T estado, Exception? erro, Func<T, Exception?, string> formatar) =>
+            Erros += nivel >= LogLevel.Error ? 1 : 0;
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public async Task Consulta_abandonada_pelo_navegador_nao_e_registrada_como_erro(bool abandonada, int erros)
+    {
+        var contexto = new DefaultHttpContext
+        {
+            Response = { Body = new MemoryStream() }, RequestAborted = new CancellationToken(abandonada)
+        };
+        var log = new ContadorDeErros();
+        var middleware = new TratamentoDeExcecoesMiddleware(
+            _ => Task.FromException(new TaskCanceledException()), log);
+
+        await middleware.InvokeAsync(contexto);
+
+        Assert.Equal(erros, log.Erros);
     }
 
     [Fact]

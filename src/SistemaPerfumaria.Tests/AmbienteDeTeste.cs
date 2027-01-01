@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -7,11 +8,14 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
+using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
+using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.Infraestrutura.Dados;
 
@@ -26,6 +30,24 @@ public class EmailFalso : IEmailServico
         Enviados.Add((para, corpo));
         return Task.FromResult(true);
     }
+
+    public ConcurrentQueue<MensagemEmail> Resumos { get; } = new();
+
+    /// <summary>O que o provedor responde a cada resumo. Por padrão, aceita.</summary>
+    public Func<MensagemEmail, Task<ResultadoEnvioEmail>> Responder { get; set; } =
+        _ => Task.FromResult(new ResultadoEnvioEmail(StatusEnvioEmail.Enviado, "<id@brevo>"));
+
+    public Task<ResultadoEnvioEmail> EnviarHtmlAsync(MensagemEmail mensagem)
+    {
+        Resumos.Enqueue(mensagem);
+        return Responder(mensagem);
+    }
+}
+
+public class RelogioFixo(DateTime agoraUtc) : TimeProvider
+{
+    public DateTime Agora { get; set; } = agoraUtc;
+    public override DateTimeOffset GetUtcNow() => new(Agora, TimeSpan.Zero);
 }
 
 public record UsuarioFixo(int? Id) : IUsuarioAtual
@@ -65,6 +87,8 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:Issuer", "testes");
         builder.UseSetting("Jwt:Audience", "testes");
         builder.UseSetting("Jwt:ExpiracaoMinutos", "60");
+        // Ligado só nos testes que tratam dele, para não mexer nos dados dos outros.
+        builder.UseSetting("Notificacoes:Habilitado", "false");
         builder.UseSetting("Autenticacao:PermitirCadastroPublico", "true");
         builder.ConfigureServices(servicos =>
             servicos.Replace(ServiceDescriptor.Singleton<IEmailServico>(Emails)));
@@ -121,8 +145,23 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         Conexao = conexao.ConnectionString;
     }
 
-    public AppDbContext CriarContexto(int? usuarioId) =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(Conexao).Options, new UsuarioFixo(usuarioId));
+    public AppDbContext CriarContexto(int? usuarioId, params IInterceptor[] interceptadores) =>
+        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(Conexao).AddInterceptors(interceptadores).Options,
+            new UsuarioFixo(usuarioId));
+
+    /// <summary>Conta nova e vazia, para um teste não depender do outro.</summary>
+    public async Task<Usuario> NovoUsuarioAsync(bool ativo = true, string? email = null, string? nome = null)
+    {
+        var codigo = Guid.NewGuid().ToString("N");
+        await using var contexto = CriarContexto(null);
+        var usuario = new Usuario
+        {
+            Nome = nome ?? codigo, Email = email ?? $"{codigo}@teste.local", SenhaHash = "x", Ativo = ativo
+        };
+        contexto.Usuarios.Add(usuario);
+        await contexto.SaveChangesAsync();
+        return usuario;
+    }
 
     public HttpClient ClienteCom(Usuario usuario)
     {

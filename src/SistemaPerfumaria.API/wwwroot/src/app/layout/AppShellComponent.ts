@@ -12,12 +12,13 @@ import { filter, finalize } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { PRIVACY_SECTIONS, PRIVACY_UPDATED_AT } from '../core/politica/politica-privacidade';
+import { NotificacoesComponent } from '../shared/components/notificacoes/notificacoes.component';
 import { AlternarTemaComponent } from './alternar-tema/alternar-tema.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, AlternarTemaComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AlternarTemaComponent, NotificacoesComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })

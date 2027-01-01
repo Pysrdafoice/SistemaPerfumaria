@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using SistemaPerfumaria.API.Autenticacao;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Interfaces;
@@ -44,6 +45,10 @@ public static class DependenciasExtensions
         servicos.AddScoped<IImagemRepositorio, ImagemRepositorio>();
         servicos.AddScoped<INotaRepositorio, NotaRepositorio>();
         servicos.AddScoped<IConfiguracaoNegocioRepositorio, ConfiguracaoNegocioRepositorio>();
+        servicos.AddScoped<INotificacaoRepositorio, NotificacaoRepositorio>();
+        servicos.AddScoped<IConfiguracaoNotificacaoRepositorio, ConfiguracaoNotificacaoRepositorio>();
+        servicos.AddScoped<IEnvioEmailRepositorio, EnvioEmailRepositorio>();
+        servicos.AddScoped<IPendenciaRepositorio, PendenciaRepositorio>();
 
         return servicos;
     }
@@ -51,10 +56,12 @@ public static class DependenciasExtensions
     public static IServiceCollection AdicionarServicosDaAplicacao(this IServiceCollection servicos)
     {
         servicos.AddHttpContextAccessor();
-        servicos.AddScoped<IUsuarioAtual, UsuarioAtual>();
+        servicos.TryAddSingleton(TimeProvider.System);
+        servicos.AddScoped<UsuarioAtual>();
+        servicos.AddScoped<IUsuarioAtual>(provedor => provedor.GetRequiredService<UsuarioAtual>());
         servicos.AddScoped<IHashSenhaServico, HashSenhaServico>();
         servicos.AddScoped<IAuthService, AuthService>();
-        servicos.AddScoped<IEmailServico, EmailSmtpServico>();
+        servicos.AddHttpClient<IEmailServico, EmailSmtpServico>(http => http.Timeout = TimeSpan.FromSeconds(15));
 
         servicos.AddScoped<IAuditoriaServico, AuditoriaServico>();
         servicos.AddScoped<ICategoriaServico, CategoriaServico>();
@@ -72,6 +79,11 @@ public static class DependenciasExtensions
         servicos.AddScoped<IImagemServico, ImagemServico>();
         servicos.AddScoped<INotaServico, NotaServico>();
         servicos.AddScoped<IConfiguracaoNegocioServico, ConfiguracaoNegocioServico>();
+        servicos.AddScoped<INotificacaoServico, NotificacaoServico>();
+        servicos.AddScoped<IConfiguracaoNotificacaoServico, ConfiguracaoNotificacaoServico>();
+        servicos.AddScoped<IGeradorNotificacaoServico, GeradorNotificacaoServico>();
+        servicos.AddScoped<IResumoDiarioServico, ResumoDiarioServico>();
+        servicos.AddScoped<IProcessadorNotificacaoServico, ProcessadorNotificacaoServico>();
 
         return servicos;
     }

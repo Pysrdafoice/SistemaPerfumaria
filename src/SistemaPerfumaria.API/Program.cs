@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SistemaPerfumaria.API.BackgroundServices;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.Extensions;
 using SistemaPerfumaria.API.Middlewares;
@@ -23,6 +24,9 @@ builder.Services.AddSingleton(
 builder.Services.AddSingleton(
     builder.Configuration.GetSection("Email").Get<EmailConfiguracao>()
     ?? new EmailConfiguracao());
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection("Frontend").Get<FrontendConfiguracao>()
+    ?? new FrontendConfiguracao());
 
 builder.Services
     .AddControllers()
@@ -30,6 +34,15 @@ builder.Services
     .AddJsonOptions(opcoes => opcoes.AllowInputFormatterExceptionMessages = false);
 builder.Services.AdicionarPersistencia(builder.Configuration);
 builder.Services.AdicionarServicosDaAplicacao();
+
+builder.Services.AddOptions<NotificacaoOptions>()
+    .BindConfiguration(NotificacaoOptions.Secao)
+    .Validate(
+        opcoes => opcoes.IntervaloValido,
+        $"Notificacoes:IntervaloMinutos deve ficar entre 1 e {NotificacaoOptions.IntervaloMaximoMinutos}.")
+    .ValidateOnStart();
+builder.Services.AddHostedService<NotificacaoBackgroundService>();
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opcoes =>
@@ -123,13 +136,15 @@ builder.Services.AddCors(opcoes =>
     opcoes.AddPolicy("Frontend", politica =>
         politica
             .WithOrigins(origensPermitidas)
-            .WithMethods("GET", "POST", "PUT", "DELETE")
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
             .WithHeaders("Accept", "Authorization", "Content-Type"));
 });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(opcoes =>
 {
+    opcoes.IncludeXmlComments(typeof(Program).Assembly);
+
     opcoes.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",

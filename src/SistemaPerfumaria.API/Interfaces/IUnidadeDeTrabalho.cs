@@ -6,5 +6,5 @@ namespace SistemaPerfumaria.API.Interfaces;
 /// </summary>
 public interface IUnidadeDeTrabalho
 {
-    Task<int> SalvarAsync();
+    Task<int> SalvarAsync(CancellationToken cancelamento = default);
 }

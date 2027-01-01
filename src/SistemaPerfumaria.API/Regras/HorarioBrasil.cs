@@ -14,6 +14,10 @@ public static class HorarioBrasil
     public static DateOnly ParaDataLocal(DateTime instanteUtc) =>
         DateOnly.FromDateTime(instanteUtc.Add(Deslocamento));
 
+    /// <summary>Hora do relógio da loja em um instante UTC.</summary>
+    public static TimeOnly HoraLocal(DateTime instanteUtc) =>
+        TimeOnly.FromDateTime(instanteUtc.Add(Deslocamento));
+
     /// <summary>Instante UTC em que o dia local começa (meia-noite local).</summary>
     public static DateTime InicioDoDiaUtc(DateOnly dataLocal) =>
         DateTime.SpecifyKind(

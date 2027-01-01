@@ -18,7 +18,7 @@ public class BancoEContextoTests : IClassFixture<AmbienteDeTeste>
     [Fact]
     public async Task Toda_tabela_de_dados_tem_UsuarioId_obrigatorio_com_FK_e_indice()
     {
-        Assert.Equal(16, (await _api.ConsultarAsync(TabelasDeDados)).Count);
+        Assert.Equal(19, (await _api.ConsultarAsync(TabelasDeDados)).Count);
 
         var semColuna = await _api.ConsultarAsync($"""
             SELECT t.tablename FROM ({TabelasDeDados}) t WHERE NOT EXISTS (
@@ -69,7 +69,7 @@ public class BancoEContextoTests : IClassFixture<AmbienteDeTeste>
     {
         var tabelas = await _api.ConsultarAsync(
             "SELECT relname, relrowsecurity FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace");
-        Assert.Equal(19, tabelas.Count);
+        Assert.Equal(22, tabelas.Count);
         Assert.Contains(tabelas, t => t[0] == "__EFMigrationsHistory");
         Assert.All(tabelas, t => Assert.Equal("True", t[1]));
     }

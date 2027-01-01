@@ -103,6 +103,40 @@ Em produção use `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha
 
 O plano gratuito do Render bloqueia as portas de SMTP. Nesse caso, use a API do Brevo, que envia por HTTPS: defina `Email__ChaveApiBrevo` (chave da API, não a senha SMTP) e `Email__Remetente` (endereço verificado no Brevo). Com a chave preenchida, os campos de SMTP são ignorados.
 
+## Notificações automáticas
+
+Ao iniciar, e depois a cada 15 minutos, a API verifica boletos, parcelas, estoque e aniversários de todas as contas ativas. Para desligar ou mudar o intervalo (de 1 a 1440 minutos; fora disso a API não inicia):
+
+```powershell
+dotnet user-secrets set "Notificacoes:Habilitado" "false" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Notificacoes:IntervaloMinutos" "1" --project src/SistemaPerfumaria.API
+```
+
+Em produção use `Notificacoes__Habilitado` e `Notificacoes__IntervaloMinutos`.
+
+- **Só roda com a API ativa.** Se o plano do Render suspender o serviço por inatividade, não há verificação durante a suspensão. Ao voltar, a primeira verificação encontra os boletos, pagamentos e estoques pendentes. A exceção é o aniversário: se a API ficar suspensa o dia inteiro, o aviso daquele dia não é criado.
+- **Preferências de cada conta:** ficam em `configuracoes_notificacao` e são lidas a cada verificação, sem reiniciar a API. Quem nunca configurou segue o padrão: tudo ligado, com 3 dias de antecedência.
+- **Várias instâncias:** podem rodar ao mesmo tempo. O índice único da tabela `notificacoes` impede avisos repetidos.
+- **Logs:** no Render, abra o serviço, clique em **Logs** e busque por `Ciclo de notificações`. Cada ciclo registra início, duração, contas verificadas, falhas e avisos criados, atualizados, resolvidos e ignorados (desligados ou fora do prazo escolhido nas preferências, ou aniversário já avisado). As contas só aparecem uma a uma quando algo mudou. Em erro, o ciclo mostra só o tipo da exceção; o Entity Framework pode registrar junto o detalhe técnico, com o SQL mas sem os valores.
+- **Agendador externo ou worker, no futuro:** chame `IProcessadorNotificacaoServico.ProcessarTodosAsync` e desligue `Notificacoes:Habilitado`. As regras continuam em um lugar só.
+
+## Resumo diário por e-mail
+
+Um e-mail por dia e por conta, com os avisos que ela deixou ligados. Usa a mesma chave e o mesmo remetente do Brevo da recuperação de senha (`Email:ChaveApiBrevo` e `Email:Remetente`; SMTP não serve). Vem desligado:
+
+```powershell
+dotnet user-secrets set "Notificacoes:EmailHabilitado" "true" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Notificacoes:HorarioEnvio" "08:00" --project src/SistemaPerfumaria.API
+dotnet user-secrets set "Frontend:BaseUrl" "http://localhost:4200" --project src/SistemaPerfumaria.API
+```
+
+**Atenção:** ligado, envia e-mails de verdade para todas as contas ativas do banco configurado. Para testar, use um banco local só com a sua conta.
+
+- **Quando sai:** na primeira verificação a partir de `HorarioEnvio`. Se a API estava suspensa, sai quando ela voltar, no mesmo dia. Resumo de dia que já passou não é enviado. Depende de `Notificacoes:Habilitado`.
+- **Sem avisos não há e-mail.** Se um aviso surgir mais tarde, o resumo do dia sai na verificação seguinte.
+- **Histórico:** tabela `envios_email`, com um registro por conta e dia. `Status`: 1 enviando, 2 enviado, 3 falha temporária, 4 falhou, 5 incerto.
+- **Falhas:** limite, créditos, chave ou IP recusado e falta de conexão são tentados até 4 vezes, com esperas de pelo menos 10, 20 e 40 minutos. Recusa do endereço não é repetida. Sem resposta do Brevo, o resultado fica como incerto e não é repetido, para a pessoa não receber duas vezes. Para enviar de novo, confira o painel do Brevo e apague o registro do dia.
+
 ## 6. Testes e verificações
 
 O projeto `src/SistemaPerfumaria.Tests` sobe a API sobre um PostgreSQL real e prova que um usuário não acessa nem referencia dados de outro. Informe um servidor **local** cujo usuário possa criar bancos:
@@ -111,7 +145,7 @@ O projeto `src/SistemaPerfumaria.Tests` sobe a API sobre um PostgreSQL real e pr
 $env:PERFUMARIA_TESTES_PG = "Host=localhost;Port=5432;Username=<USUARIO_POSTGRES>;Password=<SENHA_POSTGRES>"
 ```
 
-Cada execução cria três bancos novos chamados `perfumaria_teste_<código>` e não usa nem apaga nenhum outro. Os testes recusam servidores que não sejam locais. Os bancos ficam no servidor depois da execução; apague-os quando quiser. Execute pela raiz com:
+Cada execução cria um banco novo por classe de teste, todos chamados `perfumaria_teste_<código>`, e não usa nem apaga nenhum outro. Os testes recusam servidores que não sejam locais. Os bancos ficam no servidor depois da execução; apague-os quando quiser. Execute pela raiz com:
 
 ```powershell
 dotnet test .\SistemaPerfumaria.sln

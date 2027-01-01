@@ -1,0 +1,90 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">PREFERÊNCIAS DA LOJA</p>
+    <h1>Configurações de notificações</h1>
+    <p class="subtitle">Personalize os alertas da sua perfumaria.</p>
+  </div>
+  <nav class="atalhos" aria-label="Telas relacionadas">
+    <a routerLink="/painel/configuracoes">Configurações da loja</a>
+    <a routerLink="/painel/notificacoes">Central de Notificações</a>
+  </nav>
+</div>
+
+@if (carregado()) {
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    @for (grupo of grupos; track grupo.titulo) {
+      <fieldset class="content-card" [disabled]="processando() !== null">
+        <legend class="sr-only">{{ grupo.titulo }}</legend>
+        <div class="section-heading">
+          <h2>{{ grupo.titulo }}</h2>
+          <p>{{ grupo.descricao }}</p>
+        </div>
+
+        @for (opcao of grupo.opcoes; track opcao.campo) {
+          <div class="opcao">
+            <label class="chave">
+              <span class="texto">
+                {{ opcao.titulo }}
+                <small [id]="opcao.campo + '-descricao'">{{ opcao.descricao }}</small>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                [formControlName]="opcao.campo"
+                [attr.aria-label]="opcao.titulo"
+                [attr.aria-describedby]="opcao.campo + '-descricao'"
+              />
+            </label>
+
+            @if (opcao.dias && formulario.controls[opcao.campo].value) {
+              <label class="antecedencia">
+                Quando avisar
+                <select
+                  [formControlName]="opcao.dias"
+                  [attr.aria-label]="'Quando avisar: ' + opcao.titulo"
+                >
+                  @for (opcaoDias of antecedencias; track opcaoDias.dias) {
+                    <option [ngValue]="opcaoDias.dias">{{ opcaoDias.texto }}</option>
+                  }
+                </select>
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+    }
+
+    <p class="observacao">
+      Desligar um aviso não apaga o histórico nem encerra a pendência. Os avisos que já existem
+      continuam na Central.
+    </p>
+
+    @if (mensagem()) {
+      <div class="notice success" role="status">{{ mensagem() }}</div>
+    }
+    @if (erro()) {
+      <div class="notice error" role="alert">{{ erro() }}</div>
+    }
+
+    <div class="botoes">
+      <button
+        class="secundario"
+        type="button"
+        [disabled]="processando() !== null"
+        (click)="restaurar()"
+      >
+        {{ processando() === 'restaurar' ? 'Restaurando...' : 'Restaurar padrão' }}
+      </button>
+      <button type="submit" [disabled]="processando() !== null">
+        {{ processando() === 'salvar' ? 'Salvando...' : 'Salvar configurações' }}
+      </button>
+    </div>
+  </form>
+} @else if (carregando()) {
+  <div class="content-card empty-state" role="status">Carregando configurações...</div>
+} @else {
+  <div class="content-card empty-state" role="alert">
+    <p>{{ erro() }}</p>
+    <button type="button" (click)="carregar()">Tentar novamente</button>
+  </div>
+}

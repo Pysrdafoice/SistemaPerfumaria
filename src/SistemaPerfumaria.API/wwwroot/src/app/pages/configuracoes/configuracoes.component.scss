@@ -144,6 +144,30 @@ button:disabled {
   text-align: center;
   color: var(--texto-secundario);
 }
+.atalho-notificacoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: 18px;
+}
+.atalho-notificacoes .section-heading {
+  margin: 0;
+}
+.atalho-notificacoes a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 9px;
+  color: var(--texto-medio);
+  font-weight: 650;
+}
+.atalho-notificacoes a:hover {
+  border-color: var(--borda-destaque);
+}
 @media (max-width: 640px) {
   .form-grid {
     grid-template-columns: 1fr;

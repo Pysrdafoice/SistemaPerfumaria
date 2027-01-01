@@ -1,0 +1,231 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">AVISOS DA LOJA</p>
+    <h1>Central de Notificações</h1>
+    <p class="subtitle">Acompanhe os avisos e pendências da sua perfumaria.</p>
+  </div>
+  <div class="acoes-pagina">
+    <a class="secondary-button" routerLink="/painel/configuracoes/notificacoes">Configurar avisos</a>
+    <button class="secondary-button" type="button" [disabled]="carregando()" (click)="atualizar()">
+      ↻ Atualizar
+    </button>
+    <button
+      class="primary-button"
+      type="button"
+      [disabled]="marcandoTodas() || nadaParaLer()"
+      (click)="marcarTodasComoLidas()"
+    >
+      Marcar todas como lidas
+    </button>
+  </div>
+</section>
+
+@if (erroDaAcao()) {
+  <div class="notice error" role="alert">{{ erroDaAcao() }}</div>
+}
+
+<section class="summary-grid" aria-label="Resumo das notificações">
+  <article class="summary-card">
+    <span class="summary-label">Não lidas</span>
+    <strong>{{ naoLidas() ?? '–' }}</strong>
+    <small>De pendências em aberto</small>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Urgentes</span>
+    <strong class="urgente">{{ urgentes() ?? '–' }}</strong>
+    <small>Em todo o histórico</small>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Em atenção</span>
+    <strong class="atencao">{{ atencao() ?? '–' }}</strong>
+    <small>Em todo o histórico</small>
+  </article>
+</section>
+
+<section class="content-card filters" aria-label="Filtros">
+  <label>
+    Categoria
+    <select [value]="tipo() ?? ''" (change)="filtrarTipo($any($event.target).value)">
+      <option value="">Todas</option>
+      @for (categoria of categorias; track categoria.nome) {
+        <optgroup [label]="categoria.nome">
+          @for (opcao of categoria.tipos; track opcao.valor) {
+            <option [value]="opcao.valor">{{ opcao.nome }}</option>
+          }
+        </optgroup>
+      }
+    </select>
+  </label>
+  <label>
+    Prioridade
+    <select [value]="prioridade() ?? ''" (change)="filtrarPrioridade($any($event.target).value)">
+      <option value="">Todas</option>
+      <option [value]="Prioridade.Informativa">Informativa</option>
+      <option [value]="Prioridade.Atencao">Atenção</option>
+      <option [value]="Prioridade.Urgente">Urgente</option>
+    </select>
+  </label>
+  <label>
+    Leitura
+    <select
+      [value]="lida() === null ? '' : lida() ? 'lidas' : 'nao-lidas'"
+      (change)="filtrarLeitura($any($event.target).value)"
+    >
+      <option value="">Todas</option>
+      <option value="lidas">Lidas</option>
+      <option value="nao-lidas">Não lidas</option>
+    </select>
+  </label>
+  <button class="secondary-button" type="button" [disabled]="!temFiltro()" (click)="limparFiltros()">
+    Limpar filtros
+  </button>
+</section>
+
+<section class="content-card" aria-labelledby="titulo-lista" [attr.aria-busy]="carregando()">
+  <div class="section-heading">
+    <h2 id="titulo-lista">Notificações</h2>
+    <p role="status">
+      @if (carregando()) {
+        Carregando…
+      } @else if (!falhaAoCarregar()) {
+        {{ totalItens() }} {{ totalItens() === 1 ? 'registro' : 'registros' }}
+      }
+    </p>
+  </div>
+
+  @if (falhaAoCarregar()) {
+    <div class="empty-state" role="alert">
+      <strong>Não foi possível carregar as notificações. Tente novamente.</strong>
+      <button class="secondary-button" type="button" (click)="atualizar()">Tentar novamente</button>
+    </div>
+  } @else if (notificacoes().length) {
+    <ul class="lista" [class.esperando]="carregando()">
+      @for (notificacao of notificacoes(); track notificacao.id) {
+        <li class="item" [class.nao-lida]="!notificacao.lida">
+          <app-icone-notificacao [tipo]="notificacao.tipo" [prioridade]="notificacao.prioridade" />
+          <div class="texto">
+            <h3>{{ notificacao.titulo }}</h3>
+            <p>{{ notificacao.mensagem }}</p>
+            <div class="selos">
+              <span class="status">{{ categoriaDe(notificacao) }}</span>
+              @switch (notificacao.prioridade) {
+                @case (Prioridade.Urgente) {
+                  <span class="status urgente">⚠ Urgente</span>
+                }
+                @case (Prioridade.Atencao) {
+                  <span class="status atencao">! Atenção</span>
+                }
+                @default {
+                  <span class="status info">ⓘ Informativa</span>
+                }
+              }
+              <span class="status" [class.marca]="!notificacao.lida">{{
+                notificacao.lida ? 'Lida' : '● Não lida'
+              }}</span>
+              <span class="status" [class.resolvida]="notificacao.resolvida">{{
+                notificacao.resolvida ? '✓ Resolvida' : 'Pendente'
+              }}</span>
+              <time [attr.datetime]="notificacao.dataCriacao">{{
+                notificacao.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm"
+              }}</time>
+            </div>
+
+            @if (detalheAberto() === notificacao.id) {
+              <dl class="detalhes" [id]="'detalhes-' + notificacao.id">
+                <div>
+                  <dt>Criada em</dt>
+                  <dd>{{ notificacao.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
+                </div>
+                <div>
+                  <dt>Lida em</dt>
+                  <dd>
+                    {{ (notificacao.dataLeitura | date: "dd/MM/yyyy 'às' HH:mm") ?? 'Ainda não lida' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Pendência resolvida em</dt>
+                  <dd>
+                    {{ (notificacao.dataResolucao | date: "dd/MM/yyyy 'às' HH:mm") ?? 'Ainda pendente' }}
+                  </dd>
+                </div>
+              </dl>
+            }
+          </div>
+          <div class="acoes">
+            @if (rotaDe(notificacao); as rota) {
+              <button
+                class="secondary-button"
+                type="button"
+                [attr.aria-label]="'Abrir ' + notificacao.moduloOrigem + ': ' + notificacao.titulo"
+                (click)="abrirModulo(notificacao, rota)"
+              >
+                Abrir {{ notificacao.moduloOrigem }}
+              </button>
+            }
+            <button
+              class="text-button"
+              type="button"
+              [attr.aria-label]="'Detalhes: ' + notificacao.titulo"
+              [attr.aria-expanded]="detalheAberto() === notificacao.id"
+              [attr.aria-controls]="'detalhes-' + notificacao.id"
+              (click)="alternarDetalhe(notificacao.id)"
+            >
+              Detalhes
+            </button>
+            @if (!notificacao.lida) {
+              <button
+                class="text-button"
+                type="button"
+                [attr.aria-label]="'Marcar como lida: ' + notificacao.titulo"
+                (click)="marcarComoLida(notificacao)"
+              >
+                Marcar como lida
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    <nav class="paginacao" aria-label="Paginação">
+      <label>
+        Por página
+        <select [value]="tamanhoPagina()" (change)="mudarTamanho($any($event.target).value)">
+          @for (tamanho of tamanhos; track tamanho) {
+            <option [value]="tamanho">{{ tamanho }}</option>
+          }
+        </select>
+      </label>
+      <p>
+        Página {{ pagina() }} de {{ totalPaginas() }} · {{ totalItens() }}
+        {{ totalItens() === 1 ? 'registro' : 'registros' }}
+      </p>
+      <div class="paginas">
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="pagina() <= 1 || carregando()"
+          (click)="irPara(pagina() - 1)"
+        >
+          Anterior
+        </button>
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="pagina() >= totalPaginas() || carregando()"
+          (click)="irPara(pagina() + 1)"
+        >
+          Próximo
+        </button>
+      </div>
+    </nav>
+  } @else if (!carregando()) {
+    <div class="empty-state">
+      <strong>{{
+        temFiltro()
+          ? 'Nenhuma notificação corresponde aos filtros selecionados.'
+          : 'Nenhuma notificação encontrada.'
+      }}</strong>
+    </div>
+  }
+</section>
