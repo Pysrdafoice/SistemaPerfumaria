@@ -157,18 +157,22 @@
           @for (secao of secoesPolitica; track secao.id) {
             <section>
               <h3>{{ secao.title }}</h3>
-              @for (texto of secao.paragraphs ?? []; track texto) {
-                <p>{{ texto }}</p>
-              }
-              @if (secao.items) {
-                <ul>
-                  @for (item of secao.items; track item) {
-                    <li>{{ item }}</li>
+              @for (bloco of secao.blocks; track $index) {
+                @switch (bloco.tipo) {
+                  @case ('subtitulo') {
+                    <h4>{{ bloco.texto }}</h4>
                   }
-                </ul>
-              }
-              @for (texto of secao.closing ?? []; track texto) {
-                <p>{{ texto }}</p>
+                  @case ('lista') {
+                    <ul>
+                      @for (item of bloco.itens; track item) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+                  }
+                  @default {
+                    <p>{{ bloco.texto }}</p>
+                  }
+                }
               }
             </section>
           }

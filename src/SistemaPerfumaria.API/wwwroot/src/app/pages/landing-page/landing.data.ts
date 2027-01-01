@@ -266,5 +266,5 @@ export const STEPS: StepData[] = [
 ];
 
 export {
-  PRIVACY_VERSION, PRIVACY_UPDATED_AT, PRIVACY_CONTACT, PRIVACY_SECTIONS,
+  PRIVACY_VERSION, PRIVACY_UPDATED_AT, PRIVACY_SECTIONS,
 } from '../../core/politica/politica-privacidade';

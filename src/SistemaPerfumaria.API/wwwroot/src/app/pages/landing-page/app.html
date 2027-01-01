@@ -1649,43 +1649,25 @@
                       }
                     </h3>
 
-                    @for (text of section.paragraphs ?? []; track text) {
-                      <p class="mp-text-secondary mt-2">{{ text }}</p>
-                    }
-
-                    @if (section.items) {
-                      <ul class="mp-text-secondary mt-2 list-disc space-y-1.5 pl-5">
-                        @for (item of section.items; track item) {
-                          <li>{{ item }}</li>
+                    @for (block of section.blocks; track $index) {
+                      @switch (block.tipo) {
+                        @case ('subtitulo') {
+                          <h4 class="mt-4 font-semibold">{{ block.texto }}</h4>
                         }
-                      </ul>
-                    }
-
-                    @for (text of section.closing ?? []; track text) {
-                      <p class="mp-text-secondary mt-2">{{ text }}</p>
+                        @case ('lista') {
+                          <ul class="mp-text-secondary mt-2 list-disc space-y-1.5 pl-5">
+                            @for (item of block.itens; track item) {
+                              <li>{{ item }}</li>
+                            }
+                          </ul>
+                        }
+                        @default {
+                          <p class="mp-text-secondary mt-2">{{ block.texto }}</p>
+                        }
+                      }
                     }
                   </section>
                 }
-
-                <section id="mp-priv-contato" class="scroll-mt-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4">
-                  <h3 class="font-serif-brand text-lg font-bold sm:text-xl">10. Contato e Encarregado de dados</h3>
-                  <p class="mp-text-secondary mt-2">
-                    Para exercer qualquer direito da seção 7, tirar dúvidas sobre esta Política ou
-                    falar com o responsável pelo tratamento de dados (Encarregado, art. 41 da LGPD):
-                  </p>
-                  @if (privacyContact.email) {
-                    <p class="mt-2 font-semibold">
-                      @if (privacyContact.name) {
-                        {{ privacyContact.name }} &bull;
-                      }
-                      <a class="mp-focusable text-[var(--rose-base)] underline" [href]="'mailto:' + privacyContact.email">{{ privacyContact.email }}</a>
-                    </p>
-                  } @else {
-                    <p class="mp-text-secondary mt-2">
-                      Use o canal de atendimento informado na contratação do sistema.
-                    </p>
-                  }
-                </section>
               </div>
 
               <div class="mt-4">

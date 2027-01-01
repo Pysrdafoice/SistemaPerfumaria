@@ -22,7 +22,7 @@ import type {
 } from './landing.models';
 import {
   NAV_ITEMS, BRANDS, CATEGORIES, PILLARS, PLANS, FEATURES, STEPS,
-  PRIVACY_SECTIONS, PRIVACY_CONTACT, PRIVACY_UPDATED_AT, PRIVACY_VERSION,
+  PRIVACY_SECTIONS, PRIVACY_UPDATED_AT, PRIVACY_VERSION,
 } from './landing.data';
 
 @Component({
@@ -78,8 +78,6 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly categories = CATEGORIES;
 
   readonly privacySections = PRIVACY_SECTIONS;
-
-  readonly privacyContact = PRIVACY_CONTACT;
 
   readonly privacyUpdatedAt = PRIVACY_UPDATED_AT;
 
