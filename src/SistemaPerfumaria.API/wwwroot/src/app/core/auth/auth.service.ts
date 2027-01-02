@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { PRIVACY_VERSION } from '../politica/politica-privacidade';
 import {
   CadastroRequest,
+  CadastroResponse,
   LoginRequest,
   LoginResponse,
   MensagemResponse,
@@ -64,10 +65,19 @@ export class AuthService {
       .pipe(tap((resposta) => this.salvarSessao(resposta)));
   }
 
-  cadastrar(dados: CadastroRequest): Observable<LoginResponse> {
-    return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/Auth/cadastrar`, dados)
-      .pipe(tap((resposta) => this.salvarSessao(resposta)));
+  /** Cria a conta, sem iniciar sessão: a API envia antes o link de confirmação. */
+  cadastrar(dados: CadastroRequest): Observable<CadastroResponse> {
+    return this.http.post<CadastroResponse>(`${environment.apiUrl}/Auth/cadastrar`, dados);
+  }
+
+  /** Confirma o e-mail com o token do link. Não inicia sessão. */
+  confirmarEmail(token: string): Observable<MensagemResponse> {
+    return this.http.post<MensagemResponse>(`${environment.apiUrl}/Auth/confirmar-email`, { token });
+  }
+
+  /** Pede outro link de confirmação. A API responde igual exista ou não o cadastro. */
+  reenviarConfirmacao(email: string): Observable<MensagemResponse> {
+    return this.http.post<MensagemResponse>(`${environment.apiUrl}/Auth/reenviar-confirmacao`, { email });
   }
 
   /** Pede o código de 6 números por e-mail. A API responde igual exista ou não o e-mail. */

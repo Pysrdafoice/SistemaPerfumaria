@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin, interval, of, Subscription } from 'rxjs';
 
+import { FUSO_BRASILIA } from '../../../core/fuso-brasilia';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   aplicarLeitura,
@@ -38,6 +39,7 @@ const RECENTES = 10;
   styleUrl: './notificacoes.component.scss',
 })
 export class NotificacoesComponent {
+  readonly fuso = FUSO_BRASILIA;
   private readonly servico = inject(NotificacaoService);
   private readonly autenticacao = inject(AuthService);
   private readonly router = inject(Router);

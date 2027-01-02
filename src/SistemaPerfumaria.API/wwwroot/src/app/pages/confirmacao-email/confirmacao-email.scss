@@ -1,0 +1,54 @@
+/* Complementa recuperar-senha.component.scss, que traz o cartão, os campos e os botões. */
+.icone {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin: 24px 0 0;
+  border: 1px solid var(--borda-destaque);
+  border-radius: 50%;
+  color: var(--detalhe-ouro);
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.sub {
+  margin: 10px 0 0;
+  line-height: 1.6;
+}
+
+.sub strong {
+  color: var(--texto-forte);
+  overflow-wrap: anywhere;
+}
+
+.acoes {
+  margin-top: 10px;
+  display: grid;
+}
+
+.botao {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--cor-primaria);
+  color: var(--texto-inverso);
+  font-size: 15px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.sucesso {
+  border-color: var(--borda-sucesso);
+  color: var(--texto-sucesso-forte);
+}
+
+.dica {
+  margin: 20px 0 0;
+  color: var(--texto-secundario);
+  font-size: 14px;
+  line-height: 1.5;
+}

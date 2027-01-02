@@ -2,7 +2,7 @@
 
 Guia para publicar, acompanhar e, se preciso, desfazer uma versão. Última auditoria: 01/01/2027.
 
-Para rodar o sistema no computador, veja [CONFIGURACAO_LOCAL.md](CONFIGURACAO_LOCAL.md).
+Para rodar o sistema no computador, veja [CONFIGURACAO_LOCAL.md](CONFIGURACAO_LOCAL.md). Para homologação, veja [docs/AMBIENTE_TESTES_ETAPA_9.md](docs/AMBIENTE_TESTES_ETAPA_9.md).
 
 ## 1. Pré-requisitos
 
@@ -26,7 +26,7 @@ A verificação de notificações e o resumo diário rodam **dentro da API**. S�
 
 - **Método de deploy:** Docker, com o `Dockerfile` da API. Não troque para build nativo.
 - **Porta:** o contêiner escuta na 8080. A variável `PORT` diz ao Render qual porta procurar e deve valer `8080`.
-- **Ambiente:** sem `ASPNETCORE_ENVIRONMENT`, o .NET usa `Production`, que é o correto. Não defina `Development`: isso abriria o Swagger e mostraria códigos de recuperação de senha no log quando o e-mail não está configurado.
+- **Ambiente:** sem `ASPNETCORE_ENVIRONMENT`, o .NET usa `Production`, que é o correto. Não defina outro: o `appsettings.Production.json` é o que liga o envio real, e os demais ambientes só simulam os e-mails.
 - **HTTPS:** o Render termina o HTTPS e redireciona o HTTP. A API lê `X-Forwarded-Proto` e envia HSTS. O aviso `Failed to determine the https port for redirect` no início do log é esperado.
 - **Health check:** caminho `/health`. Não use `/health/banco` aqui: uma queda do banco faria o Render reiniciar a API sem necessidade.
 
@@ -40,22 +40,43 @@ A verificação de notificações e o resumo diário rodam **dentro da API**. S�
 
 ### Como garantir o resumo diário
 
-Nenhuma destas opções foi contratada ou configurada.
+O resumo sai às **08:05 no horário de Brasília**. Com a API ativa, ela mesma cuida disso. Como o plano gratuito a suspende, configure um agendador externo, que acorda a API e pede o envio:
 
-| Opção | Custo | Resultado |
-| --- | --- | --- |
-| **A. Agendador externo chama `/health` todo dia, 5 minutos depois do `HorarioEnvio`** (recomendada para começar) | Gratuito | Acorda a API, que verifica os avisos e envia o resumo em seguida. Use tempo limite de pelo menos 90 segundos. |
-| B. Agendador externo chama `/health` a cada 10 minutos | Gratuito | Mantém a API sempre ativa. Consome quase todas as 750 horas do mês. |
-| C. Instância paga do Render | Pago | Sem suspensão. A mais confiável. |
+1. Gere um segredo só para isso e guarde no Render em `Notificacoes__SegredoAgendador`:
 
-Na opção A, se o Brevo falhar temporariamente, a nova tentativa depende de a API continuar ativa ou voltar no mesmo dia.
+   ```powershell
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') })
+   ```
+
+2. No agendador, crie a tarefa:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Método e URL | `POST https://<sua-api>.onrender.com/api/agendador/resumo-diario` |
+   | Cabeçalho | `X-Agendador-Segredo: <o mesmo segredo>` |
+   | Tempo limite | 90 segundos ou o máximo permitido |
+
+3. Configure o horário de **um** destes jeitos, nunca os dois juntos:
+
+   | O agendador permite escolher o fuso? | Fuso | Cron |
+   | --- | --- | --- |
+   | Sim | `America/Sao_Paulo` | `5 8 * * *` |
+   | Não, usa UTC | UTC | `5 11 * * *` |
+
+4. Teste uma chamada manual. Depois das 08:05 ela envia e-mails de verdade. A resposta é parecida com `{"horarioBrasilia":"15/06/2027 08:05","envioLigado":true,"enviados":3,"naoEnviados":0,"simulados":0,"ignorados":1}`.
+
+- **Chamar de novo é seguro:** cada conta recebe no máximo um resumo por dia de Brasília. Antes das 08:05 nada é enviado.
+- **O agendador desistiu de esperar?** O resumo sai mesmo assim, porque a API também verifica ao acordar.
+- **Falha do Brevo:** a nova tentativa ocorre 10, 20 e 40 minutos depois, se a API estiver ativa. Para cobrir esse caso, crie uma segunda tarefa igual para as 08:35 (`35 8 * * *` em Brasília ou `35 11 * * *` em UTC).
+- **`401`:** segredo ausente, diferente ou não configurado no Render.
+- **`enviados` zero:** normal quando ninguém tem avisos ou todos já receberam. Se persistir, confira `envioLigado` e o log.
 
 ## 4. Configuração da Vercel
 
 - **Pasta raiz:** `src/SistemaPerfumaria.API/wwwroot`. **Branch de produção:** `master`.
-- O `vercel.json` já define o build, a pasta de saída, os cabeçalhos de segurança e o redirecionamento para `index.html`, que faz as rotas internas funcionarem ao atualizar a página.
-- A URL da API fica em `src/environments/environment.production.ts`. Se ela mudar, altere também o `connect-src` no `vercel.json`, ou o navegador bloqueia as chamadas.
-- O site não usa variáveis de ambiente nem contém segredos.
+- O `vercel.json` já define o build (`build:vercel`, que confere se o site aponta para a API certa; sem a variável `AMBIENTE_SITE`, é produção), a pasta de saída, os cabeçalhos de segurança e o redirecionamento para `index.html`, que faz as rotas internas funcionarem ao atualizar a página.
+- A URL da API fica em `src/environments/environment.production.ts`. Se ela mudar, altere também o `connect-src` no `vercel.json` e o endereço em `scripts/build-vercel.mjs`, ou o navegador bloqueia as chamadas.
+- O site não contém segredos. `AMBIENTE_SITE` só existe no projeto de homologação.
 - Endereços de preview da Vercel não conseguem chamar a API, porque o CORS só aceita o site oficial. É o esperado.
 
 ## 5. Configuração do Supabase
@@ -79,7 +100,7 @@ Na opção A, se o Brevo falhar temporariamente, a nova tentativa depende de a A
 2. Crie uma chave de **API** (não a senha SMTP) e guarde em `Email__ChaveApiBrevo`.
 3. Em **Segurança > IPs autorizados**, libere todos os IPs de saída mostrados no Render em **Connect > Outbound**. Sem isso, o Brevo responde 401.
 
-A mesma chave atende a recuperação de senha e o resumo diário, e os dois dividem o limite de envios da conta. São envios separados: falha no resumo não interrompe a recuperação de senha, e `Notificacoes__EmailHabilitado=false` desliga só o resumo.
+A mesma chave atende a confirmação de cadastro, a recuperação de senha e o resumo diário, e todos dividem o limite de envios da conta. São envios separados: falha no resumo não interrompe a recuperação de senha, e `Notificacoes__EmailHabilitado=false` desliga só o resumo.
 
 ## 7. Variáveis de ambiente
 
@@ -91,21 +112,32 @@ Todas ficam no Render. Nomes conferidos no serviço em 01/01/2027. Os valores n�
 | `Jwt__Key` | Sim | Assina os logins. Mínimo de 32 bytes. Trocar desconecta todos | `<texto aleatório longo>` |
 | `Cors__OrigensPermitidas__0` | Sim | Site autorizado a chamar a API, sem barra no final | `https://<seu-site>.vercel.app` |
 | `PORT` | Sim | Porta do contêiner | `8080` |
-| `Email__ChaveApiBrevo` | Para e-mails | Chave da API do Brevo | `<chave>` |
-| `Email__Remetente` | Para e-mails | Remetente verificado no Brevo | `nao-responda@<seu-dominio>` |
-| `Frontend__BaseUrl` | Para o resumo | Endereço do site nos links do e-mail | `https://<seu-site>.vercel.app` |
-| `Notificacoes__EmailHabilitado` | Não (`false`) | Liga o resumo diário | `false` |
-| `Notificacoes__HorarioEnvio` | Não (`08:00`) | Hora da Bahia a partir da qual o resumo sai | `08:00` |
+| `Email__ChaveApiBrevo` | Para e-mails e cadastro | Chave da API do Brevo | `<chave>` |
+| `Email__Remetente` | Para e-mails e cadastro | Remetente verificado no Brevo | `nao-responda@<seu-dominio>` |
+| `Frontend__BaseUrl` | Para o cadastro e o resumo | Endereço do site nos links dos e-mails. Sem ele, com `https://`, ninguém novo consegue confirmar a conta | `https://<seu-site>.vercel.app` |
+| `Notificacoes__EmailHabilitado` | Não (`true`) | Liga o resumo diário | `true` |
+| `Notificacoes__HorarioEnvio` | Não (`08:05`) | Hora a partir da qual o resumo sai, no fuso abaixo | `08:05` |
+| `Notificacoes__FusoHorario` | Não (`America/Sao_Paulo`) | Fuso do envio e do controle de um resumo por dia | `America/Sao_Paulo` |
+| `Notificacoes__SegredoAgendador` | Para o agendador | Segredo exclusivo, mínimo de 32 caracteres. Diferente do `Jwt__Key` | `<texto aleatório longo>` |
+| `Email__SegredoWebhook` | Não | Libera o aviso de entrega do Brevo. Sem ele, o resumo para em "Aceito pelo Brevo" | `<texto aleatório longo>` |
 | `Autenticacao__PermitirCadastroPublico` | Não (`false`) | Permite que visitantes criem conta | `false` |
 | `UsuariosIniciais__0__Nome`, `__Email`, `__Senha` | Só na criação | Cria a primeira conta. **Remova depois do primeiro acesso** | — |
+
+**Atenção:** o que estiver no Render vale mais que o código. Se `Notificacoes__HorarioEnvio=08:00` ou `Notificacoes__EmailHabilitado=false` ainda estiverem lá, o padrão novo não entra em vigor. E sem a variável `Notificacoes__EmailHabilitado`, o resumo **já sai ligado** nesta versão. Para publicar sem enviar, defina `false` antes.
 
 Opcionais, hoje com o valor padrão: `Notificacoes__Habilitado` (`true`), `Notificacoes__IntervaloMinutos` (`15`), `Email__NomeRemetente` (`Minha Perfumaria`), `Jwt__Issuer`, `Jwt__Audience` e `Jwt__ExpiracaoMinutos` (`60`). Os campos `Email__Host`, `Porta`, `Usuario`, `Senha` e `UsarSsl` são do SMTP e não servem no plano gratuito.
 
 ## 8. Atualização do banco
 
-**Situação em 01/01/2027:** nenhuma migration pendente. As 6 existentes estão aplicadas em produção, então não há script para executar agora.
+**Pendentes:** duas, aplicadas juntas pelos passos abaixo.
 
-Para uma migration futura, na pasta `src/SistemaPerfumaria.API`:
+`AdicionaMonitoramentoResumo` cria a tabela `execucoes_resumo` e a coluna `EntregueEm` em `envios_email`. Não altera dados. **A nova API precisa dela:** sem a coluna, o resumo e o painel falham.
+
+`AdicionaVerificacaoEmail` cria a tabela `verificacoes_email` e duas colunas em `Usuarios`, e marca as contas existentes como liberadas, para ninguém perder o acesso. Não apaga nada, e a versão anterior da API funciona com ela aplicada. As 6 anteriores já estão em produção.
+
+Conta criada entre a migration e a publicação da API nasce sem confirmação. No próximo login, a pessoa é levada à página que envia o link.
+
+Para aplicar, na pasta `src/SistemaPerfumaria.API`:
 
 1. Gere o script a partir da última migration já aplicada e **leia o resultado**, procurando `DROP`, `DELETE` e `ALTER COLUMN`:
 
@@ -137,7 +169,9 @@ Não use o SQL Editor do Supabase para criar tabelas: elas pertenceriam ao usuá
 4. Push no `final`. Espere a API ficar **Live**.
 5. Push no `master`. Espere a Vercel ficar **Ready**.
 6. Testes da seção 10.
-7. Por último, se for o caso, ligar o resumo diário.
+7. Por último, ligar o resumo diário e o agendador externo.
+
+**Nesta versão, publique API e site em sequência.** Com só um dos dois no ar, o cadastro não se completa. Para evitar isso, deixe `Autenticacao__PermitirCadastroPublico=false` até o site ficar **Ready**. O login das contas existentes não é afetado.
 
 Mudou o texto da política de privacidade? A versão na API e no site precisa ser igual. Publique os dois juntos.
 
@@ -145,10 +179,12 @@ Mudou o texto da política de privacidade? A versão na API e no site precisa se
 
 - [ ] `/health` e `/health/banco` respondem `Healthy`.
 - [ ] `/swagger` não abre.
+- [ ] O site envia o cabeçalho `Content-Security-Policy` com a API de produção (F12 > Rede > primeira linha).
 - [ ] Login funciona, e atualizar a página dentro do painel não dá erro 404.
 - [ ] Clientes, produtos, vendas, estoque e financeiro abrem com os dados corretos.
 - [ ] O sino mostra o contador, a Central abre e as preferências salvam.
 - [ ] "Esqueci minha senha" entrega o código em uma conta sua.
+- [ ] Um cadastro de teste recebe o link, o login é recusado antes de confirmar e funciona depois.
 - [ ] O log do Render mostra `Ciclo de notificações concluído` com `0 falhas`.
 
 ### Ligar o resumo diário
@@ -162,7 +198,7 @@ Mudou o texto da política de privacidade? A versão na API e no site precisa se
 
 | Endereço | O que diz | Uso |
 | --- | --- | --- |
-| `/health` | A API está de pé | Render e agendador externo |
+| `/health` | A API está de pé | Render |
 | `/health/banco` | A API alcança o banco (`Healthy`, ou `Unhealthy` com código 503) | Monitor externo ou conferência manual |
 
 Nenhum dos dois mostra detalhes técnicos.
@@ -175,11 +211,15 @@ No log do Render, procure por:
 | `Ciclo de notificações concluído em ... ms` | Duração, contas, falhas e avisos criados |
 | `Ciclo de notificações falhou` | Erro no processamento. Tenta de novo no próximo ciclo |
 | `Resumos diários: ...` | Resumos enviados e não enviados |
+| `Falha ao enviar a confirmação de e-mail` | O link do cadastro não saiu, com o motivo dado pelo Brevo |
+| `configure Frontend:BaseUrl` | Falta o endereço do site, e nenhum link de cadastro é enviado |
 | `Falha ao enviar e-mail` | Falha na recuperação de senha, com o código de resposta do Brevo |
 | `Health check banco` | O banco não respondeu |
 | `Erro não tratado` | Erro inesperado em uma tela |
 
-O histórico dos resumos fica na tabela `envios_email`.
+As últimas execuções, com totais, duração e motivos de falha, saem em `GET /api/agendador/execucoes`, com o cabeçalho `X-Agendador-Segredo`.
+
+O histórico dos resumos fica na tabela `envios_email`, com horários em UTC. Cada conta vê os seus em Configurações > Notificações, no horário de Brasília.
 
 ## 12. Rollback
 
@@ -215,7 +255,7 @@ Conferido em 01/01/2027 no código, nos painéis (somente leitura) e no site pú
 
 **Aprovado**
 
-- [x] API e site compilam, com 145 testes automáticos aprovados.
+- [x] API e site compilam, com 258 testes automáticos aprovados.
 - [x] Nenhum segredo no código, no histórico do Git ou no site publicado.
 - [x] Nenhum endereço `localhost` no site de produção.
 - [x] HTTPS, HSTS e cabeçalhos de segurança ativos no site e na API.
@@ -235,8 +275,9 @@ Conferido em 01/01/2027 no código, nos painéis (somente leitura) e no site pú
 - [ ] Render: conferir se `PORT` é `8080`.
 - [x] Recuperação de senha testada em produção.
 - [ ] Brevo: conferir se todos os IPs de saída do Render estão liberados.
-- [ ] Escolher como manter a API ativa no horário do resumo (seção 3).
-- [ ] Criar a verificação de e-mail no cadastro. Sem ela, alguém pode usar o endereço de outra pessoa, que receberia o resumo.
+- [ ] Configurar o agendador externo das 08:05 (seção 3).
+- [ ] Publicar a verificação de e-mail no cadastro (código pronto). Sem ela, alguém pode usar o endereço de outra pessoa, que receberia o resumo.
+- [ ] Conferir os endereços das contas antigas, que foram liberadas sem confirmação: `SELECT "Nome", "Email" FROM "Usuarios" WHERE "EmailVerificado" AND "EmailVerificadoEm" IS NULL;`
 - [ ] Só então ligar `Notificacoes__EmailHabilitado`.
 - [ ] Definir uma rotina de backup, já que o plano gratuito não faz.
 

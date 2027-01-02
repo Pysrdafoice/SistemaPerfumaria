@@ -13,12 +13,12 @@ public class BancoEContextoTests : IClassFixture<AmbienteDeTeste>
 
     private const string TabelasDeDados =
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public' " +
-        "AND tablename NOT IN ('Usuarios', '__EFMigrationsHistory', 'registros_auditoria')";
+        "AND tablename NOT IN ('Usuarios', '__EFMigrationsHistory', 'registros_auditoria', 'execucoes_resumo')";
 
     [Fact]
     public async Task Toda_tabela_de_dados_tem_UsuarioId_obrigatorio_com_FK_e_indice()
     {
-        Assert.Equal(19, (await _api.ConsultarAsync(TabelasDeDados)).Count);
+        Assert.Equal(20, (await _api.ConsultarAsync(TabelasDeDados)).Count);
 
         var semColuna = await _api.ConsultarAsync($"""
             SELECT t.tablename FROM ({TabelasDeDados}) t WHERE NOT EXISTS (
@@ -69,7 +69,7 @@ public class BancoEContextoTests : IClassFixture<AmbienteDeTeste>
     {
         var tabelas = await _api.ConsultarAsync(
             "SELECT relname, relrowsecurity FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace");
-        Assert.Equal(22, tabelas.Count);
+        Assert.Equal(24, tabelas.Count);
         Assert.Contains(tabelas, t => t[0] == "__EFMigrationsHistory");
         Assert.All(tabelas, t => Assert.Equal("True", t[1]));
     }
@@ -127,7 +127,7 @@ public class BancoEContextoTests : IClassFixture<AmbienteDeTeste>
             .Where(t => t.GetQueryFilter() is null)
             .Select(t => t.ClrType.Name)
             .Order();
-        Assert.Equal(new[] { nameof(RecuperacaoSenha), nameof(Usuario) }, semFiltro);
+        Assert.Equal(new[] { nameof(ExecucaoResumo), nameof(RecuperacaoSenha), nameof(Usuario), nameof(VerificacaoEmail) }, semFiltro);
     }
 
     [Fact]

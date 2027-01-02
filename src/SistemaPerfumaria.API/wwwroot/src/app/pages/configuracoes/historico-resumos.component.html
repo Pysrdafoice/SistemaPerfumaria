@@ -1,0 +1,39 @@
+<section class="content-card" aria-labelledby="titulo-resumos">
+  <div class="section-heading">
+    <h2 id="titulo-resumos">Últimos resumos por e-mail</h2>
+    @if (painel(); as dados) {
+      <p>
+        @if (dados.envioLigado) {
+          Envio diário a partir das {{ dados.horarioEnvio }}, no horário de Brasília.
+        } @else {
+          O envio de resumos está desligado no sistema.
+        }
+      </p>
+    }
+  </div>
+
+  @if (painel(); as dados) {
+    <ul>
+      @for (envio of dados.envios; track envio.dataReferencia) {
+        <li>
+          <span class="dia">{{ envio.dataReferencia | date: 'dd/MM/yyyy' }}</span>
+          <span
+            class="situacao"
+            [class.enviado]="envio.status === status.Enviado || envio.status === status.Entregue"
+            [class.falhou]="envio.status === status.Falhou"
+            >{{ situacoes[envio.status] }}</span
+          >
+          <time [attr.datetime]="instante(envio)">{{
+            instante(envio) | date: "dd/MM/yyyy 'às' HH:mm" : fuso
+          }}</time>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhum resumo enviado ainda. Ele só sai nos dias em que há avisos.</li>
+      }
+    </ul>
+  } @else {
+    <p class="vazio" role="status">
+      {{ falhou() ? 'Não foi possível carregar os últimos resumos.' : 'Carregando...' }}
+    </p>
+  }
+</section>

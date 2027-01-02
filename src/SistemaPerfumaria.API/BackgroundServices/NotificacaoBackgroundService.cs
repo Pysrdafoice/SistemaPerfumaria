@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Options;
 using SistemaPerfumaria.API.Configuracoes;
+using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Interfaces;
 
 namespace SistemaPerfumaria.API.BackgroundServices;
 
 /// <summary>
 /// Agenda a verificação das notificações e o envio dos resumos: uma vez ao iniciar e outra a cada intervalo.
+/// O ciclo é adiantado para cair no horário do resumo diário.
 /// Só roda enquanto o processo da API está ativo. Se a hospedagem suspender a API, a verificação da
 /// próxima inicialização encontra o que venceu no intervalo, porque as regras olham a situação atual.
 /// </summary>
@@ -52,6 +54,10 @@ public class NotificacaoBackgroundService : BackgroundService
             {
                 await ExecutarCicloAsync(encerramento);
                 await EnviarResumosAsync(encerramento);
+
+                var espera = ProximaEspera();
+                if (temporizador.Period != espera)
+                    temporizador.Period = espera;
             }
             while (await temporizador.WaitForNextTickAsync(encerramento));
         }
@@ -59,6 +65,19 @@ public class NotificacaoBackgroundService : BackgroundService
         {
             _logger.LogInformation("Verificação automática de notificações encerrada junto com a API");
         }
+    }
+
+    /// <summary>O intervalo normal, ou menos se o horário do resumo diário chegar antes.</summary>
+    private TimeSpan ProximaEspera()
+    {
+        var intervalo = TimeSpan.FromMinutes(_opcoes.IntervaloMinutos);
+        if (!_opcoes.EmailHabilitado)
+            return intervalo;
+
+        // Um segundo a mais, para o temporizador não disparar antes do horário.
+        var agora = _relogio.GetUtcNow().UtcDateTime;
+        var ateOResumo = _opcoes.ProximoEnvioUtc(agora) - agora + TimeSpan.FromSeconds(1);
+        return ateOResumo < intervalo ? ateOResumo : intervalo;
     }
 
     private async Task ExecutarCicloAsync(CancellationToken encerramento)
@@ -97,12 +116,12 @@ public class NotificacaoBackgroundService : BackgroundService
             await using var escopo = _escopos.CreateAsyncScope();
             var resultado = await escopo.ServiceProvider
                 .GetRequiredService<IProcessadorNotificacaoServico>()
-                .EnviarResumosAsync(encerramento);
+                .EnviarResumosAsync(OrigemExecucao.Automatica, encerramento);
 
-            if (resultado.Enviados + resultado.NaoEnviados > 0)
+            if (resultado.Enviados + resultado.NaoEnviados + resultado.Simulados > 0)
                 _logger.LogInformation(
-                    "Resumos diários: {Enviados} enviados, {NaoEnviados} não enviados",
-                    resultado.Enviados, resultado.NaoEnviados);
+                    "Resumos diários: {Enviados} enviados, {Simulados} simulados, {NaoEnviados} não enviados",
+                    resultado.Enviados, resultado.Simulados, resultado.NaoEnviados);
         }
         catch (Exception ex) when (!encerramento.IsCancellationRequested)
         {

@@ -37,6 +37,21 @@
               "outputHashing":"all",
               "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": true }
             },
+            "staging": {
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.staging.ts" }
+              ],
+              "outputHashing":"all",
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": true }
+            },
+            "testing": {
+              "outputPath": "dist/testes",
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.testing.ts" }
+              ],
+              "optimization": false,
+              "extractLicenses": false
+            },
             "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
           },
           "defaultConfiguration": "production"

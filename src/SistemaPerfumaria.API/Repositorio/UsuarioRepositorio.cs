@@ -25,7 +25,7 @@ public class UsuarioRepositorio : IUsuarioRepositorio
 
     public async Task<IReadOnlyList<int>> ListarIdsAtivosAsync(CancellationToken cancelamento = default) =>
         await _contexto.Usuarios
-            .Where(u => u.Ativo)
+            .Where(u => u.Ativo && u.EmailVerificado)
             .OrderBy(u => u.Id)
             .Select(u => u.Id)
             .ToListAsync(cancelamento);

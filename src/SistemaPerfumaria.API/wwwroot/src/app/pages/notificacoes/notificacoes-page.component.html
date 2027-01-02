@@ -126,7 +126,7 @@
                 notificacao.resolvida ? '✓ Resolvida' : 'Pendente'
               }}</span>
               <time [attr.datetime]="notificacao.dataCriacao">{{
-                notificacao.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm"
+                notificacao.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm" : fuso
               }}</time>
             </div>
 
@@ -134,18 +134,18 @@
               <dl class="detalhes" [id]="'detalhes-' + notificacao.id">
                 <div>
                   <dt>Criada em</dt>
-                  <dd>{{ notificacao.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
+                  <dd>{{ notificacao.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm" : fuso }}</dd>
                 </div>
                 <div>
                   <dt>Lida em</dt>
                   <dd>
-                    {{ (notificacao.dataLeitura | date: "dd/MM/yyyy 'às' HH:mm") ?? 'Ainda não lida' }}
+                    {{ (notificacao.dataLeitura | date: "dd/MM/yyyy 'às' HH:mm" : fuso) ?? 'Ainda não lida' }}
                   </dd>
                 </div>
                 <div>
                   <dt>Pendência resolvida em</dt>
                   <dd>
-                    {{ (notificacao.dataResolucao | date: "dd/MM/yyyy 'às' HH:mm") ?? 'Ainda pendente' }}
+                    {{ (notificacao.dataResolucao | date: "dd/MM/yyyy 'às' HH:mm" : fuso) ?? 'Ainda pendente' }}
                   </dd>
                 </div>
               </dl>

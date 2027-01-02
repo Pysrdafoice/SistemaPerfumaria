@@ -43,6 +43,25 @@ public class LoginDto
 /// </param>
 public record LoginRespostaDto(string Token, DateTime ExpiraEmUtc, string Nome, bool PoliticaPendente = false);
 
+/// <summary>Resposta do cadastro. Não inicia sessão: falta confirmar o e-mail.</summary>
+/// <param name="EmailEnviado">Falso quando o e-mail de confirmação não saiu e é preciso pedir o reenvio.</param>
+public record CadastroRespostaDto(string Email, bool EmailEnviado);
+
+public class ConfirmarEmailDto
+{
+    [Required(ErrorMessage = "O link de confirmação está incompleto.")]
+    [MaxLength(100)]
+    public string Token { get; set; } = string.Empty;
+}
+
+public class ReenviarConfirmacaoDto
+{
+    [Required(ErrorMessage = "Informe o e-mail.")]
+    [EmailAddress(ErrorMessage = "Informe um e-mail válido.")]
+    [MaxLength(150)]
+    public string Email { get; set; } = string.Empty;
+}
+
 public class AceitePoliticaDto
 {
     [Required(ErrorMessage = "Informe a versão da política.")]

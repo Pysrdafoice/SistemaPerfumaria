@@ -1,0 +1,70 @@
+// Complementa configuracoes.component.scss, carregado antes deste arquivo.
+:host {
+  display: block;
+  margin-top: 18px;
+}
+
+.section-heading {
+  margin-bottom: 8px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  color: var(--texto-medio);
+  font-size: 14px;
+
+  & + li {
+    border-top: 1px solid var(--borda-suave);
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.dia {
+  color: var(--texto-forte);
+  font-weight: 600;
+}
+
+.enviado {
+  color: var(--texto-sucesso-forte);
+}
+
+.falhou {
+  color: var(--texto-perigo-forte);
+}
+
+time,
+.vazio {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+li.vazio {
+  display: block;
+}
+
+p.vazio {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  li:not(.vazio) {
+    grid-template-columns: 1fr auto;
+  }
+
+  time {
+    grid-column: 1 / -1;
+  }
+}

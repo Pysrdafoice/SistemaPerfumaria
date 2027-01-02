@@ -28,6 +28,22 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'verifique-seu-email',
+    canActivate: [visitanteGuard],
+    loadComponent: () =>
+      import('./pages/confirmacao-email/verifique-email.component').then(
+        (module) => module.VerifiqueEmailComponent,
+      ),
+  },
+  {
+    // Sem guarda: o link do e-mail precisa abrir mesmo com outra conta conectada no navegador.
+    path: 'confirmar-email',
+    loadComponent: () =>
+      import('./pages/confirmacao-email/confirmar-email.component').then(
+        (module) => module.ConfirmarEmailComponent,
+      ),
+  },
+  {
     path: 'painel',
     component: AppShellComponent,
     canActivate: [authGuard],

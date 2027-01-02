@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.Extensions.Options;
+using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
@@ -27,6 +29,7 @@ public class GeradorNotificacaoServico : IGeradorNotificacaoServico
     private readonly INotificacaoServico _notificacoes;
     private readonly IConfiguracaoNotificacaoRepositorio _configuracoes;
     private readonly IUsuarioAtual _usuarioAtual;
+    private readonly NotificacaoOptions _opcoes;
     private readonly TimeProvider _relogio;
     private readonly ILogger<GeradorNotificacaoServico> _logger;
 
@@ -35,6 +38,7 @@ public class GeradorNotificacaoServico : IGeradorNotificacaoServico
         INotificacaoServico notificacoes,
         IConfiguracaoNotificacaoRepositorio configuracoes,
         IUsuarioAtual usuarioAtual,
+        IOptions<NotificacaoOptions> opcoes,
         TimeProvider relogio,
         ILogger<GeradorNotificacaoServico> logger)
     {
@@ -42,6 +46,7 @@ public class GeradorNotificacaoServico : IGeradorNotificacaoServico
         _notificacoes = notificacoes;
         _configuracoes = configuracoes;
         _usuarioAtual = usuarioAtual;
+        _opcoes = opcoes.Value;
         _relogio = relogio;
         _logger = logger;
     }
@@ -112,7 +117,7 @@ public class GeradorNotificacaoServico : IGeradorNotificacaoServico
         CancellationToken cancelamento)
     {
         // Uma data só para toda a execução, mesmo que ela passe da meia-noite.
-        var hoje = HorarioBrasil.Hoje(_relogio.GetUtcNow().UtcDateTime);
+        var hoje = _opcoes.DataLocal(_relogio.GetUtcNow().UtcDateTime);
 
         // Lida uma vez por execução. Quem nunca configurou segue o padrão, sem gravar nada aqui.
         var configuracao = await _configuracoes.ObterAsync(cancelamento) ?? new ConfiguracaoNotificacao();

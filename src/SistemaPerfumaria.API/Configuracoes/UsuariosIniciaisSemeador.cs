@@ -61,7 +61,9 @@ public static class UsuariosIniciaisSemeador
             {
                 Nome = item.Nome,
                 Email = item.Email,
-                SenhaHash = hash.GerarHash(item.Senha)
+                SenhaHash = hash.GerarHash(item.Senha),
+                // Quem cria a conta é o administrador, que responde pelo endereço.
+                EmailVerificado = true
             });
 
             await unidadeDeTrabalho.SalvarAsync();

@@ -364,3 +364,8 @@ FodyWeavers.xsd
 # Angular
 .angular/
 src/SistemaPerfumaria.API/wwwroot/dist/
+
+# Variáveis locais
+.env
+.env.*
+!.env.example

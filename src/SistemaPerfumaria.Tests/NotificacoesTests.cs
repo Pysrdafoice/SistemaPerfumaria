@@ -6,6 +6,8 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
@@ -38,7 +40,7 @@ public class NotificacoesTests : IClassFixture<AmbienteDeTeste>
     private static GeradorNotificacaoServico Gerador(AppDbContext contexto, int? usuarioId, DateTime agora) =>
         new(new PendenciaRepositorio(contexto), Servico(contexto, agora),
             new ConfiguracaoNotificacaoRepositorio(contexto), new UsuarioFixo(usuarioId),
-            new RelogioFixo(agora), NullLogger<GeradorNotificacaoServico>.Instance);
+            Options.Create(new NotificacaoOptions()), new RelogioFixo(agora), NullLogger<GeradorNotificacaoServico>.Instance);
 
     private async Task<ResultadoSincronizacao> GerarAsync(
         Usuario usuario, DateTime agora, Func<IGeradorNotificacaoServico, Task<ResultadoSincronizacao>>? qual = null)

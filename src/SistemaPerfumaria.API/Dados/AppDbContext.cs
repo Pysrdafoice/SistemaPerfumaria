@@ -37,7 +37,9 @@ public class AppDbContext : DbContext
     public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
     public DbSet<ConfiguracaoNotificacao> ConfiguracoesNotificacao => Set<ConfiguracaoNotificacao>();
     public DbSet<EnvioEmail> EnviosEmail => Set<EnvioEmail>();
+    public DbSet<ExecucaoResumo> ExecucoesResumo => Set<ExecucaoResumo>();
     public DbSet<RecuperacaoSenha> RecuperacoesSenha => Set<RecuperacaoSenha>();
+    public DbSet<VerificacaoEmail> VerificacoesEmail => Set<VerificacaoEmail>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -57,8 +59,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<RegistroAuditoria>()
             .HasQueryFilter(r => UsuarioAtualId != null && r.UsuarioId == UsuarioAtualId);
 
-        // Usuario e RecuperacaoSenha ficam sem filtro de propósito: são usados nas rotas sem login.
-        // RecuperacaoSenhaRepositorio exige sempre o usuário encontrado pelo e-mail.
+        // Usuario, RecuperacaoSenha e VerificacaoEmail ficam sem filtro de propósito: são usados nas rotas sem login.
+        // Os repositórios exigem sempre o usuário encontrado pelo e-mail ou, na confirmação, o hash do token.
+        // ExecucaoResumo não é de nenhuma conta: só tem totais.
 
         base.OnModelCreating(modelBuilder);
     }

@@ -4,7 +4,8 @@ namespace SistemaPerfumaria.API.Interfaces;
 
 public interface IAuthService
 {
-    Task<LoginRespostaDto> CadastrarAsync(CadastroUsuarioDto dto);
+    /// <summary>Cria a conta e envia o link de confirmação. A conta só entra depois de confirmar o e-mail.</summary>
+    Task<CadastroRespostaDto> CadastrarAsync(CadastroUsuarioDto dto);
     Task<LoginRespostaDto> LoginAsync(LoginDto dto);
 
     /// <summary>

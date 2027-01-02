@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SistemaPerfumaria.API.Autenticacao;
 using SistemaPerfumaria.API.Configuracoes;
+using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Repositorio;
 using SistemaPerfumaria.API.Servicos;
@@ -27,6 +28,7 @@ public static class DependenciasExtensions
         servicos.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
         servicos.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
         servicos.AddScoped<IRecuperacaoSenhaRepositorio, RecuperacaoSenhaRepositorio>();
+        servicos.AddScoped<IVerificacaoEmailRepositorio, VerificacaoEmailRepositorio>();
 
         servicos.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
         servicos.AddScoped<IMarcaRepositorio, MarcaRepositorio>();
@@ -48,20 +50,32 @@ public static class DependenciasExtensions
         servicos.AddScoped<INotificacaoRepositorio, NotificacaoRepositorio>();
         servicos.AddScoped<IConfiguracaoNotificacaoRepositorio, ConfiguracaoNotificacaoRepositorio>();
         servicos.AddScoped<IEnvioEmailRepositorio, EnvioEmailRepositorio>();
+        servicos.AddScoped<IExecucaoResumoRepositorio, ExecucaoResumoRepositorio>();
         servicos.AddScoped<IPendenciaRepositorio, PendenciaRepositorio>();
 
         return servicos;
     }
 
-    public static IServiceCollection AdicionarServicosDaAplicacao(this IServiceCollection servicos)
+    public static IServiceCollection AdicionarServicosDaAplicacao(
+        this IServiceCollection servicos, IHostEnvironment ambiente)
     {
         servicos.AddHttpContextAccessor();
-        servicos.TryAddSingleton(TimeProvider.System);
+        servicos.TryAddSingleton(
+            ambiente.PermiteFerramentasDeTeste() ? new RelogioDeHomologacao() : TimeProvider.System);
         servicos.AddScoped<UsuarioAtual>();
         servicos.AddScoped<IUsuarioAtual>(provedor => provedor.GetRequiredService<UsuarioAtual>());
         servicos.AddScoped<IHashSenhaServico, HashSenhaServico>();
         servicos.AddScoped<IAuthService, AuthService>();
-        servicos.AddHttpClient<IEmailServico, EmailSmtpServico>(http => http.Timeout = TimeSpan.FromSeconds(15));
+        servicos.AddScoped<IVerificacaoEmailServico, VerificacaoEmailServico>();
+        servicos.AddSingleton<CaixaSimulada>();
+        servicos.AddHttpClient<EmailSmtpServico>(http => http.Timeout = TimeSpan.FromSeconds(15));
+        servicos.AddTransient<IEmailServico>(provedor => provedor.GetRequiredService<EmailConfiguracao>().Modo switch
+        {
+            ModoEmail.Real => provedor.GetRequiredService<EmailSmtpServico>(),
+            ModoEmail.Homologacao => ActivatorUtilities.CreateInstance<EmailHomologacao>(
+                provedor, provedor.GetRequiredService<EmailSmtpServico>()),
+            _ => ActivatorUtilities.CreateInstance<EmailSimulado>(provedor)
+        });
 
         servicos.AddScoped<IAuditoriaServico, AuditoriaServico>();
         servicos.AddScoped<ICategoriaServico, CategoriaServico>();
@@ -84,6 +98,7 @@ public static class DependenciasExtensions
         servicos.AddScoped<IGeradorNotificacaoServico, GeradorNotificacaoServico>();
         servicos.AddScoped<IResumoDiarioServico, ResumoDiarioServico>();
         servicos.AddScoped<IProcessadorNotificacaoServico, ProcessadorNotificacaoServico>();
+        servicos.AddSingleton<ExecutorResumos>();
 
         return servicos;
     }

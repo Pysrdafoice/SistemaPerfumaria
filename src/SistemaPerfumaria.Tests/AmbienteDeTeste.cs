@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
+using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
@@ -48,6 +49,10 @@ public class RelogioFixo(DateTime agoraUtc) : TimeProvider
 {
     public DateTime Agora { get; set; } = agoraUtc;
     public override DateTimeOffset GetUtcNow() => new(Agora, TimeSpan.Zero);
+
+    /// <summary>Fuso do servidor. O do Render é UTC.</summary>
+    public TimeZoneInfo FusoDoServidor { get; set; } = TimeZoneInfo.Utc;
+    public override TimeZoneInfo LocalTimeZone => FusoDoServidor;
 }
 
 public record UsuarioFixo(int? Id) : IUsuarioAtual
@@ -79,9 +84,12 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     public Dados DadosA { get; private set; } = null!;
     public Dados DadosB { get; private set; } = null!;
 
+    /// <summary>Falso usa o e-mail simulado da própria API.</summary>
+    protected virtual bool UsarEmailFalso => true;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testes");
+        builder.UseEnvironment(Ambientes.Testing);
         builder.UseSetting("ConnectionStrings:ConexaoPadrao", Conexao);
         builder.UseSetting("Jwt:Key", ChaveJwt);
         builder.UseSetting("Jwt:Issuer", "testes");
@@ -90,13 +98,15 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         // Ligado só nos testes que tratam dele, para não mexer nos dados dos outros.
         builder.UseSetting("Notificacoes:Habilitado", "false");
         builder.UseSetting("Autenticacao:PermitirCadastroPublico", "true");
-        builder.ConfigureServices(servicos =>
-            servicos.Replace(ServiceDescriptor.Singleton<IEmailServico>(Emails)));
+        builder.UseSetting("Frontend:BaseUrl", "https://perfumaria.teste");
+        if (UsarEmailFalso)
+            builder.ConfigureServices(servicos =>
+                servicos.Replace(ServiceDescriptor.Singleton<IEmailServico>(Emails)));
     }
 
     public async Task InitializeAsync()
     {
-        await CriarBancoAsync();
+        Conexao = await NovoBancoAsync();
 
         await using (var contexto = CriarContexto(null))
             await contexto.Database.MigrateAsync();
@@ -105,8 +115,8 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         {
             var hash = escopo.ServiceProvider.GetRequiredService<IHashSenhaServico>();
             var contexto = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
-            UsuarioA = new Usuario { Nome = "Dona A", Email = "a@teste.local", SenhaHash = hash.GerarHash(Senha) };
-            UsuarioB = new Usuario { Nome = "Dona B", Email = "b@teste.local", SenhaHash = hash.GerarHash(Senha) };
+            UsuarioA = new Usuario { Nome = "Dona A", Email = "a@teste.local", SenhaHash = hash.GerarHash(Senha), EmailVerificado = true };
+            UsuarioB = new Usuario { Nome = "Dona B", Email = "b@teste.local", SenhaHash = hash.GerarHash(Senha), EmailVerificado = true };
             contexto.Usuarios.Add(UsuarioA);
             contexto.Usuarios.Add(UsuarioB);
             await contexto.SaveChangesAsync();
@@ -120,7 +130,8 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
 
     Task IAsyncLifetime.DisposeAsync() => base.DisposeAsync().AsTask();
 
-    private async Task CriarBancoAsync()
+    /// <summary>Cria um banco vazio e devolve a conexão.</summary>
+    public static async Task<string> NovoBancoAsync()
     {
         var servidor = Environment.GetEnvironmentVariable(VariavelDeConexao);
         if (string.IsNullOrWhiteSpace(servidor))
@@ -142,11 +153,14 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         }
 
         conexao.Database = banco;
-        Conexao = conexao.ConnectionString;
+        return conexao.ConnectionString;
     }
 
     public AppDbContext CriarContexto(int? usuarioId, params IInterceptor[] interceptadores) =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(Conexao).AddInterceptors(interceptadores).Options,
+        CriarContexto(Conexao, usuarioId, interceptadores);
+
+    public static AppDbContext CriarContexto(string conexao, int? usuarioId, params IInterceptor[] interceptadores) =>
+        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(conexao).AddInterceptors(interceptadores).Options,
             new UsuarioFixo(usuarioId));
 
     /// <summary>Conta nova e vazia, para um teste não depender do outro.</summary>
@@ -156,7 +170,8 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         await using var contexto = CriarContexto(null);
         var usuario = new Usuario
         {
-            Nome = nome ?? codigo, Email = email ?? $"{codigo}@teste.local", SenhaHash = "x", Ativo = ativo
+            Nome = nome ?? codigo, Email = email ?? $"{codigo}@teste.local", SenhaHash = "x", Ativo = ativo,
+            EmailVerificado = true
         };
         contexto.Usuarios.Add(usuario);
         await contexto.SaveChangesAsync();
@@ -181,9 +196,11 @@ public class AmbienteDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         return cliente;
     }
 
-    public async Task<List<string[]>> ConsultarAsync(string sql)
+    public Task<List<string[]>> ConsultarAsync(string sql) => ConsultarAsync(Conexao, sql);
+
+    public static async Task<List<string[]>> ConsultarAsync(string banco, string sql)
     {
-        await using var conexao = new NpgsqlConnection(Conexao);
+        await using var conexao = new NpgsqlConnection(banco);
         await conexao.OpenAsync();
         await using var comando = new NpgsqlCommand(sql, conexao);
         await using var leitor = await comando.ExecuteReaderAsync();

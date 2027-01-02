@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Options;
 using SistemaPerfumaria.API.Configuracoes;
+using SistemaPerfumaria.API.DTOs;
+using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Mapeamentos;
 using SistemaPerfumaria.API.Regras;
 
 namespace SistemaPerfumaria.API.Servicos;
@@ -61,51 +64,112 @@ public class ProcessadorNotificacaoServico : IProcessadorNotificacaoServico
         return new ResultadoProcessamento(usuarios.Count, falhas, criadas, atualizadas, resolvidas, ignoradas);
     }
 
-    public async Task<ResultadoResumos> EnviarResumosAsync(CancellationToken cancelamento = default)
+    public async Task<ResultadoResumos> EnviarResumosAsync(
+        OrigemExecucao origem = OrigemExecucao.Automatica, CancellationToken cancelamento = default)
     {
-        int enviados = 0, naoEnviados = 0;
-
-        if (!_opcoes.EmailHabilitado
-            || HorarioBrasil.HoraLocal(_relogio.GetUtcNow().UtcDateTime) < _opcoes.HorarioEnvio
-            || !ConfiguracaoCompleta())
-            return new ResultadoResumos(enviados, naoEnviados);
-
-        foreach (var usuarioId in await _usuarios.ListarIdsAtivosAsync(cancelamento))
+        var inicio = _relogio.GetUtcNow().UtcDateTime;
+        var execucao = new ExecucaoResumo
         {
-            StatusEnvioEmail? status;
-            try
-            {
-                status = await ComoUsuarioAsync<IResumoDiarioServico, StatusEnvioEmail?>(
-                    usuarioId, resumo => resumo.EnviarAsync(cancelamento), cancelamento);
-            }
-            catch (Exception) when (!cancelamento.IsCancellationRequested)
-            {
-                // O serviço já registrou o erro. A falha de uma conta não impede as outras.
-                naoEnviados++;
-                continue;
-            }
+            Origem = origem, InicioEm = inicio, CriadoEm = inicio, DataReferencia = _opcoes.DataLocal(inicio)
+        };
+        var motivos = new Dictionary<string, int>();
 
-            if (status == StatusEnvioEmail.Enviado)
-                enviados++;
-            else if (status is not null)
-                naoEnviados++;
-
-            // O problema é do provedor (limite, chave, rede) e valeria para todos: o resto fica para o próximo ciclo.
-            if (status == StatusEnvioEmail.FalhaTemporaria)
-                break;
+        try
+        {
+            if (MotivoParaNaoEnviar(inicio) is { } motivo)
+                motivos[motivo] = 1;
+            else
+                await EnviarParaTodosAsync(execucao, motivos, cancelamento);
+        }
+        catch (Exception ex)
+        {
+            motivos[$"Interrompida ({ex.GetType().Name})."] = 1;
+            throw;
+        }
+        finally
+        {
+            // A verificação automática roda o dia todo: só interessa quando tentou enviar.
+            if (origem != OrigemExecucao.Automatica || execucao.Enviados + execucao.Simulados + execucao.Falhas > 0)
+                await RegistrarAsync(execucao, motivos);
         }
 
-        return new ResultadoResumos(enviados, naoEnviados);
+        return new ResultadoResumos(execucao.Enviados, execucao.Falhas, execucao.Simulados, execucao.Ignorados);
     }
 
-    private bool ConfiguracaoCompleta()
+    private async Task EnviarParaTodosAsync(
+        ExecucaoResumo execucao, Dictionary<string, int> motivos, CancellationToken cancelamento)
     {
-        if (_email is { UsaBrevo: true, Configurado: true } && _frontend.Valida)
-            return true;
+        foreach (var usuarioId in await _usuarios.ListarIdsAtivosAsync(cancelamento))
+        {
+            ResultadoEnvioEmail? resultado;
+            try
+            {
+                resultado = await ComoUsuarioAsync<IResumoDiarioServico, ResultadoEnvioEmail?>(
+                    usuarioId, resumo => resumo.EnviarAsync(cancelamento), cancelamento);
+            }
+            catch (Exception ex) when (!cancelamento.IsCancellationRequested)
+            {
+                // O serviço já registrou o erro. A falha de uma conta não impede as outras.
+                resultado = new ResultadoEnvioEmail(StatusEnvioEmail.Falhou, Erro: $"Erro interno ({ex.GetType().Name}).");
+            }
+
+            execucao.Usuarios++;
+            switch (resultado?.Status)
+            {
+                case StatusEnvioEmail.Enviado: execucao.Enviados++; break;
+                case StatusEnvioEmail.Simulado: execucao.Simulados++; break;
+                case StatusEnvioEmail.Ignorado or null: execucao.Ignorados++; break;
+                default: execucao.Falhas++; break;
+            }
+
+            if (resultado?.Erro is { } erro)
+                motivos[erro] = motivos.GetValueOrDefault(erro) + 1;
+
+            // O problema é do provedor (limite, chave, rede) e valeria para todos: o resto fica para o próximo ciclo.
+            if (resultado?.Status == StatusEnvioEmail.FalhaTemporaria)
+                break;
+        }
+    }
+
+    private string? MotivoParaNaoEnviar(DateTime agoraUtc)
+    {
+        if (!_opcoes.EmailHabilitado)
+            return "O envio de resumos está desligado.";
+
+        if (_opcoes.HoraLocal(agoraUtc) < _opcoes.HorarioEnvio)
+            return "Antes do horário de envio.";
+
+        if (_email.PodeEnviarHtml && _frontend.Valida)
+            return null;
 
         _logger.LogWarning(
             "Resumo diário ligado, mas não enviado: confira Email:ChaveApiBrevo, Email:Remetente e Frontend:BaseUrl");
-        return false;
+        return "Configuração de e-mail ou do endereço do site incompleta.";
+    }
+
+    /// <summary>Guarda a execução para consulta. Se não conseguir, os envios já feitos continuam valendo.</summary>
+    private async Task RegistrarAsync(ExecucaoResumo execucao, Dictionary<string, int> motivos)
+    {
+        execucao.FimEm = _relogio.GetUtcNow().UtcDateTime;
+        if (motivos.Count > 0)
+        {
+            var texto = string.Join(" ", motivos.Select(m => m.Value > 1 ? $"{m.Key} ({m.Value} vezes)" : m.Key));
+            execucao.Motivos = texto.Length > ExecucaoResumoConfiguracao.TamanhoMotivos
+                ? texto[..ExecucaoResumoConfiguracao.TamanhoMotivos]
+                : texto;
+        }
+
+        try
+        {
+            await using var escopo = _escopos.CreateAsyncScope();
+            escopo.ServiceProvider.GetRequiredService<IExecucaoResumoRepositorio>().Adicionar(execucao);
+            await escopo.ServiceProvider.GetRequiredService<IUnidadeDeTrabalho>().SalvarAsync(CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                "A execução do resumo diário não foi registrada. Tipo da exceção: {TipoExcecao}", ex.GetType().Name);
+        }
     }
 
     /// <summary>Cada conta tem escopo, DbContext e identidade próprios: nada passa de uma para a outra.</summary>

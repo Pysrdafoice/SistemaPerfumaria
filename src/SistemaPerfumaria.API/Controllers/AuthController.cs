@@ -14,10 +14,12 @@ namespace SistemaPerfumaria.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly IVerificacaoEmailServico _verificacao;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IVerificacaoEmailServico verificacao)
     {
         _authService = authService;
+        _verificacao = verificacao;
     }
 
     [HttpPost("login")]
@@ -25,8 +27,32 @@ public class AuthController : ControllerBase
         Ok(await _authService.LoginAsync(dto));
 
     [HttpPost("cadastrar")]
-    public async Task<ActionResult<LoginRespostaDto>> Cadastrar([FromBody] CadastroUsuarioDto dto) =>
+    public async Task<ActionResult<CadastroRespostaDto>> Cadastrar([FromBody] CadastroUsuarioDto dto) =>
         Ok(await _authService.CadastrarAsync(dto));
+
+    /// <summary>Confirma o e-mail com o token do link. Não inicia sessão.</summary>
+    [HttpPost("confirmar-email")]
+    public async Task<ActionResult<MensagemDto>> ConfirmarEmail([FromBody] ConfirmarEmailDto dto)
+    {
+        await _verificacao.ConfirmarAsync(dto.Token);
+        return Ok(new MensagemDto("Sua conta está liberada. Entre com seu e-mail e sua senha."));
+    }
+
+    /// <summary>
+    /// Sempre responde igual, exista ou não o cadastro. Cada conta recebe no máximo um link por minuto e cinco por hora.
+    /// </summary>
+    [HttpPost("reenviar-confirmacao")]
+    public async Task<ActionResult<MensagemDto>> ReenviarConfirmacao([FromBody] ReenviarConfirmacaoDto dto)
+    {
+        // Mesmo motivo da recuperação de senha: a demora também revelaria quem tem conta.
+        var tempoMinimo = Task.Delay(TimeSpan.FromSeconds(1));
+        await _verificacao.ReenviarAsync(dto.Email);
+        await tempoMinimo;
+
+        return Ok(new MensagemDto(
+            "Se houver um cadastro aguardando confirmação neste e-mail, enviaremos um novo link. " +
+            "O limite é de um por minuto e cinco por hora."));
+    }
 
     /// <summary>Sempre responde igual, exista ou não o e-mail, para não revelar quem tem conta.</summary>
     [HttpPost("esqueci-senha")]

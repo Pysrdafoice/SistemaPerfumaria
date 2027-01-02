@@ -21,18 +21,15 @@ public class EmailSmtpServico : IEmailServico
 
     private readonly HttpClient _http;
     private readonly EmailConfiguracao _configuracao;
-    private readonly IHostEnvironment _ambiente;
     private readonly ILogger<EmailSmtpServico> _logger;
 
     public EmailSmtpServico(
         HttpClient http,
         EmailConfiguracao configuracao,
-        IHostEnvironment ambiente,
         ILogger<EmailSmtpServico> logger)
     {
         _http = http;
         _configuracao = configuracao;
-        _ambiente = ambiente;
         _logger = logger;
     }
 
@@ -152,10 +149,6 @@ public class EmailSmtpServico : IEmailServico
             _logger.LogWarning(
                 "Envio de e-mail não configurado (seção Email). A mensagem \"{Assunto}\" não foi enviada.",
                 assunto);
-
-            // Só no desenvolvimento: mostra o conteúdo no log para testar sem servidor de e-mail.
-            if (_ambiente.IsDevelopment())
-                _logger.LogInformation("E-mail para {Para} (somente desenvolvimento):\n{Corpo}", para, corpo);
 
             return false;
         }

@@ -5,5 +5,6 @@ wwwroot/
 .vscode/
 *.user
 appsettings.Development.json
+appsettings.Testing.json
 Dockerfile
 .dockerignore

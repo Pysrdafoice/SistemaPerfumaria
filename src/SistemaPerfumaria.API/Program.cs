@@ -9,10 +9,13 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SistemaPerfumaria.API.BackgroundServices;
 using SistemaPerfumaria.API.Configuracoes;
+using SistemaPerfumaria.API.Controllers;
+using SistemaPerfumaria.API.DadosDeTeste;
 using SistemaPerfumaria.API.Extensions;
 using SistemaPerfumaria.API.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
+Ambientes.Validar(builder.Environment);
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtConfiguracao>()
     ?? throw new InvalidOperationException("A seção Jwt não foi configurada.");
@@ -22,25 +25,40 @@ builder.Services.AddSingleton(
     builder.Configuration.GetSection("Autenticacao").Get<AutenticacaoConfiguracao>()
     ?? new AutenticacaoConfiguracao());
 
-builder.Services.AddSingleton(
-    builder.Configuration.GetSection("Email").Get<EmailConfiguracao>()
-    ?? new EmailConfiguracao());
+var email = builder.Configuration.GetSection("Email").Get<EmailConfiguracao>() ?? new EmailConfiguracao();
+email.Validar(builder.Environment);
+builder.Services.AddSingleton(email);
+var homologacao = builder.Configuration.GetSection("Homologacao").Get<HomologacaoConfiguracao>()
+    ?? new HomologacaoConfiguracao();
+homologacao.Validar();
+builder.Services.AddSingleton(homologacao);
 builder.Services.AddSingleton(
     builder.Configuration.GetSection("Frontend").Get<FrontendConfiguracao>()
     ?? new FrontendConfiguracao());
 
 builder.Services
     .AddControllers()
+    .ConfigureApplicationPartManager(partes =>
+    {
+        if (!builder.Environment.PermiteFerramentasDeTeste())
+            partes.FeatureProviders.Add(new SemHomologacao());
+    })
     // Um tipo de dado errado no JSON não pode devolver nomes internos do código.
     .AddJsonOptions(opcoes => opcoes.AllowInputFormatterExceptionMessages = false);
 builder.Services.AdicionarPersistencia(builder.Configuration);
-builder.Services.AdicionarServicosDaAplicacao();
+builder.Services.AdicionarServicosDaAplicacao(builder.Environment);
 
 builder.Services.AddOptions<NotificacaoOptions>()
     .BindConfiguration(NotificacaoOptions.Secao)
     .Validate(
         opcoes => opcoes.IntervaloValido,
         $"Notificacoes:IntervaloMinutos deve ficar entre 1 e {NotificacaoOptions.IntervaloMaximoMinutos}.")
+    .Validate(
+        opcoes => opcoes.FusoValido,
+        "Notificacoes:FusoHorario não é um fuso conhecido. Use, por exemplo, America/Sao_Paulo.")
+    .Validate(
+        opcoes => opcoes.SegredoValido,
+        $"Notificacoes:SegredoAgendador deve ter pelo menos {Segredo.TamanhoMinimo} caracteres.")
     .ValidateOnStart();
 builder.Services.AddHostedService<NotificacaoBackgroundService>();
 
@@ -174,6 +192,15 @@ builder.Services.AddSwaggerGen(opcoes =>
 });
 
 var app = builder.Build();
+
+// Depois do Build, para não atrapalhar o dotnet ef, que para aqui e pode receber outra conexão.
+BancoDoAmbiente.Conferir(
+    app.Environment,
+    app.Configuration.GetConnectionString("ConexaoPadrao")!,
+    app.Configuration[BancoDoAmbiente.ChaveAutorizacao]);
+
+if (await DadosDeTesteComando.ExecutarAsync(app, args))
+    return;
 
 using (var escopo = app.Services.CreateScope())
 {

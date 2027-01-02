@@ -13,7 +13,7 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiErrorResponse } from '../../core/auth/auth.models';
+import { ApiErrorResponse, CODIGO_ERRO } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { BorrifoManequimDirective } from './borrifo-manequim.directive';
 
@@ -392,6 +392,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       .subscribe({
         next: () => void this.router.navigateByUrl('/painel'),
         error: (resposta: { error?: ApiErrorResponse }) => {
+          if (resposta.error?.codigo === CODIGO_ERRO.emailNaoVerificado) {
+            void this.router.navigate(['/verifique-seu-email'], {
+              state: { email: dados.email.trim(), origem: 'login' },
+            });
+            return;
+          }
+
           this.feedbackMessage.set(
             resposta.error?.message ??
               resposta.error?.detail ??
@@ -428,7 +435,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       })
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
-        next: () => void this.router.navigateByUrl('/painel'),
+        next: (resposta) =>
+          void this.router.navigate(['/verifique-seu-email'], {
+            state: {
+              email: resposta.email,
+              origem: resposta.emailEnviado ? 'cadastro' : 'falha-no-envio',
+            },
+          }),
         error: (resposta: { error?: ApiErrorResponse }) => {
           this.feedbackMessage.set(
             resposta.error?.message ??

@@ -16,14 +16,14 @@ public class RotasSemLoginTests : IClassFixture<AmbienteDeTeste>
     public RotasSemLoginTests(AmbienteDeTeste api) => _api = api;
 
     [Fact]
-    public async Task So_cadastro_login_recuperacao_e_health_dispensam_login()
+    public async Task So_agendador_cadastro_confirmacao_login_recuperacao_e_health_dispensam_login()
     {
         var anonimo = _api.CreateClient();
         var rotas = _api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
 
         var abertas = rotas.Where(r => r.Metadata.GetMetadata<IAllowAnonymous>() is not null)
             .Select(r => r.RoutePattern.RawText!.TrimStart('/').ToLowerInvariant()).Order();
-        Assert.Equal(new[] { "api/auth/cadastrar", "api/auth/esqueci-senha", "api/auth/login", "api/auth/redefinir-senha", "health", "health/banco" }, abertas);
+        Assert.Equal(new[] { "api/agendador/execucoes", "api/agendador/resumo-diario", "api/auth/cadastrar", "api/auth/confirmar-email", "api/auth/esqueci-senha", "api/auth/login", "api/auth/redefinir-senha", "api/auth/reenviar-confirmacao", "api/homologacao/emails", "api/homologacao/resumo-diario", "api/webhooks/brevo", "health", "health/banco" }, abertas);
 
         foreach (var rota in rotas.Where(r => r.Metadata.GetMetadata<IAllowAnonymous>() is null))
         {
@@ -46,7 +46,11 @@ public class RotasSemLoginTests : IClassFixture<AmbienteDeTeste>
             aceitouPolitica = true, versaoPolitica = PoliticaPrivacidade.VersaoAtual
         });
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
-        var token = (await resposta.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        var link = Assert.Single(_api.Emails.Resumos, m => m.Para == "c@teste.local").Texto;
+        var confirmacao = Regex.Match(link, @"#token=([\w-]+)").Groups[1].Value;
+        Assert.Equal(HttpStatusCode.OK, (await _api.A.PostAsJsonAsync("/api/Auth/confirmar-email", new { token = confirmacao })).StatusCode);
+        var login = await _api.A.PostAsJsonAsync("/api/Auth/login", new { email = "c@teste.local", senha = AmbienteDeTeste.Senha });
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
 
         var c = _api.ClienteCom(token);
         foreach (var rota in new[] { "Marcas", "Categorias", "Produtos", "Clientes", "Vendas", "Parcelas", "Despesas", "Notas", "PedidosCompra", "Auditoria", "Estoque/movimentacoes" })

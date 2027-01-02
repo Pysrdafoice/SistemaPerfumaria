@@ -1,0 +1,44 @@
+<main class="auth-page">
+  <div class="tema-canto">
+    <app-alternar-tema />
+  </div>
+
+  <section class="auth-card" aria-labelledby="titulo-confirmar">
+    <div class="brand-mark" aria-hidden="true">MP</div>
+
+    @if (situacao() === 'confirmado') {
+      <div class="icone sucesso" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </div>
+    }
+
+    <p class="eyebrow">MINHA PERFUMARIA</p>
+    <h1 id="titulo-confirmar">{{ titulos[situacao()] }}</h1>
+
+    @if (situacao() === 'pronto') {
+      <p class="sub">Falta só um clique para liberar sua conta.</p>
+
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      <div class="acoes">
+        <button type="button" [disabled]="carregando()" (click)="confirmar()">
+          {{ carregando() ? 'Confirmando...' : 'Confirmar meu e-mail' }}
+        </button>
+      </div>
+
+      <p class="dica">Não criou esta conta? Feche esta página sem confirmar.</p>
+    } @else {
+      <p class="sub" role="status">{{ mensagem() }}</p>
+
+      <div class="acoes">
+        @if (situacao() === 'confirmado' || situacao() === 'utilizado') {
+          <a class="botao" routerLink="/login">Entrar</a>
+        } @else {
+          <a class="botao" routerLink="/verifique-seu-email">Pedir um novo link</a>
+        }
+      </div>
+    }
+  </section>
+</main>

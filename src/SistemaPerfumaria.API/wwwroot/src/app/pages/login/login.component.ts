@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { ApiErrorResponse } from '../../core/auth/auth.models';
+import { ApiErrorResponse, CODIGO_ERRO } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { AlternarTemaComponent } from '../../layout/alternar-tema/alternar-tema.component';
 
@@ -45,6 +45,13 @@ export class LoginComponent {
       .subscribe({
         next: () => void this.router.navigateByUrl(this.rotaDeRetorno()),
         error: (resposta: { error?: ApiErrorResponse }) => {
+          if (resposta.error?.codigo === CODIGO_ERRO.emailNaoVerificado) {
+            void this.router.navigate(['/verifique-seu-email'], {
+              state: { email: this.form.controls.email.value.trim(), origem: 'login' },
+            });
+            return;
+          }
+
           this.erro.set(
             resposta.error?.message ??
               resposta.error?.detail ??

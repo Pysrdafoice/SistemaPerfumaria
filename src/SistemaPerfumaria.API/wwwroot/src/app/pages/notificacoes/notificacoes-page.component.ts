@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin, Subscription } from 'rxjs';
 
+import { FUSO_BRASILIA } from '../../core/fuso-brasilia';
 import {
   aplicarLeitura,
   CATEGORIAS_NOTIFICACAO,
@@ -24,6 +25,7 @@ import { IconeNotificacaoComponent } from '../../shared/components/notificacoes/
   styleUrl: './notificacoes-page.component.scss',
 })
 export class NotificacoesPageComponent {
+  readonly fuso = FUSO_BRASILIA;
   private readonly servico = inject(NotificacaoService);
   private readonly router = inject(Router);
   private readonly destruicao = inject(DestroyRef);

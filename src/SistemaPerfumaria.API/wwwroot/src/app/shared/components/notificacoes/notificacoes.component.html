@@ -55,7 +55,7 @@
                 <span class="mensagem">{{ notificacao.mensagem }}</span>
                 <span class="rodape-item">
                   <time [attr.datetime]="notificacao.dataCriacao">{{
-                    notificacao.dataCriacao | date: 'dd/MM/yyyy HH:mm'
+                    notificacao.dataCriacao | date: 'dd/MM/yyyy HH:mm' : fuso
                   }}</time>
                   @if (notificacao.resolvida) {
                     <span class="selo">✓ Resolvida</span>

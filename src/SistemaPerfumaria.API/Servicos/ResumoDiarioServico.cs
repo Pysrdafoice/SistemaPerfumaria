@@ -1,17 +1,19 @@
+using System.Globalization;
 using System.Net.Mail;
+using Microsoft.Extensions.Options;
 using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Enumeracoes;
 using SistemaPerfumaria.API.Interfaces;
 using SistemaPerfumaria.API.Middlewares;
-using SistemaPerfumaria.API.Regras;
 
 namespace SistemaPerfumaria.API.Servicos;
 
 public class ResumoDiarioServico : IResumoDiarioServico
 {
     private const int MaximoDeTentativas = 4;
+    private const int EnviosNoPainel = 7;
 
     /// <summary>
     /// Espera depois da primeira falha. Dobra a cada nova falha. Menor que o intervalo padrão entre ciclos
@@ -30,6 +32,7 @@ public class ResumoDiarioServico : IResumoDiarioServico
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
     private readonly IUsuarioAtual _usuarioAtual;
     private readonly FrontendConfiguracao _frontend;
+    private readonly NotificacaoOptions _opcoes;
     private readonly TimeProvider _relogio;
     private readonly ILogger<ResumoDiarioServico> _logger;
 
@@ -42,6 +45,7 @@ public class ResumoDiarioServico : IResumoDiarioServico
         IUnidadeDeTrabalho unidadeDeTrabalho,
         IUsuarioAtual usuarioAtual,
         FrontendConfiguracao frontend,
+        IOptions<NotificacaoOptions> opcoes,
         TimeProvider relogio,
         ILogger<ResumoDiarioServico> logger)
     {
@@ -53,17 +57,18 @@ public class ResumoDiarioServico : IResumoDiarioServico
         _unidadeDeTrabalho = unidadeDeTrabalho;
         _usuarioAtual = usuarioAtual;
         _frontend = frontend;
+        _opcoes = opcoes.Value;
         _relogio = relogio;
         _logger = logger;
     }
 
     private DateTime AgoraUtc => _relogio.GetUtcNow().UtcDateTime;
 
-    public async Task<StatusEnvioEmail?> EnviarAsync(CancellationToken cancelamento = default)
+    public async Task<ResultadoEnvioEmail?> EnviarAsync(CancellationToken cancelamento = default)
     {
         var usuarioId = _usuarioAtual.Id
             ?? throw new UnauthorizedAccessException("Usuário não identificado.");
-        var hoje = HorarioBrasil.Hoje(AgoraUtc);
+        var hoje = _opcoes.DataLocal(AgoraUtc);
 
         try
         {
@@ -75,9 +80,9 @@ public class ResumoDiarioServico : IResumoDiarioServico
             if (!configuracao.ReceberResumoEmail)
                 return null;
 
-            // A conta pode ter sido desativada depois que a lista de usuários foi lida.
+            // A conta pode ter mudado depois que a lista de usuários foi lida.
             var usuario = await _usuarios.ObterPorIdAsync(usuarioId);
-            if (usuario is not { Ativo: true })
+            if (usuario is not { Ativo: true, EmailVerificado: true })
                 return null;
 
             var avisos = await _gerador.ListarAvisosAtuaisAsync(cancelamento);
@@ -100,7 +105,7 @@ public class ResumoDiarioServico : IResumoDiarioServico
             await _unidadeDeTrabalho.SalvarAsync(CancellationToken.None);
             RegistrarNoLog(envio, usuarioId);
 
-            return envio.Status;
+            return new ResultadoEnvioEmail(envio.Status, Erro: envio.Erro);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -112,11 +117,21 @@ public class ResumoDiarioServico : IResumoDiarioServico
         }
     }
 
+    public async Task<PainelResumoDto> ObterPainelAsync(CancellationToken cancelamento = default)
+    {
+        var envios = await _envios.ListarRecentesAsync(TipoEmail.ResumoDiario, EnviosNoPainel, cancelamento);
+        return new PainelResumoDto(
+            _opcoes.EmailHabilitado,
+            _opcoes.HorarioEnvio.ToString("HH:mm", CultureInfo.InvariantCulture),
+            envios.Select(e => new EnvioResumoDto(
+                e.DataReferencia, e.Status, e.Tentativas, e.UltimaTentativaEm, e.ProximaTentativaEm, e.EnviadoEm, e.EntregueEm)).ToList());
+    }
+
     private bool PodeTentarDeNovo(EnvioEmail envio) =>
         envio.Status == StatusEnvioEmail.FalhaTemporaria && envio.ProximaTentativaEm <= AgoraUtc;
 
     /// <summary>A API parou no meio de um envio: pode ter saído ou não, então não repete.</summary>
-    private async Task<StatusEnvioEmail?> EncerrarSeAbandonadoAsync(EnvioEmail envio, CancellationToken cancelamento)
+    private async Task<ResultadoEnvioEmail?> EncerrarSeAbandonadoAsync(EnvioEmail envio, CancellationToken cancelamento)
     {
         if (envio.Status != StatusEnvioEmail.Enviando || AgoraUtc - envio.UltimaTentativaEm < ReservaAbandonada)
             return null;
@@ -135,7 +150,7 @@ public class ResumoDiarioServico : IResumoDiarioServico
         }
 
         RegistrarNoLog(envio, envio.UsuarioId);
-        return envio.Status;
+        return new ResultadoEnvioEmail(envio.Status, Erro: envio.Erro);
     }
 
     /// <summary>Grava a reserva antes de enviar. Nulo quando outra execução reservou primeiro.</summary>
@@ -188,7 +203,7 @@ public class ResumoDiarioServico : IResumoDiarioServico
 
     private void RegistrarNoLog(EnvioEmail envio, int usuarioId) =>
         _logger.Log(
-            envio.Status == StatusEnvioEmail.Enviado ? LogLevel.Information : LogLevel.Warning,
+            envio.Status is StatusEnvioEmail.Enviado or StatusEnvioEmail.Simulado ? LogLevel.Information : LogLevel.Warning,
             "Resumo diário de {DataReferencia} do usuário {UsuarioId}: {Status}, tentativa {Tentativa}. {Erro}",
             envio.DataReferencia, usuarioId, envio.Status, envio.Tentativas, envio.Erro);
 

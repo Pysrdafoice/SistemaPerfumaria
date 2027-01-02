@@ -25,18 +25,24 @@ public class NotificacaoAgendamentoTests
         private TimerCallback? _disparar;
         private object? _estado;
         public TimeSpan Periodo { get; private set; }
+        public DateTimeOffset Agora { get; set; } = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => Agora;
 
         public void Disparar() => _disparar!(_estado);
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
             (_disparar, _estado, Periodo) = (callback, state, period);
-            return new Temporizador();
+            return new Temporizador(this);
         }
 
-        private class Temporizador : ITimer
+        private class Temporizador(RelogioManual relogio) : ITimer
         {
-            public bool Change(TimeSpan dueTime, TimeSpan period) => true;
+            public bool Change(TimeSpan dueTime, TimeSpan period)
+            {
+                relogio.Periodo = period;
+                return true;
+            }
             public void Dispose() { }
             public ValueTask DisposeAsync() => ValueTask.CompletedTask;
         }
@@ -69,7 +75,8 @@ public class NotificacaoAgendamentoTests
         public int CiclosDeResumo;
         public Func<Task<ResultadoResumos>> AoEnviarResumos = () => Task.FromResult(new ResultadoResumos(0, 0));
 
-        public Task<ResultadoResumos> EnviarResumosAsync(CancellationToken cancelamento = default)
+        public Task<ResultadoResumos> EnviarResumosAsync(
+            OrigemExecucao origem = OrigemExecucao.Automatica, CancellationToken cancelamento = default)
         {
             Interlocked.Increment(ref CiclosDeResumo);
             return AoEnviarResumos();
@@ -92,13 +99,13 @@ public class NotificacaoAgendamentoTests
     private readonly ProcessadorFalso _processador = new();
     private readonly RegistroDeLog _log = new();
 
-    private NotificacaoBackgroundService Servico(bool habilitado = true, int intervalo = 15)
+    private NotificacaoBackgroundService Servico(bool habilitado = true, int intervalo = 15, bool email = false)
     {
         var provedor = new ServiceCollection()
             .AddScoped<IProcessadorNotificacaoServico>(_ => _processador).BuildServiceProvider();
         return new NotificacaoBackgroundService(
             provedor.GetRequiredService<IServiceScopeFactory>(),
-            Options.Create(new NotificacaoOptions { Habilitado = habilitado, IntervaloMinutos = intervalo }),
+            Options.Create(new NotificacaoOptions { Habilitado = habilitado, IntervaloMinutos = intervalo, EmailHabilitado = email }),
             _relogio, _log);
     }
 
@@ -132,6 +139,32 @@ public class NotificacaoAgendamentoTests
         Assert.Equal(2, _processador.Ciclos);
         Assert.Contains("2 criadas, 0 atualizadas, 3 resolvidas, 4 ignoradas", _log.Texto);
         await servico.StopAsync(default);
+    }
+
+    [Fact]
+    public async Task Ciclo_e_adiantado_para_cair_no_horario_do_resumo_e_depois_volta_ao_intervalo()
+    {
+        // 07:57 em Brasília: o intervalo de 15 minutos passaria das 08:05.
+        _relogio.Agora = new DateTimeOffset(2027, 6, 15, 10, 57, 0, TimeSpan.Zero);
+        var servico = Servico(email: true);
+        await servico.StartAsync(default);
+        await EsperarPeriodoAsync(new TimeSpan(0, 8, 1));
+
+        _relogio.Agora = new DateTimeOffset(2027, 6, 15, 11, 5, 1, TimeSpan.Zero);
+        _relogio.Disparar();
+        await EsperarPeriodoAsync(TimeSpan.FromMinutes(15));
+        Assert.Equal(2, _processador.CiclosDeResumo);
+        await servico.StopAsync(default);
+    }
+
+    private async Task EsperarPeriodoAsync(TimeSpan esperado)
+    {
+        var fim = DateTime.UtcNow + Limite;
+        while (_relogio.Periodo != esperado)
+        {
+            Assert.True(DateTime.UtcNow < fim, $"Esperado {esperado}, mas está em {_relogio.Periodo}");
+            await Task.Delay(10);
+        }
     }
 
     [Fact]

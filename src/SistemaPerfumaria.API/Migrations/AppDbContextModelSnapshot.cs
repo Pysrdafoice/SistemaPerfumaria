@@ -257,6 +257,9 @@ namespace SistemaPerfumaria.API.Migrations
                     b.Property<DateOnly>("DataReferencia")
                         .HasColumnType("date");
 
+                    b.Property<DateTime?>("EntregueEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("EnviadoEm")
                         .HasColumnType("timestamp with time zone");
 
@@ -294,6 +297,53 @@ namespace SistemaPerfumaria.API.Migrations
                         .IsUnique();
 
                     b.ToTable("envios_email", (string)null);
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ExecucaoResumo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DataReferencia")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Enviados")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Falhas")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FimEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Ignorados")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("InicioEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Motivos")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Origem")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Simulados")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Usuarios")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("execucoes_resumo", (string)null);
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.ImagemArquivo", b =>
@@ -947,6 +997,12 @@ namespace SistemaPerfumaria.API.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<bool>("EmailVerificado")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("EmailVerificadoEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1020,6 +1076,49 @@ namespace SistemaPerfumaria.API.Migrations
                     b.HasIndex("UsuarioId", "ClienteId", "Situacao");
 
                     b.ToTable("vendas", (string)null);
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.VerificacaoEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiraEmUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("InvalidadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UsadoEm")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash");
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_verificacoes_email_pendente")
+                        .HasFilter("\"UsadoEm\" IS NULL AND \"InvalidadoEm\" IS NULL");
+
+                    b.HasIndex("UsuarioId", "CriadoEm");
+
+                    b.ToTable("verificacoes_email", (string)null);
                 });
 
             modelBuilder.Entity("SistemaPerfumaria.API.Entidades.Categoria", b =>
@@ -1369,6 +1468,17 @@ namespace SistemaPerfumaria.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Cliente");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaPerfumaria.API.Entidades.VerificacaoEmail", b =>
+                {
+                    b.HasOne("SistemaPerfumaria.API.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Usuario");
                 });

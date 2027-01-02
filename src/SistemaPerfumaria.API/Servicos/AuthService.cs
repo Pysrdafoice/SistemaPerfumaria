@@ -7,6 +7,7 @@ using SistemaPerfumaria.API.Configuracoes;
 using SistemaPerfumaria.API.DTOs;
 using SistemaPerfumaria.API.Entidades;
 using SistemaPerfumaria.API.Interfaces;
+using SistemaPerfumaria.API.Middlewares;
 using SistemaPerfumaria.API.Regras;
 
 namespace SistemaPerfumaria.API.Servicos;
@@ -26,6 +27,7 @@ public class AuthService : IAuthService
     private readonly IHashSenhaServico _hashSenha;
     private readonly IRecuperacaoSenhaRepositorio _recuperacoes;
     private readonly IEmailServico _email;
+    private readonly IVerificacaoEmailServico _verificacao;
     private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
     private readonly JwtConfiguracao _jwt;
     private readonly AutenticacaoConfiguracao _autenticacao;
@@ -35,6 +37,7 @@ public class AuthService : IAuthService
         IHashSenhaServico hashSenha,
         IRecuperacaoSenhaRepositorio recuperacoes,
         IEmailServico email,
+        IVerificacaoEmailServico verificacao,
         IUnidadeDeTrabalho unidadeDeTrabalho,
         JwtConfiguracao jwt,
         AutenticacaoConfiguracao autenticacao)
@@ -43,12 +46,13 @@ public class AuthService : IAuthService
         _hashSenha = hashSenha;
         _recuperacoes = recuperacoes;
         _email = email;
+        _verificacao = verificacao;
         _unidadeDeTrabalho = unidadeDeTrabalho;
         _jwt = jwt;
         _autenticacao = autenticacao;
     }
 
-    public async Task<LoginRespostaDto> CadastrarAsync(CadastroUsuarioDto dto)
+    public async Task<CadastroRespostaDto> CadastrarAsync(CadastroUsuarioDto dto)
     {
         if (!_autenticacao.PermitirCadastroPublico)
             throw new InvalidOperationException(
@@ -87,7 +91,8 @@ public class AuthService : IAuthService
         _usuarios.Adicionar(usuario);
         await _unidadeDeTrabalho.SalvarAsync();
 
-        return GerarResposta(usuario);
+        // A conta já está gravada: se o e-mail não sair, basta pedir o reenvio.
+        return new CadastroRespostaDto(usuario.Email, await _verificacao.EnviarParaContaNovaAsync(usuario));
     }
 
     public async Task<LoginRespostaDto> LoginAsync(LoginDto dto)
@@ -99,6 +104,12 @@ public class AuthService : IAuthService
         var senhaConfere = _hashSenha.Verificar(usuario?.SenhaHash, dto.Senha);
         if (usuario is null || !usuario.Ativo || !senhaConfere)
             throw new UnauthorizedAccessException(MensagemFalhaLogin);
+
+        // Só depois da senha certa: antes disso, a resposta revelaria que o e-mail tem conta.
+        if (!usuario.EmailVerificado)
+            throw new ErroComCodigoException(
+                StatusCodes.Status403Forbidden, CodigosDeErro.EmailNaoVerificado,
+                "Confirme seu e-mail antes de entrar. Use o link que enviamos ou peça um novo.");
 
         return GerarResposta(usuario);
     }

@@ -8,6 +8,8 @@
     "start": "ng serve",
     "prebuild": "npm run css:build",
     "build": "ng build",
+    "build:vercel": "node scripts/build-vercel.mjs",
+    "e2e": "npm run css:build && ng build --configuration=testing && node e2e/etapa9.mjs",
     "watch": "ng build --watch --configuration development"
   },
   "dependencies": {

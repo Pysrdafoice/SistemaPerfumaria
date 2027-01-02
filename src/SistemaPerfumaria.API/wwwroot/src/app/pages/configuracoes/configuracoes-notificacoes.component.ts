@@ -11,6 +11,7 @@ import {
   ConfiguracaoNotificacaoAtualizar,
 } from '../../core/models/configuracao-notificacao.model';
 import { ConfiguracaoNotificacaoService } from '../../core/services/configuracao-notificacao.service';
+import { HistoricoResumosComponent } from './historico-resumos.component';
 
 const ANTECEDENCIA_MAXIMA = 30;
 
@@ -26,7 +27,7 @@ interface OpcaoDeAviso {
 @Component({
   selector: 'app-configuracoes-notificacoes',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, HistoricoResumosComponent],
   templateUrl: './configuracoes-notificacoes.component.html',
   // Cabeçalho, cartões, avisos e rodapé são os mesmos da tela de Configurações.
   styleUrls: ['./configuracoes.component.scss', './configuracoes-notificacoes.component.scss'],

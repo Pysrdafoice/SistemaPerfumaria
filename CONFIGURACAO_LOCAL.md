@@ -71,7 +71,7 @@ O perfil usa `Development` e define:
 - API HTTP: `http://localhost:62674` (a API redireciona para HTTPS)
 - Swagger: `https://localhost:62673/swagger`
 
-A chamada inicial do semeador cria o usuário administrativo configurado em User Secrets, se ele ainda não existir. O cadastro público fica desligado (`Autenticacao:PermitirCadastroPublico`); cada conta enxerga só os próprios dados e começa vazia, sem marcas nem categorias.
+A chamada inicial do semeador cria o usuário administrativo configurado em User Secrets, se ele ainda não existir. O cadastro público vem ligado no desenvolvimento e desligado em produção (`Autenticacao:PermitirCadastroPublico`); cada conta enxerga só os próprios dados e começa vazia, sem marcas nem categorias.
 
 ## 5. Iniciar o Angular (desenvolvimento)
 
@@ -84,6 +84,8 @@ npm start
 ```
 
 O Angular estará em `http://localhost:4200`. O `environment.ts` aponta a API para `https://localhost:62673/api`. Aceite/instale o certificado HTTPS local de desenvolvimento caso o navegador indique que não é confiável.
+
+**Banco remoto no desenvolvimento:** a API só inicia com ele se `Ambiente:BancoRemotoAutorizado` repetir o usuário e o host da conexão (`<usuario>@<host>`). É uma proteção contra usar o banco de produção sem querer.
 
 A política CORS `Frontend` permite explicitamente `http://localhost:4200`, além dos métodos e cabeçalhos necessários, incluindo `Authorization`. Não use `*` para origens. Configure a origem real do site separadamente antes de publicar.
 
@@ -99,9 +101,19 @@ dotnet user-secrets set "Email:Senha" "senha-smtp" --project src/SistemaPerfumar
 dotnet user-secrets set "Email:Remetente" "nao-responda@seudominio.com.br" --project src/SistemaPerfumaria.API
 ```
 
-Em produção use `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha` e `Email__Remetente`. Sem essas configurações a API não envia o e-mail: em desenvolvimento o texto (com o código) aparece no log do console, e em produção só um aviso é registrado.
+Em produção use `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha` e `Email__Remetente`.
+
+**No desenvolvimento nenhum e-mail sai de verdade** (`Email:Modo` = `Simulado`), mesmo com a chave configurada. Para ler as mensagens simuladas, com os links e códigos, ou enviar de verdade só para endereços autorizados, veja [docs/AMBIENTE_TESTES_ETAPA_9.md](docs/AMBIENTE_TESTES_ETAPA_9.md), seção 8.
 
 O plano gratuito do Render bloqueia as portas de SMTP. Nesse caso, use a API do Brevo, que envia por HTTPS: defina `Email__ChaveApiBrevo` (chave da API, não a senha SMTP) e `Email__Remetente` (endereço verificado no Brevo). Com a chave preenchida, os campos de SMTP são ignorados.
+
+## Confirmação de e-mail no cadastro
+
+Quem se cadastra recebe um link que vale 30 minutos e só entra depois de confirmar. No desenvolvimento, o cadastro público vem ligado e o link fica na caixa simulada (`api/homologacao/emails`, com o segredo `Homologacao:Segredo`).
+
+- **O link nunca aparece no log.** Em um banco local, também dá para liberar a conta com `UPDATE "Usuarios" SET "EmailVerificado" = TRUE WHERE "Email" = '<e-mail>';`.
+- **Entram sem confirmar:** as contas que já existiam antes desta versão e as criadas por `UsuariosIniciais`. Nelas, `EmailVerificadoEm` fica nulo.
+- **Conta não confirmada** não recebe notificações nem o resumo diário.
 
 ## Notificações automáticas
 
@@ -118,26 +130,19 @@ Em produção use `Notificacoes__Habilitado` e `Notificacoes__IntervaloMinutos`.
 - **Preferências de cada conta:** ficam em `configuracoes_notificacao` e são lidas a cada verificação, sem reiniciar a API. Quem nunca configurou segue o padrão: tudo ligado, com 3 dias de antecedência.
 - **Várias instâncias:** podem rodar ao mesmo tempo. O índice único da tabela `notificacoes` impede avisos repetidos.
 - **Logs:** no Render, abra o serviço, clique em **Logs** e busque por `Ciclo de notificações`. Cada ciclo registra início, duração, contas verificadas, falhas e avisos criados, atualizados, resolvidos e ignorados (desligados ou fora do prazo escolhido nas preferências, ou aniversário já avisado). As contas só aparecem uma a uma quando algo mudou. Em erro, o ciclo mostra só o tipo da exceção; o Entity Framework pode registrar junto o detalhe técnico, com o SQL mas sem os valores.
-- **Agendador externo ou worker, no futuro:** chame `IProcessadorNotificacaoServico.ProcessarTodosAsync` e desligue `Notificacoes:Habilitado`. As regras continuam em um lugar só.
 
 ## Resumo diário por e-mail
 
-Um e-mail por dia e por conta, com os avisos que ela deixou ligados. Usa a mesma chave e o mesmo remetente do Brevo da recuperação de senha (`Email:ChaveApiBrevo` e `Email:Remetente`; SMTP não serve). Vem desligado:
+Um e-mail por dia e por conta, com os avisos que ela deixou ligados. Em produção usa a mesma chave e o mesmo remetente do Brevo da recuperação de senha (`Email:ChaveApiBrevo` e `Email:Remetente`; SMTP não serve). No desenvolvimento é simulado.
 
-```powershell
-dotnet user-secrets set "Notificacoes:EmailHabilitado" "true" --project src/SistemaPerfumaria.API
-dotnet user-secrets set "Notificacoes:HorarioEnvio" "08:00" --project src/SistemaPerfumaria.API
-dotnet user-secrets set "Frontend:BaseUrl" "http://localhost:4200" --project src/SistemaPerfumaria.API
-```
-
-**Atenção:** ligado, envia e-mails de verdade para todas as contas ativas do banco configurado. Para testar, use um banco local só com a sua conta.
-
-- **Quando sai:** na primeira verificação a partir de `HorarioEnvio`. Se a API estava suspensa, sai quando ela voltar, no mesmo dia. Resumo de dia que já passou não é enviado. Depende de `Notificacoes:Habilitado`.
+- **Quando sai:** às 08:05 no horário de Brasília (`HorarioEnvio` e `FusoHorario`), seja qual for o fuso do servidor. Com a API ativa, a verificação é adiantada para cair nesse horário. Se a API estava suspensa, sai quando ela voltar, no mesmo dia. Resumo de dia que já passou não é enviado. Depende de `Notificacoes:Habilitado` ou do agendador externo (ver `DEPLOY_NOTIFICACOES.md`).
 - **Sem avisos não há e-mail.** Se um aviso surgir mais tarde, o resumo do dia sai na verificação seguinte.
-- **Histórico:** tabela `envios_email`, com um registro por conta e dia. `Status`: 1 enviando, 2 enviado, 3 falha temporária, 4 falhou, 5 incerto.
+- **Histórico:** cada conta vê os 7 últimos em Configurações > Notificações, no horário de Brasília. Tabela `envios_email`, em UTC, com um registro por conta e dia. `Status`: 1 enviando, 2 aceito pelo Brevo, 3 falha temporária, 4 falhou, 5 incerto, 6 simulado, 7 ignorado, 8 entregue.
 - **Falhas:** limite, créditos, chave ou IP recusado e falta de conexão são tentados até 4 vezes, com esperas de pelo menos 10, 20 e 40 minutos. Recusa do endereço não é repetida. Sem resposta do Brevo, o resultado fica como incerto e não é repetido, para a pessoa não receber duas vezes. Para enviar de novo, confira o painel do Brevo e apague o registro do dia.
 
 ## 6. Testes e verificações
+
+Para homologação, dados fictícios, simulação das 08:05 e a verificação no navegador, veja [docs/AMBIENTE_TESTES_ETAPA_9.md](docs/AMBIENTE_TESTES_ETAPA_9.md).
 
 O projeto `src/SistemaPerfumaria.Tests` sobe a API sobre um PostgreSQL real e prova que um usuário não acessa nem referencia dados de outro. Informe um servidor **local** cujo usuário possa criar bancos:
 

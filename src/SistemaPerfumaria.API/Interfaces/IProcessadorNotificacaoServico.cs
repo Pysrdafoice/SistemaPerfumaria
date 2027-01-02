@@ -1,3 +1,5 @@
+using SistemaPerfumaria.API.Enumeracoes;
+
 namespace SistemaPerfumaria.API.Interfaces;
 
 /// <summary>
@@ -13,10 +15,14 @@ public interface IProcessadorNotificacaoServico
     /// Envia os resumos diários que faltam. Não faz nada com o envio desligado, antes do horário
     /// ou sem a configuração de e-mail.
     /// </summary>
-    Task<ResultadoResumos> EnviarResumosAsync(CancellationToken cancelamento = default);
+    Task<ResultadoResumos> EnviarResumosAsync(
+        OrigemExecucao origem = OrigemExecucao.Automatica, CancellationToken cancelamento = default);
 }
 
 public record ResultadoProcessamento(
     int Usuarios, int Falhas, int Criadas, int Atualizadas, int Resolvidas, int Ignoradas);
 
-public record ResultadoResumos(int Enviados, int NaoEnviados);
+/// <param name="Enviados">Aceitos pelo Brevo.</param>
+/// <param name="NaoEnviados">Tentativas que falharam ou ficaram sem resposta.</param>
+/// <param name="Ignorados">Contas sem nada a enviar ou fora da lista autorizada.</param>
+public record ResultadoResumos(int Enviados, int NaoEnviados, int Simulados = 0, int Ignorados = 0);

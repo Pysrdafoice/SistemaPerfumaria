@@ -103,18 +103,22 @@ A API lê as configurações do `appsettings.json`, de User Secrets (local) e de
 | `Autenticacao:PermitirCadastroPublico` | Não | Libera `POST /api/Auth/cadastrar`. Padrão: `false`. |
 | `Notificacoes:Habilitado` | Não | Liga a verificação automática de notificações. Padrão: `true`. |
 | `Notificacoes:IntervaloMinutos` | Não | Minutos entre as verificações, de 1 a 1440. Padrão: `15`. |
-| `Notificacoes:EmailHabilitado` | Não | Liga o resumo diário por e-mail. Padrão: `false`. |
-| `Notificacoes:HorarioEnvio` | Não | Hora (Bahia) a partir da qual o resumo sai. Padrão: `08:00`. |
-| `Frontend:BaseUrl` | Para o resumo | Endereço público do site, com `https://`, usado nos links do e-mail. |
-| `Email:ChaveApiBrevo` / `Email:Remetente` | Para o resumo | Chave da API e remetente verificado no Brevo. Os mesmos da recuperação de senha. |
+| `Notificacoes:EmailHabilitado` | Não | Liga o resumo diário por e-mail. Padrão: `true`, e `false` em desenvolvimento. |
+| `Notificacoes:HorarioEnvio` | Não | Hora a partir da qual o resumo sai, no fuso abaixo. Padrão: `08:05`. |
+| `Notificacoes:FusoHorario` | Não | Fuso do horário de envio e do dia das notificações. Padrão: `America/Sao_Paulo`. |
+| `Notificacoes:SegredoAgendador` | Para o agendador externo | Segredo exclusivo, com 32 caracteres ou mais. Vazio, o endpoint fica fechado. |
+| `Frontend:BaseUrl` | Para o cadastro e o resumo | Endereço público do site, com `https://`, usado nos links dos e-mails. Sem ele, o link de confirmação não é enviado. |
+| `Email:ChaveApiBrevo` / `Email:Remetente` | Para o cadastro e o resumo | Chave da API e remetente verificado no Brevo. Os mesmos da recuperação de senha. |
 
 No frontend, a URL da API fica em `src/environments/environment.ts` (desenvolvimento) e `environment.production.ts` (build de produção).
 
 ## Segurança
 
-- **Rotas da API:** todas exigem token JWT, exceto login, cadastro, recuperação de senha, `/health` e `/health/banco`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
+- **Rotas da API:** todas exigem token JWT, exceto agendador externo, login, cadastro, confirmação de e-mail, recuperação de senha, `/health` e `/health/banco`. Uma rota nova nasce protegida mesmo sem `[Authorize]`, por causa da política de autorização padrão.
 - **Dados por usuário:** cada conta só vê, altera e referencia os próprios registros, inclusive fotos e auditoria. O dono vem do token, a API filtra todas as consultas, e o banco recusa referências cruzadas com chaves estrangeiras compostas. Registro de outra conta responde 404.
+- **Agendador externo:** `POST /api/agendador/resumo-diario` não usa login. Exige o segredo no cabeçalho `X-Agendador-Segredo` e devolve só totais.
 - **Login e cadastro:** limitados a 10 tentativas por minuto por IP.
+- **Confirmação de e-mail:** uma conta nova só entra depois de abrir o link recebido, que vale 30 minutos e uma vez só. O banco guarda apenas o hash do token. Cada conta recebe no máximo um link por minuto e cinco por hora. Contas antigas e as de `UsuariosIniciais` entram sem confirmar.
 - **Cadastro público:** desligado por padrão: só o administrador cria contas. Ligue só quando quiser permitir novas contas.
 - **Frontend:** o painel (`/painel/**`) exige sessão válida. Token expirado encerra a sessão e leva ao login.
 - **Banco:** a API usa um usuário próprio, e todas as tabelas têm Row Level Security ligado. Assim, a API REST pública do Supabase não expõe dados.
@@ -132,7 +136,7 @@ Passo a passo de publicação, monitoramento e rollback: [DEPLOY_NOTIFICACOES.md
 
 ## Verificações
 
-Os testes automatizados precisam de um PostgreSQL local; veja [CONFIGURACAO_LOCAL.md](CONFIGURACAO_LOCAL.md#6-testes-e-verificações). Para validar uma alteração:
+Os testes automatizados precisam de um PostgreSQL local; veja [CONFIGURACAO_LOCAL.md](CONFIGURACAO_LOCAL.md#6-testes-e-verificações). Homologação, dados fictícios e verificação no navegador estão em [docs/AMBIENTE_TESTES_ETAPA_9.md](docs/AMBIENTE_TESTES_ETAPA_9.md). Para validar uma alteração:
 
 ```powershell
 dotnet build .\src\SistemaPerfumaria.API\SistemaPerfumaria.API.csproj

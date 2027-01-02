@@ -14,14 +14,25 @@ namespace SistemaPerfumaria.API.Controllers;
 public class ConfiguracoesNotificacoesController : ControllerBase
 {
     private readonly IConfiguracaoNotificacaoServico _servico;
+    private readonly IResumoDiarioServico _resumo;
 
-    public ConfiguracoesNotificacoesController(IConfiguracaoNotificacaoServico servico) => _servico = servico;
+    public ConfiguracoesNotificacoesController(IConfiguracaoNotificacaoServico servico, IResumoDiarioServico resumo)
+    {
+        _servico = servico;
+        _resumo = resumo;
+    }
 
     /// <summary>Preferências de notificação. No primeiro acesso, cria as padrão.</summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ConfiguracaoNotificacaoDto>> Obter(CancellationToken cancelamento) =>
         Ok(await _servico.ObterAsync(cancelamento));
+
+    /// <summary>Situação dos últimos resumos diários da conta. Horários em UTC.</summary>
+    [HttpGet("resumos")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PainelResumoDto>> Resumos(CancellationToken cancelamento) =>
+        Ok(await _resumo.ObterPainelAsync(cancelamento));
 
     /// <summary>Grava as preferências, que valem a partir da próxima verificação automática.</summary>
     /// <remarks>Não apaga nem resolve os avisos que já existem.</remarks>

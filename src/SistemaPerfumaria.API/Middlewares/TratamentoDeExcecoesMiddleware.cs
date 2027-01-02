@@ -35,6 +35,7 @@ public class TratamentoDeExcecoesMiddleware
             {
                 _ when !nossa => (StatusCodes.Status500InternalServerError, "Erro interno",
                       "Ocorreu um erro inesperado. Tente novamente mais tarde."),
+                ErroComCodigoException comCodigo => (comCodigo.Status, "Regra de negócio", ex.Message),
                 UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autorizado", ex.Message),
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Não encontrado", ex.Message),
                 InvalidOperationException => (StatusCodes.Status400BadRequest, "Regra de negócio", ex.Message),
@@ -52,6 +53,8 @@ public class TratamentoDeExcecoesMiddleware
                 Title = titulo,
                 Detail = detalhe
             };
+            if (nossa && ex is ErroComCodigoException { Codigo: var codigo })
+                problema.Extensions["codigo"] = codigo;
 
             contexto.Response.StatusCode = status;
             await contexto.Response.WriteAsJsonAsync(problema);

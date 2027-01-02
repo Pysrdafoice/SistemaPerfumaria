@@ -1,0 +1,18 @@
+# PostgreSQL só para testes e homologação local. Usa uma porta própria, para não se confundir com outro banco.
+# Uso: docker compose -f docker-compose.testes.yml up -d
+name: perfumaria-testes
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${PERFUMARIA_PG_SENHA:?copie .env.example para .env e defina PERFUMARIA_PG_SENHA}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+volumes:
+  dados:

@@ -1,10 +1,11 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SistemaPerfumaria.API.Configuracoes;
@@ -34,6 +35,8 @@ public class ResumoDiarioTests : IClassFixture<AmbienteDeTeste>
     private WebApplicationFactory<Program> Instancia(params (string Chave, string Valor)[] ajustes) =>
         _api.WithWebHostBuilder(b =>
         {
+            // A configuração de produção, com o provedor trocado pelo falso logo abaixo.
+            b.UseEnvironment("Production");
             b.UseSetting("Notificacoes:EmailHabilitado", "true");
             b.UseSetting("Notificacoes:HorarioEnvio", "08:00");
             b.UseSetting("Frontend:BaseUrl", "https://loja.teste/");
@@ -311,11 +314,160 @@ public class ResumoDiarioTests : IClassFixture<AmbienteDeTeste>
         Assert.DoesNotContain("Item-15", texto);
     }
 
-    [Fact]
-    public void Horario_invalido_impede_a_inicializacao()
+    [Theory]
+    [InlineData("Notificacoes:HorarioEnvio", "25:00")]
+    [InlineData("Notificacoes:FusoHorario", "America/Cidade_Inexistente")]
+    [InlineData("Notificacoes:FusoHorario", "")]
+    [InlineData("Notificacoes:SegredoAgendador", "curto")]
+    public void Configuracao_invalida_impede_a_inicializacao(string chave, string valor)
     {
-        using var api = Instancia(("Notificacoes:HorarioEnvio", "25:00"));
+        using var api = Instancia((chave, valor));
         Assert.ThrowsAny<Exception>(() => api.CreateClient());
+    }
+
+    // ---- Horário de Brasília ----
+
+    [Theory]
+    [InlineData("UTC")]
+    [InlineData("Asia/Tokyo")]
+    [InlineData("America/New_York")]
+    public async Task Sai_as_08_05_de_Brasilia_seja_qual_for_o_fuso_do_servidor(string fusoDoServidor)
+    {
+        var u = await ComEstoqueBaixoAsync();
+        _relogio.FusoDoServidor = TimeZoneInfo.FindSystemTimeZoneById(fusoDoServidor);
+        await using var api = Instancia(("Notificacoes:HorarioEnvio", "08:05"));
+
+        _relogio.Agora = new DateTime(2027, 6, 15, 11, 4, 59, DateTimeKind.Utc);
+        await EnviarAsync(api);
+        Assert.Empty(Para(u));
+
+        _relogio.Agora = new DateTime(2027, 6, 15, 11, 5, 0, DateTimeKind.Utc);
+        await EnviarAsync(api);
+        Assert.Contains("15/06/2027", Assert.Single(Para(u)).Assunto);
+        Assert.Equal(_relogio.Agora, (await RegistroAsync(u))!.EnviadoEm);
+    }
+
+    [Fact]
+    public async Task Conta_sem_email_confirmado_nao_recebe()
+    {
+        var u = await ComEstoqueBaixoAsync();
+        await _api.ConsultarAsync($"UPDATE \"Usuarios\" SET \"EmailVerificado\" = FALSE WHERE \"Id\" = {u.Id}");
+        await using var api = Instancia();
+        await EnviarAsync(api);
+
+        // Mesmo que a conta perca a confirmação depois que a lista foi lida.
+        await using var escopo = api.Services.CreateAsyncScope();
+        escopo.ServiceProvider.GetRequiredService<UsuarioAtual>().AssumirSemRequisicao(u.Id);
+        Assert.Null(await escopo.ServiceProvider.GetRequiredService<IResumoDiarioServico>().EnviarAsync());
+        Assert.Empty(Para(u));
+    }
+
+    // ---- Agendador externo ----
+
+    private const string Segredo = "segredo-do-agendador-somente-de-teste-1234";
+    private static readonly (string, string) ComSegredo = ("Notificacoes:SegredoAgendador", Segredo);
+
+    private static async Task<HttpResponseMessage> ChamarAsync(HttpClient cliente, string? segredo)
+    {
+        var pedido = new HttpRequestMessage(HttpMethod.Post, "/api/agendador/resumo-diario");
+        if (segredo is not null)
+            pedido.Headers.Add("X-Agendador-Segredo", segredo);
+        return await cliente.SendAsync(pedido);
+    }
+
+    [Fact]
+    public async Task Agendador_recupera_atraso_e_falha_no_mesmo_dia_sem_repetir()
+    {
+        var u = await ComEstoqueBaixoAsync();
+        await using var api = Instancia(ComSegredo, ("Notificacoes:HorarioEnvio", "08:05"));
+        var cliente = api.CreateClient();
+
+        async Task<JsonElement> Chamar()
+        {
+            var resposta = await ChamarAsync(cliente, Segredo);
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            return await resposta.Content.ReadFromJsonAsync<JsonElement>();
+        }
+
+        _relogio.Agora = NaLoja(Hoje, 8, 4);
+        Assert.Equal("15/06/2027 08:04", (await Chamar()).GetProperty("horarioBrasilia").GetString());
+        Assert.Empty(Para(u));
+
+        // A API estava suspensa às 08:05 e só acordou às 10:40. O Brevo falha na primeira vez.
+        ResponderPara(u, () => Task.FromResult(Temporaria));
+        _relogio.Agora = NaLoja(Hoje, 10, 40);
+        Assert.True((await Chamar()).GetProperty("naoEnviados").GetInt32() >= 1);
+        Assert.Equal(StatusEnvioEmail.FalhaTemporaria, (await RegistroAsync(u))!.Status);
+
+        ResponderPara(u, () => Task.FromResult(new ResultadoEnvioEmail(StatusEnvioEmail.Enviado, "x")));
+        _relogio.Agora = NaLoja(Hoje, 11, 10);
+        Assert.True((await Chamar()).GetProperty("enviados").GetInt32() >= 1);
+        Assert.Equal(2, Para(u).Count);
+
+        // 23:59 em Brasília já é o dia seguinte em UTC, mas o resumo do dia já saiu.
+        _relogio.Agora = NaLoja(Hoje, 23, 59);
+        await Chamar();
+        Assert.Equal(2, Para(u).Count);
+        Assert.Equal(StatusEnvioEmail.Enviado, (await RegistroAsync(u))!.Status);
+    }
+
+    [Fact]
+    public async Task Agendador_exige_o_segredo()
+    {
+        var u = await ComEstoqueBaixoAsync();
+        await using var api = Instancia(ComSegredo);
+        foreach (var errado in new[] { null, "", "errado", Segredo + "x", Segredo.ToUpperInvariant() })
+            Assert.Equal(HttpStatusCode.Unauthorized, (await ChamarAsync(api.CreateClient(), errado)).StatusCode);
+
+        // O login de uma conta não substitui o segredo.
+        var logada = api.CreateClient();
+        logada.DefaultRequestHeaders.Authorization = _api.ClienteCom(u).DefaultRequestHeaders.Authorization;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await ChamarAsync(logada, null)).StatusCode);
+
+        // Sem segredo configurado, o endpoint fica fechado, inclusive para um cabeçalho vazio.
+        await using var semSegredo = Instancia();
+        foreach (var tentativa in new[] { null, "", Segredo })
+            Assert.Equal(HttpStatusCode.Unauthorized, (await ChamarAsync(semSegredo.CreateClient(), tentativa)).StatusCode);
+
+        Assert.Empty(Para(u));
+    }
+
+    [Fact]
+    public async Task Agendador_tem_limite_de_tentativas()
+    {
+        await using var api = Instancia(ComSegredo);
+        var cliente = api.CreateClient();
+        for (var i = 0; i < PoliticasDeLimite.TentativasDeAcessoPorMinuto; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await ChamarAsync(cliente, "errado")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await ChamarAsync(cliente, Segredo)).StatusCode);
+    }
+
+    // ---- Painel ----
+
+    [Fact]
+    public async Task Painel_mostra_so_os_envios_da_conta_com_horarios_em_UTC()
+    {
+        var (u, outra) = (await ComEstoqueBaixoAsync(), await _api.NovoUsuarioAsync());
+        await using var api = Instancia(("Notificacoes:HorarioEnvio", "08:05"));
+        _relogio.Agora = NaLoja(Hoje, 8, 5);
+        await EnviarAsync(api);
+
+        async Task<JsonElement> Painel(Usuario usuario)
+        {
+            var cliente = api.CreateClient();
+            cliente.DefaultRequestHeaders.Authorization = _api.ClienteCom(usuario).DefaultRequestHeaders.Authorization;
+            return await cliente.GetFromJsonAsync<JsonElement>("/api/configuracoes-notificacoes/resumos");
+        }
+
+        var painel = await Painel(u);
+        Assert.True(painel.GetProperty("envioLigado").GetBoolean());
+        Assert.Equal("08:05", painel.GetProperty("horarioEnvio").GetString());
+        var envio = Assert.Single(painel.GetProperty("envios").EnumerateArray());
+        Assert.Equal("2027-06-15", envio.GetProperty("dataReferencia").GetString());
+        Assert.Equal((int)StatusEnvioEmail.Enviado, envio.GetProperty("status").GetInt32());
+        Assert.Equal("2027-06-15T11:05:00Z", envio.GetProperty("enviadoEm").GetString());
+
+        Assert.Empty((await Painel(outra)).GetProperty("envios").EnumerateArray());
     }
 }
 
@@ -348,7 +500,7 @@ public class EnvioPeloBrevoTests
     private EmailSmtpServico Servico(Brevo brevo) => new(
         new HttpClient(brevo),
         new EmailConfiguracao { ChaveApiBrevo = "chave-secreta", Remetente = "loja@teste.local" },
-        new HostingEnvironment { EnvironmentName = "Production" }, _log);
+        _log);
 
     private static HttpResponseMessage Resposta(int status, string corpo) =>
         new((HttpStatusCode)status) { Content = new StringContent(corpo, System.Text.Encoding.UTF8, "application/json") };

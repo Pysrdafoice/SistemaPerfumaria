@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import {
   ConfiguracaoNotificacao,
   ConfiguracaoNotificacaoAtualizar,
+  PainelResumo,
 } from '../models/configuracao-notificacao.model';
 
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,10 @@ export class ConfiguracaoNotificacaoService {
 
   obterConfiguracoes(): Observable<ConfiguracaoNotificacao> {
     return this.http.get<ConfiguracaoNotificacao>(this.apiUrl);
+  }
+
+  obterPainelResumos(): Observable<PainelResumo> {
+    return this.http.get<PainelResumo>(`${this.apiUrl}/resumos`);
   }
 
   atualizarConfiguracoes(
